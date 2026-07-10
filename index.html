@@ -11,6 +11,10 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 Icons (แก้ปัญหาไอคอนไม่ขึ้นถาวร) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked CDN (สำหรับจัดรูปแบบตัวอักษร Markdown ที่ได้จาก Gemini API) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -35,6 +39,25 @@
         }
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* AI Response Text Style Beautification */
+        .ai-content h1, .ai-content h2, .ai-content h3 {
+            font-weight: 800;
+            color: #ff6b8b;
+            margin-top: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+        .dark .ai-content h1, .dark .ai-content h2, .dark .ai-content h3 {
+            color: #ff9ebb;
+        }
+        .ai-content ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .ai-content p {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
         }
     </style>
 </head>
@@ -93,44 +116,41 @@
           { id: '15', code: 'FREE101', name: 'ศิลปะและการถ่ายภาพเชิงสร้างสรรค์', credits: 3, grade: 'A', category: 'freeElective', year: 2, term: '1' },
         ];
 
-        // --- ไอคอน SVG แทนการใช้ Lucide CDN เพื่อความคงทน ไม่พังง่าย ---
+        // --- ส่วนประมวลผลไอคอนโดยเปลี่ยนมาใช้ Font Awesome เพื่อความทนทาน 100% ---
         const Icon = ({ name, className = "h-5 w-5" }) => {
             const icons = {
-                graduation: <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z M6 18.8V14 M12 22v-6 M18 18.8V14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                plus: <path d="M12 5v14M5 12h14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>,
-                trash: <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                edit: <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                book: <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                trend: <path d="m3 17 2-2 4 4 8-8-2-2 M14 5h6v6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                award: <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z M8.21 13.89 7 23l5-3 5 3-1.21-9.12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                sun: <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                check: <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                alert: <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                help: <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                close: <path d="M18 6 6 18M6 6l12 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>,
-                sheet: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8M16 17H8M10 9H8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                sync: <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.57.57" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                sparkles: <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z M5 3l1 2.5L8.5 6 6 7 5 9.5 4 7 1.5 6 4 5Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                star: <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                coffee: <path d="M17 8h1a4 4 0 1 1 0 8h-1 M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z M6 2v2M10 2v2M14 2v2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                github: <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                cloud: <path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 8.58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                save: <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
-                download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>
+                graduation: "fa-solid fa-graduation-cap",
+                plus: "fa-solid fa-plus",
+                trash: "fa-solid fa-trash-can",
+                edit: "fa-solid fa-pen-to-square",
+                book: "fa-solid fa-book",
+                trend: "fa-solid fa-chart-line",
+                award: "fa-solid fa-award",
+                sun: "fa-solid fa-sun",
+                moon: "fa-solid fa-moon",
+                check: "fa-solid fa-circle-check",
+                alert: "fa-solid fa-triangle-exclamation",
+                help: "fa-solid fa-circle-question",
+                close: "fa-solid fa-xmark",
+                sheet: "fa-solid fa-rectangle-list",
+                sync: "fa-solid fa-arrows-rotate",
+                heart: "fa-solid fa-heart",
+                sparkles: "fa-solid fa-wand-magic-sparkles",
+                star: "fa-solid fa-star",
+                coffee: "fa-solid fa-mug-hot"
             };
-            return (
-                <svg viewBox="0 0 24 24" className={className}>
-                    {icons[name] || null}
-                </svg>
-            );
+            const faClass = icons[name] || "fa-solid fa-question";
+            return <i className={`${faClass} ${className} inline-flex items-center justify-center`} style={{ fontSize: '1.15rem' }} />;
         };
 
-        // --- Main App Component ---
         function App() {
           const [darkMode, setDarkMode] = useState(false);
-          const [courses, setCourses] = useState(INITIAL_COURSES);
+          
+          // โหลดข้อมูลวิชาเรียนจาก LocalStorage ถ้าไม่มีให้ใช้ค่าเริ่มต้น
+          const [courses, setCourses] = useState(() => {
+            const savedCourses = localStorage.getItem('pine_diary_courses');
+            return savedCourses ? JSON.parse(savedCourses) : INITIAL_COURSES;
+          });
           
           const [isModalOpen, setIsModalOpen] = useState(false);
           const [editingCourse, setEditingCourse] = useState(null);
@@ -151,6 +171,9 @@
           const [graduatedOnTime, setGraduatedOnTime] = useState(true);
           const [noRetakes, setNoRetakes] = useState(true);
 
+          // เพิ่ม State สำหรับยืนยันการทำรายการแบบ Custom (แก้ปัญหา confirm โดนบล็อก)
+          const [confirmModal, setConfirmModal] = useState({ isOpen: false, text: '', action: null });
+
           const [user, setUser] = useState({
             email: 'sweet.student@pastel.net',
             name: 'น้องพายน์ ใฝ่ดี ✨',
@@ -158,18 +181,16 @@
             faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์ 💻'
           });
 
-          const [isGithubModalOpen, setIsGithubModalOpen] = useState(false);
-          const [githubToken, setGithubToken] = useState('');
-          const [gistId, setGistId] = useState('');
-          const [syncStatus, setSyncStatus] = useState('idle');
-          const [syncMessage, setSyncMessage] = useState('');
+          // --- State สำหรับคลินิกที่ปรึกษาเรียนดี AI Advisor (Gemini integration) ---
+          const [aiResponse, setAiResponse] = useState('');
+          const [aiLoading, setAiLoading] = useState(false);
+          const [aiError, setAiError] = useState('');
+          const [aiInput, setAiInput] = useState('');
 
+          // บันทึกข้อมูลวิชาเรียนลงใน LocalStorage ทุกครั้งที่โครงสร้างวิชามีการเปลี่ยนแปลง
           useEffect(() => {
-            const savedToken = localStorage.getItem('pine_github_token');
-            const savedGistId = localStorage.getItem('pine_gist_id');
-            if (savedToken) setGithubToken(savedToken);
-            if (savedGistId) setGistId(savedGistId);
-          }, []);
+            localStorage.setItem('pine_diary_courses', JSON.stringify(courses));
+          }, [courses]);
 
           useEffect(() => {
             const hasF = courses.some(c => c.grade === 'F');
@@ -248,124 +269,29 @@
             resetForm();
           };
 
-          const handleDeleteCourse = (id) => {
-            setCourses(courses.filter(c => c.id !== id));
+          const handleDeleteCourse = (id, name) => {
+            setConfirmModal({
+              isOpen: true,
+              text: `🧁 ต้องการลบวิชา "${name}" ออกจากสมุดบันทึกใช่ไหมคะ?`,
+              action: () => setCourses(courses.filter(c => c.id !== id))
+            });
           };
 
+          // ปรับเปลี่ยนมาใช้ Custom Confirm Modal ในการทำงาน
           const handleResetSample = () => {
-            if (confirm("🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างน้องพายน์ไหมคะ?")) {
-              setCourses(INITIAL_COURSES);
-            }
+            setConfirmModal({
+              isOpen: true,
+              text: "🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างหลักสูตร 4 ปี ของน้องพายน์ไหมคะ?",
+              action: () => setCourses(INITIAL_COURSES)
+            });
           };
 
           const handleClearAll = () => {
-            if (confirm("🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มวางแผนใหม่ใช่ไหมคะ?")) {
-              setCourses([]);
-            }
-          };
-
-          const handleSaveToGithub = async () => {
-            if (!githubToken) {
-              setSyncStatus('error');
-              setSyncMessage('กรุณากรอก GitHub Token ก่อนนะคะ 🥺');
-              return;
-            }
-            setSyncStatus('loading');
-            setSyncMessage('กำลังส่งข้อมูลการเรียนไปบันทึกที่ GitHub Gist ของคุณ... 🍧');
-
-            try {
-              localStorage.setItem('pine_github_token', githubToken);
-              
-              const payload = {
-                description: "Pine's Diary Planner Backup Data 🌸🎒",
-                public: false,
-                files: {
-                  "pine-grade-planner.json": {
-                    content: JSON.stringify({
-                      courses,
-                      hasNoF,
-                      graduatedOnTime,
-                      noRetakes,
-                      user
-                    }, null, 2)
-                  }
-                }
-              };
-
-              const url = gistId 
-                ? `https://api.github.com/gists/${gistId}` 
-                : 'https://api.github.com/gists';
-              const method = gistId ? 'PATCH' : 'POST';
-
-              const response = await fetch(url, {
-                method,
-                headers: {
-                  'Authorization': `token ${githubToken}`,
-                  'Accept': 'application/vnd.github.v3+json',
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
-              });
-
-              if (!response.ok) {
-                throw new Error('ไม่สามารถเชื่อมต่อไปยัง GitHub ได้ กรุณาตรวจสอบความถูกต้องของ Token ค่ะ');
-              }
-
-              const result = await response.json();
-              setGistId(result.id);
-              localStorage.setItem('pine_gist_id', result.id);
-              
-              setSyncStatus('success');
-              setSyncMessage('บันทึกข้อมูลการเรียนของคุณลงในสมุดบันทึก GitHub สำเร็จแล้วค่า! 🎉💖');
-            } catch (err) {
-              setSyncStatus('error');
-              setSyncMessage(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อคลาวด์ค่ะ 🥺');
-            }
-          };
-
-          const handleLoadFromGithub = async () => {
-            if (!githubToken || !gistId) {
-              setSyncStatus('error');
-              setSyncMessage('กรุณากรอกทั้ง Token และ Gist ID เพื่อดึงข้อมูลเดิมนะคะ 🧁');
-              return;
-            }
-            setSyncStatus('loading');
-            setSyncMessage('กำลังดึงข้อมูลการเรียนแสนสำคัญของคุณจาก GitHub... 📡🍧');
-
-            try {
-              localStorage.setItem('pine_github_token', githubToken);
-
-              const response = await fetch(`https://api.github.com/gists/${gistId}`, {
-                headers: {
-                  'Authorization': `token ${githubToken}`,
-                  'Accept': 'application/vnd.github.v3+json'
-                }
-              });
-
-              if (!response.ok) {
-                throw new Error('ไม่พบข้อมูล Gist ID หรือ Token อาจไม่มีสิทธิ์เปิดอ่านค่ะ');
-              }
-
-              const result = await response.json();
-              const fileData = result.files["pine-grade-planner.json"]?.content;
-
-              if (!fileData) {
-                throw new Error('ไม่พบไฟล์ข้อมูลบันทึกเกรด (pine-grade-planner.json) ใน Gist นี้เลยค่ะ');
-              }
-
-              const parsed = JSON.parse(fileData);
-              if (parsed.courses) setCourses(parsed.courses);
-              if (parsed.hasNoF !== undefined) setHasNoF(parsed.hasNoF);
-              if (parsed.graduatedOnTime !== undefined) setGraduatedOnTime(parsed.graduatedOnTime);
-              if (parsed.noRetakes !== undefined) setNoRetakes(parsed.noRetakes);
-              if (parsed.user) setUser(parsed.user);
-
-              setSyncStatus('success');
-              setSyncMessage('ดึงข้อมูลจาก GitHub Gist ล่าสุดมาอัปเดตเรียบร้อยแล้วค่ะ! 🎒🍬');
-            } catch (err) {
-              setSyncStatus('error');
-              setSyncMessage(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อดึงข้อมูลค่ะ 🥺');
-            }
+            setConfirmModal({
+              isOpen: true,
+              text: "🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มกรอกข้อมูลจริงของคุณใช่ไหมคะ?",
+              action: () => setCourses([])
+            });
           };
 
           const stats = useMemo(() => {
@@ -538,6 +464,129 @@
             return map[cat] || cat;
           };
 
+          // --- ฟังก์ชันสื่อสารกับ Gemini API ---
+          const callGemini = async (promptText) => {
+            const apiKey = ""; // API key will be bound in production env
+            const modelName = "gemini-2.5-flash-preview-09-2025";
+            
+            const systemInstruction = `คุณคือ "พี่หมีพายน์ AI Academic Advisor" ที่ปรึกษาทางการเรียนแสนอบอุ่น น่ารัก และใจดีของนิสิตนักศึกษาไทย
+            หน้าที่ของคุณคือการวิเคราะห์ตารางวิชาเรียน โครงสร้างหลักสูตร (ต้องการสะสม 133 หน่วยกิต) และเกรดเฉลี่ยของนิสิต เพื่อให้คำแนะนำการเรียนที่อบอุ่น แม่นยำ และเป็นประโยชน์สูงสุด
+            แนวทางการบริการคำแนะนำ:
+            - ตอบคำถามเป็นภาษาไทยด้วยความน่ารัก สดใส สุภาพ เรียบร้อย อ่อนหวาน และเป็นกันเอง
+            - ใช้คำพูดลงท้ายหรือหางเสียงที่น่ารักน่าฟัง เช่น "คะ / ค่ะ / นะคะ / ตัวเอง / นะค๊า"
+            - ใช้และตกแต่งด้วยอิโมจิกุ๊กกิ๊กให้เข้ากับสมุดไดอารี่ เช่น 🌸, 🧸, ✨, 🧁, 🍒, 🎀, 📚, ⭐, 🎉
+            - จัดรูปแบบคำตอบด้วย Markdown (ใช้ตัวหนา, หัวข้อ, ข้อตกลงรายการ) เพื่อให้อ่านง่าย มีระเบียบสวยงามผ่าน Marked parser`;
+
+            const payload = {
+              contents: [{ parts: [{ text: promptText }] }],
+              systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            const retryDelays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+              try {
+                const finalUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+                const response = await fetch(finalUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                  throw new Error(`การส่งข้อมูลล้มเหลว (สถานะเซิร์ฟเวอร์: ${response.status})`);
+                }
+                
+                const responseData = await response.json();
+                const aiResultText = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiResultText) return aiResultText;
+                
+                throw new Error("โครงสร้างคำตอบของ AI ไม่ถูกต้อง");
+              } catch (error) {
+                if (attempt === retryDelays.length - 1) {
+                  throw new Error("พี่หมีพายน์เกิดข้อขัดข้องในการเชื่อมต่อทางใจกับ AI Server ค่ะ กรุณาลองตรวจสอบ Token หรือลองอีกครั้งในภายหลังนะคะ 🥺");
+                }
+                await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+              }
+            }
+          };
+
+          const handleAnalyzeStudy = async () => {
+            setAiLoading(true);
+            setAiError('');
+            setAiResponse('');
+
+            const prompt = `ช่วยวิเคราะห์ผลการเรียนภาพรวมและวางแผนการศึกษาให้ฉันหน่อยค่ะ!
+            ข้อมูลผู้เรียน:
+            - คณะ/สาขา: ${user.faculty}
+            - GPAX ปัจจุบัน: ${stats.gpa} / 4.00
+            - หน่วยกิตสะสมที่ผ่านแล้ว: ${stats.totalCurriculumEarned} / 133 หน่วยกิต (ยังขาดอีก ${stats.creditsRemaining} หน่วยกิตจึงจะจบการศึกษา)
+            - หมวดศึกษาทั่วไปที่สะสมได้: ${stats.categories.ge.earned} / 33 หน่วยกิต
+            - กลุ่มวิชาแกนที่สะสมได้: ${stats.categories.core.earned} / 27 หน่วยกิต
+            - กลุ่มวิชาเฉพาะสะสมได้: ${stats.categories.major.earned} / 67 หน่วยกิต (ชีพบังคับ ${stats.categories.major.sub.required.earned}/52, ชีพเลือก ${stats.categories.major.sub.elective.earned}/15)
+            - หมวดเลือกเสรีสะสมได้: ${stats.categories.free.earned} / 6 หน่วยกิต
+            - Status: ${stats.honors}
+            
+            รายวิชาทั้งหมดที่ฉันลงทะเบียนเรียนแล้ว:
+            ${courses.map(c => `- รหัส ${c.code}: ${c.name} (${c.credits} หน่วยกิต) ได้เกรด [${c.grade}] หมวด [${getCategoryLabel(c.category)}]`).join('\n')}
+            
+            ช่วยวิเคราะห์ดังนี้:
+            1. สรุปจุดเด่นผลการเรียนของฉันในตอนนี้ และแนะนำวิชาที่ทำได้ยอดเยี่ยม
+            2. แนะนำหมวดวิชาเรียนที่ควรรีบเก็บสะสมเพิ่มเติม และแนวทางการวางแผนลงทะเบียนในเทอมหน้า
+            3. วิธีรักษาสิทธิ์หรือปรับปรุงตัวเพื่อให้ได้เกียรตินิยม (หรือการเรียนจบอย่างงดงาม) พร้อมคำอวยพรน่ารักๆ สไตล์พี่หมีพายน์ค่ะ`;
+
+            try {
+              const result = await callGemini(prompt);
+              setAiResponse(result);
+            } catch (err) {
+              setAiError(err.message || 'เกิดข้อผิดพลาดในการวิเคราะห์ค่ะ 🥺');
+            } finally {
+              setAiLoading(false);
+            }
+          };
+
+          const handleChatAdvisor = async (e) => {
+            e.preventDefault();
+            if (!aiInput.trim()) return;
+
+            const userQuestion = aiInput;
+            setAiInput('');
+            setAiLoading(true);
+            setAiError('');
+            setAiResponse('');
+
+            const prompt = `ผู้เรียนส่งข้อความมาถาม: "${userQuestion}"
+            
+            บริบทปัจจุบันของผู้เรียน:
+            - คณะ/สาขา: ${user.faculty}
+            - GPAX: ${stats.gpa}
+            - หน่วยกิตสะสม: ${stats.totalCurriculumEarned} / 133 นก. (ขาดอีก ${stats.creditsRemaining} นก.)
+            - สถานะเกียรตินิยม: ${stats.honors}
+            
+            กรุณาให้คำแนะนำและตอบคำถามนี้ด้วยความใส่ใจ น่ารัก และเป็นประโยชน์มากที่สุดนะคะ 🌸`;
+
+            try {
+              const result = await callGemini(prompt);
+              setAiResponse(result);
+            } catch (err) {
+              setAiError(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อคลาวด์ค่ะ 🥺');
+            } finally {
+              setAiLoading(false);
+            }
+          };
+
+          const renderMarkdown = (text) => {
+            if (window.marked && typeof window.marked.parse === 'function') {
+                return { __html: window.marked.parse(text) };
+            }
+            const safeText = text
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/\*\*(.*?)\*\"/g, '<strong>$1</strong>')
+              .replace(/\n/g, '<br/>');
+            return { __html: safeText };
+          };
+
           return (
             <div className={`min-h-screen pb-12 transition-colors duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
               {/* Header */}
@@ -555,14 +604,6 @@
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => { setSyncStatus('idle'); setSyncMessage(''); setIsGithubModalOpen(true); }}
-                    className={`p-3 rounded-full transition-all duration-300 active:scale-95 flex items-center gap-1.5 font-bold text-xs ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#b37feb]' : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'}`}
-                  >
-                    <Icon name="github" className="h-5 w-5" />
-                    <span className="hidden md:inline">ซิงก์ GitHub 🐙</span>
-                  </button>
-
                   <button
                     onClick={() => setDarkMode(!darkMode)}
                     className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#ffde7d]' : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'}`}
@@ -652,12 +693,13 @@
                   </div>
                 </section>
 
+                {}
                 {/* Progress Grid */}
                 <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                     <div>
                       <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="heart" className="h-5 w-5 text-[#ff6b8b] fill-[#ff6b8b]" />
+                        <Icon name="heart" className="text-rose-500" />
                         ความคืบหน้ารายหมวดวิชา (Curriculum Progress)
                       </h2>
                       <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">มาเก็บสะสมดาวตามเงื่อนไขของหลักสูตรเพื่อการันตีความสำเร็จกันนะคะ ✿</p>
@@ -665,7 +707,7 @@
 
                     <div className="flex flex-wrap items-center gap-3 bg-[#fff0f2] dark:bg-[#34242e] p-3 rounded-[1.5rem]">
                       <div className="text-xs font-black text-[#ff6b8b] mr-1 flex items-center gap-1">
-                        <Icon name="star" className="h-3.5 w-3.5 fill-[#ff6b8b] text-[#ff6b8b]" />
+                        <Icon name="star" className="text-amber-400" />
                         เงื่อนไขเกียรตินิยม:
                       </div>
                       <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
@@ -764,11 +806,12 @@
                   </div>
                 </section>
 
+                {}
                 {/* GPA Timeline Line Chart */}
                 {termPerformance.length > 0 && (
                   <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
                     <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2 mb-2">
-                      <Icon name="trend" className="h-5 w-5 text-[#ff6b8b]" />
+                      <Icon name="trend" className="text-[#ff6b8b]" />
                       แผนภูมิเส้นแสดงคะแนนเฉลี่ยสะสมรายเทอม (GPA Timeline) 📈
                     </h2>
                     <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mb-6">กราฟเส้นน่ารักสดใสที่แสดงถึงกราฟความพยายามและพัฒนาการของน้องพายน์ค่ะ 💖</p>
@@ -833,12 +876,101 @@
                   </section>
                 )}
 
+                {}
+                {/* ================= SECTION 5: AI ACADEMIC ADVISOR ================= */}
+                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    {/* ฝั่งซ้าย: แผงควบคุมบริการคำปรึกษา AI */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <div>
+                        <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                          <Icon name="sparkles" className="text-rose-400 animate-bounce" />
+                          คลินิกเรียนดีกับพี่หมีพายน์ AI Advisor ✨
+                        </h2>
+                        <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">ให้ AI ที่ชาญฉลาดช่วยคุณวางแผนก้าวไปสู่เกียรตินิยมและความสำเร็จนะคะ 🧁🧸</p>
+                      </div>
+
+                      {/* ปุ่ม Auto-Analyze */}
+                      <button
+                        onClick={handleAnalyzeStudy}
+                        disabled={aiLoading}
+                        className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] hover:opacity-90 text-white font-black text-sm flex items-center justify-center gap-2.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
+                      >
+                        <Icon name="trend" />
+                        ✨ วิเคราะห์หลักสูตรและผลเกรดแบบอัตโนมัติ
+                      </button>
+
+                      {/* ฟอร์มสอบถามพี่หมีเพิ่มเติม */}
+                      <form onSubmit={handleChatAdvisor} className="space-y-3 pt-2">
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">พิมพ์ปรึกษาการเรียนเรื่องอื่นๆ หรือความกังวลของคุณ:</label>
+                          <textarea
+                            value={aiInput}
+                            onChange={(e) => setAiInput(e.target.value)}
+                            placeholder="เช่น: เทอมหน้าอยากได้เกียรตินิยมอันดับ 1 ต้องลงวิชาเรียนอย่างไรดีคะ? / เกรดเฉลี่ยประมาณนี้ควรอ่านหนังสือปรับจุดไหนดี..."
+                            rows="3"
+                            className={`w-full px-4.5 py-3 rounded-[1.5rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={aiLoading || !aiInput.trim()}
+                          className="w-full py-2.5 px-5 rounded-full bg-[#f6f0ff] hover:bg-[#e8daff] text-[#b37feb] dark:bg-[#341d3d] dark:text-[#d3adf7] font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+                        >
+                          <Icon name="sparkles" />
+                          ✨ ส่งคำถามให้พี่หมี AI Advisor ช่วยตอบ
+                        </button>
+                      </form>
+                    </div>
+
+                    {/* ฝั่งขวา: แสดงคำตอบจากพี่หมี AI */}
+                    <div className="lg:col-span-7 flex flex-col">
+                      <div className={`flex-1 p-5 rounded-[2rem] border min-h-[250px] relative transition-all ${
+                        darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
+                      }`}>
+                        <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-[#ffeef1] dark:bg-[#3d1e27] text-[#ff6b8b] text-[10px] font-black px-2.5 py-1 rounded-full">
+                          <Icon name="heart" className="text-rose-500" />
+                           Pine's Coach
+                        </div>
+
+                        {/* หน้าจอแสดงผล AI */}
+                        {aiLoading ? (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <div className="relative">
+                              <div className="w-16 h-16 border-t-4 border-[#ff6b8b] border-solid rounded-full animate-spin"></div>
+                              <div className="absolute inset-0 flex items-center justify-center text-xl">🧸</div>
+                            </div>
+                            <p className="text-xs text-[#ff6b8b] font-black mt-4 animate-pulse">พี่หมีพายน์กำลังใช้สมองสุดน่ารักเพื่อประมวลผลให้อยู่นะค๊า... 🍨✨</p>
+                          </div>
+                        ) : aiError ? (
+                          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#ff6b8b]">
+                            <Icon name="alert" className="mb-2 animate-bounce" />
+                            <p className="text-sm font-black">{aiError}</p>
+                            <p className="text-xs text-[#bfa0ad] mt-1">อย่าเพิ่งท้อแท้ไปนะคะ ลองตรวจสอบความถูกต้องและส่งอีกครั้งนะค๊า ✿</p>
+                          </div>
+                        ) : aiResponse ? (
+                          <div className="ai-content text-xs text-[#5c3e4c] dark:text-[#fde2e8] overflow-y-auto max-h-[350px] pr-2 pt-4">
+                            <div dangerouslySetInnerHTML={renderMarkdown(aiResponse)} />
+                          </div>
+                        ) : (
+                          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#bfa0ad]">
+                            <Icon name="sparkles" className="text-pink-300 animate-pulse" />
+                            <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ยังไม่มีบทวิเคราะห์จากพี่หมีพายน์ค่ะ 🧸🌸</p>
+                            <p className="text-xs mt-1">กดปุ่ม "วิเคราะห์หลักสูตรแถมเกรดอัตโนมัติ" หรือพิมพ์แชตฝั่งซ้ายเพื่อรับคำแนะนำการเรียนสุดพิเศษเลยนะคะ</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {}
                 {/* Course List & Manager */}
                 <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
                   <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
                     <div>
                       <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="sheet" className="h-5 w-5 text-[#ff6b8b]" />
+                        <Icon name="sheet" className="text-[#ff6b8b]" />
                         สมุดบันทึกรายวิชาเรียน (Course Tracker) 📝
                       </h2>
                       <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7]">น้องพายน์สามารถค้นหา เพิ่ม แก้ไข และลบวิชาต่าง ๆ เพื่อลองจำลองผลการเรียนได้เลยค่ะ</p>
@@ -850,27 +982,27 @@
                         placeholder="🔍 ค้นหาวิชาแสนสนุก..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
+                        className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
                       />
                       <button
                         onClick={handleResetSample}
                         className={`px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#9d7889] flex items-center gap-1.5 ${darkMode ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff]'}`}
                       >
-                        <Icon name="sync" className="h-4 w-4 animate-spin-slow" />
+                        <Icon name="sync" className="animate-spin-slow text-amber-500" />
                         รีเซ็ตค่าตัวอย่าง 🧁
                       </button>
                       <button
                         onClick={handleClearAll}
                         className="px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#ff6b8b] flex items-center gap-1.5 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
                       >
-                        <Icon name="trash" className="h-4 w-4" />
+                        <Icon name="trash" className="text-rose-450" />
                         ล้างวิชาทั้งหมด 🧹
                       </button>
                       <button
                         onClick={handleOpenAddModal}
                         className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all"
                       >
-                        <Icon name="plus" className="h-4 w-4 stroke-[3]" />
+                        <Icon name="plus" />
                         เพิ่มวิชาแสนรัก ✿
                       </button>
                     </div>
@@ -880,7 +1012,7 @@
                   <div className="space-y-3 mb-6">
                     <div className="flex items-center gap-2 overflow-x-auto pb-1.5 select-none">
                       <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกชั้นปี:</span>
-                      {['all', '1', '2', '3', '4', '5', '6', '7', '8'].map(yr => (
+                      {['all', '1', '2', '3', '4'].map(yr => (
                         <button
                           key={yr}
                           onClick={() => setSelectedYearTab(yr)}
@@ -908,7 +1040,7 @@
                   {/* Table */}
                   {filteredCourses.length === 0 ? (
                     <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
-                      <Icon name="help" className="h-10 w-10 text-[#ffb8c6] mx-auto mb-3" />
+                      <Icon name="help" className="text-amber-350 mx-auto mb-3" />
                       <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
                     </div>
                   ) : (
@@ -942,8 +1074,8 @@
                               </td>
                               <td className="py-4 px-4 text-right">
                                 <div className="flex items-center justify-end gap-1.5">
-                                  <button onClick={() => handleOpenEditModal(course)} className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"><Icon name="edit" className="h-4.5 w-4.5" /></button>
-                                  <button onClick={() => handleDeleteCourse(course.id)} className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"><Icon name="trash" className="h-4.5 w-4.5" /></button>
+                                  <button onClick={() => handleOpenEditModal(course)} className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"><Icon name="edit" /></button>
+                                  <button onClick={() => handleDeleteCourse(course.id, course.name)} className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"><Icon name="trash" /></button>
                                 </div>
                               </td>
                             </tr>
@@ -955,71 +1087,28 @@
                 </section>
               </main>
 
-              {/* GitHub Gist Sync Modal */}
-              {isGithubModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-                  <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
-                    <div className="flex items-center justify-between mb-4 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
-                      <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="github" className="h-5 w-5 text-[#ff6b8b]" />
-                        เชื่อมต่อสำรองข้อมูลกับ GitHub 🐙✨
-                      </h3>
-                      <button onClick={() => setIsGithubModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" className="h-5 w-5" /></button>
-                    </div>
-
-                    <div className="space-y-4">
-                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold leading-relaxed">เซฟตารางเรียนและเกรดเฉลี่ยของน้องพายน์ไว้บนระบบ **GitHub Gist** ส่วนตัวอย่างปลอดภัย เพื่อย้ายเครื่องเล่นหรือดึงข้อมูลกลับมาได้ทุกเมื่อค่ะ! 🍧</p>
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-black text-[#9d7889] dark:text-[#cfa4b7]">GitHub Personal Access Token (Classic)</label>
-                          <a href="https://github.com/settings/tokens" target="_blank" rel="noreferrer" className="text-[10px] text-[#ff6b8b] hover:underline font-extrabold">สร้าง Token กดตรงนี้ค่ะ ✿</a>
-                        </div>
-                        <input type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value={githubToken} onChange={(e) => setGithubToken(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
-                        <p className="text-[10px] text-gray-400 font-bold">*ต้องการสิทธิ์ขอบเขต (Scope): <span className="text-rose-500">gist</span> เท่านั้นค่ะ</p>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-black text-[#9d7889] dark:text-[#cfa4b7]">Gist ID (ปล่อยว่างไว้หากต้องการสร้างใหม่)</label>
-                        <input type="text" placeholder="เว้นว่างไว้เพื่อสร้างสล๊อตเซฟอันใหม่โดยอัตโนมัติ" value={gistId} onChange={(e) => setGistId(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
-                      </div>
-
-                      {syncStatus !== 'idle' && (
-                        <div className={`p-3 rounded-2xl text-xs font-black flex items-center gap-2 ${syncStatus === 'loading' ? 'bg-[#fffbeb] text-[#b45309]' : syncStatus === 'success' ? 'bg-[#ecfdf5] text-[#047857]' : 'bg-[#fef2f2] text-[#b91c1c]'}`}>
-                          <Icon name="cloud" className={`h-4 w-4 ${syncStatus === 'loading' && 'animate-bounce'}`} />
-                          <span>{syncMessage}</span>
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-3 pt-2">
-                        <button onClick={handleLoadFromGithub} className="py-3 rounded-full bg-[#f6f0ff] hover:bg-[#e8daff] text-[#b37feb] font-black text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all"><Icon name="download" className="h-4 w-4" />ดึงข้อมูลเซฟล่าสุด 🍦</button>
-                        <button onClick={handleSaveToGithub} className="py-3 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all"><Icon name="save" className="h-4 w-4" />สำรองข้อมูลคลาวด์ ✨</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
+              {}
               {/* Course Detail Modal */}
               {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
                   <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
                     <div className="flex items-center justify-between mb-5 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
                       <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="sparkles" className="h-5 w-5 text-[#ff6b8b]" />
+                        <Icon name="sparkles" className="text-pink-400" />
                         {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนเพิ่มวิชาใหม่ ✿'}
                       </h3>
-                      <button onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" className="h-5 w-5" /></button>
+                      <button onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" /></button>
                     </div>
 
                     <form onSubmit={handleSaveCourse} className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">รหัสวิชา</label>
-                          <input type="text" required placeholder="เช่น THAI101, ENG102" value={formCode} onChange={(e) => setFormCode(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                          <input type="text" required placeholder="เช่น THAI101, ENG102" value={formCode} onChange={(e) => setFormCode(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชื่อวิชาเรียน</label>
-                          <input type="text" required placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁" value={formName} onChange={(e) => setFormName(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                          <input type="text" required placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁" value={formName} onChange={(e) => setFormName(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
                         </div>
                       </div>
 
@@ -1072,7 +1161,7 @@
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชั้นปีการศึกษา</label>
                           <select value={formYear} onChange={(e) => setFormYear(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
+                            {[1, 2, 3, 4].map(num => (
                               <option key={num} value={num} className="dark:bg-gray-950">ปีที่ {num} 🧸</option>
                             ))}
                           </select>
@@ -1092,6 +1181,45 @@
                         <button type="submit" className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all">{editingCourse ? 'บันทึกการแก้ไข ✨' : 'ลงทะเบียนวิชานี้เลย! 🎉'}</button>
                       </div>
                     </form>
+                  </div>
+                </div>
+              )}
+
+              {}
+              {/* Custom Confirm Modal */}
+              {confirmModal.isOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                  <div className={`w-full max-w-sm p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                    <div className="text-center space-y-4">
+                      <div className="w-12 h-12 bg-rose-100 dark:bg-rose-950/50 rounded-full flex items-center justify-center text-xl mx-auto">
+                        🧸
+                      </div>
+                      <h3 className="text-sm font-black text-[#5c3e4c] dark:text-[#fde2e8] leading-relaxed">
+                        {confirmModal.text}
+                      </h3>
+                      <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">
+                        *หากตอบตกลง รายการนี้จะเริ่มทำงานและเซฟข้อมูลทันทีค่ะ
+                      </p>
+                      <div className="flex gap-3 justify-center pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmModal({ isOpen: false, text: '', action: null })}
+                          className="px-5 py-2 text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/15 rounded-full transition-all"
+                        >
+                          ยกเลิกนะ ✿
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirmModal.action) confirmModal.action();
+                            setConfirmModal({ isOpen: false, text: '', action: null });
+                          }}
+                          className="px-6 py-2 bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-95 text-white font-black text-xs rounded-full shadow-md active:scale-95 transition-all"
+                        >
+                          ตกลงค่ะ 🎉
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
