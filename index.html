@@ -9,43 +9,42 @@ import {
   Award, 
   Moon, 
   Sun, 
-  User, 
-  Settings, 
   CheckCircle2, 
   AlertCircle,
   HelpCircle,
-  Info,
-  ChevronDown,
   X,
   FileSpreadsheet,
-  LogOut,
-  RefreshCw
+  RefreshCw,
+  Heart,
+  Sparkles,
+  Star,
+  Coffee
 } from 'lucide-react';
 
 // โครงสร้างหลักสูตร 133 หน่วยกิต
 const CURRICULUM = {
   generalEducation: {
     total: 33,
-    title: "หมวดศึกษาทั่วไป",
+    title: "หมวดศึกษาทั่วไป 🌸",
     subgroups: {
-      thai: { min: 3, title: "1.1 กลุ่มวิชาภาษาไทย" },
-      foreign: { min: 6, title: "1.2 กลุ่มวิชาภาษาต่างประเทศ" },
-      science: { min: 3, title: "1.3 กลุ่มวิชาวิทยาศาสตร์" },
-      math: { min: 3, title: "1.4 กลุ่มวิชาคณิตศาสตร์" },
-      social: { min: 3, title: "1.5 กลุ่มวิชาสังคมศาสตร์" },
-      human: { min: 3, title: "1.6 กลุ่มวิชามนุษยศาสตร์" }
+      thai: { min: 3, title: "1.1 กลุ่มวิชาภาษาไทย 🇹🇭" },
+      foreign: { min: 6, title: "1.2 กลุ่มวิชาภาษาต่างประเทศ 🇬🇧" },
+      science: { min: 3, title: "1.3 กลุ่มวิชาวิทยาศาสตร์ 🧪" },
+      math: { min: 3, title: "1.4 กลุ่มวิชาคณิตศาสตร์ 🔢" },
+      social: { min: 3, title: "1.5 กลุ่มวิชาสังคมศาสตร์ 🌍" },
+      human: { min: 3, title: "1.6 กลุ่มวิชามนุษยศาสตร์ 🎨" }
     }
   },
-  core: { total: 27, title: "กลุ่มวิชาแกน" },
+  core: { total: 27, title: "กลุ่มวิชาแกน ⚙️" },
   major: {
     total: 67,
-    title: "กลุ่มวิชาเฉพาะ",
+    title: "กลุ่มวิชาเฉพาะ 🚀",
     subgroups: {
-      required: { min: 52, title: "กลุ่มวิชาชีพบังคับ" },
-      elective: { min: 15, title: "กลุ่มวิชาชีพเลือก" }
+      required: { min: 52, title: "กลุ่มวิชาชีพบังคับ 📌" },
+      elective: { min: 15, title: "กลุ่มวิชาชีพเลือก 💡" }
     }
   },
-  freeElective: { total: 6, title: "หมวดเลือกเสรี" },
+  freeElective: { total: 6, title: "หมวดเลือกเสรี 🎈" },
   grandTotal: 133
 };
 
@@ -106,10 +105,10 @@ export default function App() {
 
   // ข้อมูลจำลองสำหรับระบบล็อกอิน
   const [user, setUser] = useState({
-    email: 'student.chula@gmail.com',
-    name: 'สมศักดิ์ รักษ์เรียนดี',
+    email: 'sweet.student@pastel.net',
+    name: 'น้องพายน์ ใฝ่ดี ✨',
     studentId: '6631234521',
-    faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์'
+    faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์ 💻'
   });
 
   // นำเกรดวิชาที่มีการเปลี่ยนแปลงมาประเมินสถานะ "มี F ไหม" และ "ลงทะเบียนเรียนซ้ำไหม" โดยอัตโนมัติ
@@ -205,14 +204,14 @@ export default function App() {
 
   // ฟังก์ชันรีเซ็ตกลับเป็นตัวอย่างเริ่มแรก
   const handleResetSample = () => {
-    if (confirm("คุณแน่ใจหรือไม่ว่าต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นค่าเริ่มต้น?")) {
+    if (confirm("🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างน้องพายน์ไหมคะ?")) {
       setCourses(INITIAL_COURSES);
     }
   };
 
   // ล้างรายวิชาทั้งหมด
   const handleClearAll = () => {
-    if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลวิชาเรียนทั้งหมด?")) {
+    if (confirm("🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มวางแผนใหม่ใช่ไหมคะ?")) {
       setCourses([]);
     }
   };
@@ -220,10 +219,10 @@ export default function App() {
   // --- การคำนวณสถิติและหน่วยกิตอย่างละเอียด ---
 
   const stats = useMemo(() => {
-    let totalCreditsPlanned = 0; // หน่วยกิตทั้งหมดที่ลงทะเบียนเรียน (รวมที่ยังไม่ได้เกรด หรือเกรดเป็น F)
+    let totalCreditsPlanned = 0; // หน่วยกิตทั้งหมดที่ลงทะเบียนเรียน
     let totalCreditsEarned = 0;  // หน่วยกิตที่สอบผ่าน (เกรดที่ไม่ใช่ F และไม่ใช่ W)
-    let totalCreditsForGpa = 0;   // หน่วยกิตที่นำมาคำนวณ GPA (เกรดที่มีค่าคะแนน)
-    let totalPointsForGpa = 0;    // คะแนนรวมทั้งหมด (เกรด * หน่วยกิต)
+    let totalCreditsForGpa = 0;   // หน่วยกิตที่นำมาคำนวณ GPA
+    let totalPointsForGpa = 0;    // คะแนนรวมทั้งหมด
 
     // ตัวเก็บข้อมูลหน่วยกิตสะสมแต่ละหมวดย่อย
     const creditsByCategory = {
@@ -258,21 +257,15 @@ export default function App() {
 
     const gpa = totalCreditsForGpa > 0 ? (totalPointsForGpa / totalCreditsForGpa) : 0;
 
-    // ประมวลผลหมวดศึกษาทั่วไป (ต้องไม่เกินหมวดหลัก หรือย่อยตามเกณฑ์)
-    // 1.1 ภาษาไทย (min 3)
+    // ประมวลผลหมวดศึกษาทั่วไป
     const geThaiEarned = creditsByCategory['ge-thai'];
-    // 1.2 ภาษาต่างประเทศ (min 6)
     const geForeignEarned = creditsByCategory['ge-foreign'];
-    // 1.3 วิทยาศาสตร์ (min 3)
     const geScienceEarned = creditsByCategory['ge-science'];
-    // 1.4 คณิตศาสตร์ (min 3)
     const geMathEarned = creditsByCategory['ge-math'];
-    // 1.5 สังคมศาสตร์ (min 3)
     const geSocialEarned = creditsByCategory['ge-social'];
-    // 1.6 มนุษยศาสตร์ (min 3)
     const geHumanEarned = creditsByCategory['ge-human'];
 
-    // คำนวณศึกษาทั่วไปรวม (ต้องไม่เกิน 33 หน่วยกิตสูงสุด หรืออาจจะเกินได้แต่ที่นับเข้าหลักสูตรคือ 33)
+    // คำนวณศึกษาทั่วไปรวม (สูงสุดไม่เกิน 33 หน่วยกิตตามเกณฑ์หลักสูตร)
     const geTotalEarned = Math.min(
       33,
       geThaiEarned + geForeignEarned + geScienceEarned + geMathEarned + geSocialEarned + geHumanEarned
@@ -299,15 +292,17 @@ export default function App() {
     const progressPercent = (totalCurriculumEarned / 133) * 100;
 
     // คาดการณ์เกียรตินิยม
-    let honors = 'ไม่ได้รับเกียรตินิยม';
+    let honors = 'เกียรตินิยมทั่วไป 🧸';
     const qualifiesHonors = hasNoF && graduatedOnTime && noRetakes && totalCreditsEarned > 0;
 
     if (qualifiesHonors) {
       if (gpa >= 3.75) {
-        honors = 'เกียรตินิยมอันดับ 1';
+        honors = 'เกียรตินิยมอันดับ 1 🏆✨';
       } else if (gpa >= 3.25) {
-        honors = 'เกียรตินิยมอันดับ 2';
+        honors = 'เกียรตินิยมอันดับ 2 🥈🌟';
       }
+    } else if (totalCreditsEarned === 0) {
+      honors = 'ยังไม่มีข้อมูลการเรียน';
     }
 
     return {
@@ -359,7 +354,7 @@ export default function App() {
 
     courses.forEach(c => {
       const gValue = GRADE_VALUES[c.grade];
-      if (gValue === null) return; // ไม่เอา W มาคิด
+      if (gValue === null) return;
 
       const key = `ปี ${c.year} เทอม ${c.term}`;
       if (!termsMap[key]) {
@@ -387,89 +382,98 @@ export default function App() {
                           c.name.toLowerCase().includes(searchQuery.toLowerCase());
       return matchYear && matchTerm && matchSearch;
     }).sort((a, b) => {
-      // เรียงตามปี และ เทอม
       if (a.year !== b.year) return a.year - b.year;
       const termWeight = { '1': 1, '2': 2, 'Summer': 3 };
       return (termWeight[a.term] || 0) - (termWeight[b.term] || 0);
     });
   }, [courses, selectedYearTab, selectedTermTab, searchQuery]);
 
-  // สลับการระบุประเภทวิชาในฟอร์มเพื่อให้ผู้ใช้เข้าใจหมวดย่อยได้ง่ายขึ้น
+  // โทนสี badge แคนดี้พาสเทล
   const getCategoryBadgeColor = (cat) => {
     const map = {
-      'ge-thai': 'bg-pink-100 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300',
-      'ge-foreign': 'bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
-      'ge-science': 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-      'ge-math': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300',
-      'ge-social': 'bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-300',
-      'ge-human': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950/40 dark:text-yellow-300',
-      'core': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
-      'major-required': 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-900',
-      'major-elective': 'bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300',
-      'freeElective': 'bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300'
+      'ge-thai': 'bg-[#ffe4e6] text-[#e11d48] dark:bg-[#4c1d24] dark:text-[#fecdd3]',
+      'ge-foreign': 'bg-[#fae8ff] text-[#d946ef] dark:bg-[#3b0764] dark:text-[#f5d0fe]',
+      'ge-science': 'bg-[#e0f2fe] text-[#0284c7] dark:bg-[#0c4a6e] dark:text-[#bae6fd]',
+      'ge-math': 'bg-[#e0f7fa] text-[#00838f] dark:bg-[#004d40] dark:text-[#e0f2f1]',
+      'ge-social': 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]',
+      'ge-human': 'bg-[#fef9c3] text-[#a16207] dark:bg-[#422006] dark:text-[#fef08a]',
+      'core': 'bg-[#e0e7ff] text-[#4f46e5] dark:bg-[#1e1b4b] dark:text-[#c7d2fe]',
+      'major-required': 'bg-[#fee2e2] text-[#dc2626] dark:bg-[#451a03] dark:text-[#fecaca] border border-[#fca5a5] dark:border-[#991b1b]',
+      'major-elective': 'bg-[#ffedd5] text-[#ea580c] dark:bg-[#431407] dark:text-[#fed7aa]',
+      'freeElective': 'bg-[#ccfbf1] text-[#0d9488] dark:bg-[#115e59] dark:text-[#99f6e4]'
     };
-    return map[cat] || 'bg-gray-100 text-gray-700 dark:bg-gray-850 dark:text-gray-300';
+    return map[cat] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
   };
 
   const getCategoryLabel = (cat) => {
     const map = {
-      'ge-thai': 'GE: ไทย',
-      'ge-foreign': 'GE: ต่างประเทศ',
-      'ge-science': 'GE: วิทยาศาสตร์',
-      'ge-math': 'GE: คณิตศาสตร์',
-      'ge-social': 'GE: สังคมศาสตร์',
-      'ge-human': 'GE: มนุษยศาสตร์',
-      'core': 'แกนวิชาการ',
-      'major-required': 'ชีพบังคับ',
-      'major-elective': 'ชีพเลือก',
-      'freeElective': 'เลือกเสรี'
+      'ge-thai': '🌸 GE: ภาษาไทย',
+      'ge-foreign': '🇬🇧 GE: ต่างประเทศ',
+      'ge-science': '🧪 GE: วิทย์',
+      'ge-math': '🔢 GE: คณิต',
+      'ge-social': '🌍 GE: สังคม',
+      'ge-human': '🎨 GE: มนุษยศาสตร์',
+      'core': '⚙️ วิชาแกน',
+      'major-required': '📌 ชีพบังคับ',
+      'major-elective': '💡 ชีพเลือก',
+      'freeElective': '🎈 เลือกเสรี'
     };
     return map[cat] || cat;
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-[#1e222b] text-gray-150' : 'bg-[#e0e5ec] text-gray-800'} font-sans`}>
+    <div className={`min-h-screen transition-colors duration-300 ${
+      darkMode 
+        ? 'bg-[#251b22] text-[#fce8f1]' 
+        : 'bg-[#fff5f6] text-[#5c3e4c]'
+    } font-sans pb-12`}>
       
-      {/* แถบหัวข้อยอดนิยม (Header) */}
-      <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between transition-colors duration-300 bg-opacity-70 backdrop-blur-md">
+      {/* แถบหัวข้อดีไซน์ไดอารี่น่ารัก (Header) */}
+      <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between transition-colors duration-300 bg-opacity-85 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <div className={`p-2.5 rounded-2xl ${darkMode ? 'bg-[#1e222b] shadow-[inset_4px_4px_6px_#14171d,inset_-4px_-4px_6px_#282d39]' : 'bg-[#e0e5ec] shadow-[inset_4px_4px_6px_#b8b9be,inset_-4px_-4px_6px_#ffffff]'}`}>
-            <GraduationCap className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />
+          <div className={`p-3 rounded-full ${
+            darkMode 
+              ? 'bg-[#251b22] shadow-[inset_4px_4px_6px_#181116,inset_-4px_-4px_6px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[inset_4px_4px_6px_#f5dbe0,inset_-4px_-4px_6px_#ffffff]'
+          }`}>
+            <Sparkles className="h-6 w-6 text-[#ff6b8b] dark:text-[#ff9ebb] animate-pulse" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold tracking-wide bg-gradient-to-r from-indigo-600 to-pink-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-pink-400">
-              Grade & Curriculum Planner
+            <h1 className="text-xl md:text-2xl font-black tracking-wide flex items-center gap-1">
+              <span className="bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] bg-clip-text text-transparent">
+                Pine's Diary Planner ✿
+              </span>
             </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">ระบบวางแผนโครงสร้างหลักสูตรวิชาการ 133 หน่วยกิต</p>
+            <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold">บันทึกและคาดการณ์ผลการเรียนหลักสูตร 133 หน่วยกิตแสนหวาน ✨</p>
           </div>
         </div>
 
-        {/* แถบการจัดการและสลับธีม */}
-        <div className="flex items-center gap-4">
+        {/* ปุ่มสลับธีมและโปรไฟล์ */}
+        <div className="flex items-center gap-3">
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className={`p-3 rounded-xl transition-all duration-300 active:scale-95 ${
+            className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${
               darkMode 
-                ? 'bg-[#1e222b] shadow-[4px_4px_8px_#14171d,-4px_-4px_8px_#282d39] text-yellow-400' 
-                : 'bg-[#e0e5ec] shadow-[5px_5px_10px_#b8b9be,-5px_-5px_10px_#ffffff] text-indigo-600'
+                ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#ffde7d]' 
+                : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'
             }`}
-            title="เปลี่ยนธีมหน้าจอ"
+            title="เปลี่ยนธีมนุ่มนวล"
           >
             {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
 
-          {/* ประวัตินักศึกษาอย่างง่าย */}
-          <div className={`hidden md:flex items-center gap-3 py-1.5 px-3 rounded-2xl ${
+          {/* การ์ดข้อมูลผู้ใช้น่ารัก */}
+          <div className={`hidden md:flex items-center gap-3.5 py-1.5 px-4 rounded-full ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[4px_4px_8px_#14171d,-4px_-4px_8px_#282d39]' 
-              : 'bg-[#e0e5ec] shadow-[4px_4px_8px_#b8b9be,-4px_-4px_8px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[4px_4px_8px_#f5dbe0,-4px_-4px_8px_#ffffff]'
           }`}>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-pink-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-md">
-              KU
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6b8b] to-[#b37feb] flex items-center justify-center text-white text-xs font-bold shadow-md">
+              🧁
             </div>
             <div className="text-left">
-              <p className="text-xs font-bold dark:text-gray-200">{user.name}</p>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400">รหัส {user.studentId}</p>
+              <p className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8]">{user.name}</p>
+              <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">ID: {user.studentId}</p>
             </div>
           </div>
         </div>
@@ -481,121 +485,109 @@ export default function App() {
         {/* ================= SECTION 1: DASHBOARD STATS ================= */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           
-          {/* Card 1: GPA สะสม (Neumorphic Card) */}
-          <div className={`p-6 rounded-3xl transition-all duration-300 ${
+          {/* Card 1: GPA สะสม */}
+          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-              : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
           }`}>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">เกรดเฉลี่ยสะสม (GPAX)</span>
-              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400">
-                <TrendingUp className="h-5 w-5" />
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">สะสมผลการเรียน (GPAX) ⭐</span>
+              <div className="p-2 rounded-full bg-[#fff0f2] dark:bg-[#3d2732] text-[#ff6b8b]">
+                <TrendingUp className="h-4 w-4" />
               </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400">{stats.gpa}</span>
-              <span className="text-sm font-semibold text-gray-400">/ 4.00</span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-4xl font-black tracking-tight text-[#ff6b8b] dark:text-[#ff8ca3]">{stats.gpa}</span>
+              <span className="text-xs font-bold text-[#bfa0ad]">/ 4.00</span>
             </div>
-            <p className="text-xs mt-2 text-gray-500 dark:text-gray-400 font-medium">คำนวณจากวิชาที่ได้บันทึกคะแนนรวม</p>
+            <p className="text-[11px] mt-2 text-[#b0909f] dark:text-[#c0a2af] font-bold">คิดวิชาที่ได้เกรดทั้งหมดแล้วค่า 💕</p>
           </div>
 
           {/* Card 2: หน่วยกิตสะสม */}
-          <div className={`p-6 rounded-3xl transition-all duration-300 ${
+          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-              : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
           }`}>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">หน่วยกิตสะสมที่ผ่าน</span>
-              <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400">
-                <BookOpen className="h-5 w-5" />
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">หน่วยกิตที่เก็บสำเร็จ 🎉</span>
+              <div className="p-2 rounded-full bg-[#f6f0ff] dark:bg-[#30223d] text-[#b37feb]">
+                <BookOpen className="h-4 w-4" />
               </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">{stats.totalCurriculumEarned}</span>
-              <span className="text-sm font-semibold text-gray-400">/ 133 นก.</span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-4xl font-black tracking-tight text-[#b37feb] dark:text-[#c397f8]">{stats.totalCurriculumEarned}</span>
+              <span className="text-xs font-bold text-[#bfa0ad]">/ 133 นก.</span>
             </div>
-            {/* หลอด Progress บ่งชี้ภาพรวมหลักสูตร */}
-            <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2 mt-3.5 overflow-hidden">
+            
+            {/* หลอดความหวานพาสเทล */}
+            <div className="w-full bg-[#f5e4e7] dark:bg-[#42313b] rounded-full h-3 mt-3 overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-1000"
+                className="bg-gradient-to-r from-[#ff8ca3] to-[#c397f8] h-3 rounded-full transition-all duration-1000"
                 style={{ width: `${stats.progressPercent}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10px] mt-1.5 text-gray-500 dark:text-gray-400 font-semibold">
-              <span>สำเร็จแล้ว {stats.progressPercent}%</span>
+            <div className="flex justify-between text-[10px] mt-1.5 text-[#9d7889] dark:text-[#cfa4b7] font-black">
+              <span>ผ่านแล้ว {stats.progressPercent}% 🍰</span>
               <span>เหลืออีก {stats.creditsRemaining} นก.</span>
             </div>
           </div>
 
           {/* Card 3: คาดการณ์เกียรตินิยม */}
-          <div className={`p-6 rounded-3xl transition-all duration-300 relative overflow-hidden ${
+          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 relative overflow-hidden ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-              : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
           }`}>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">เกียรตินิยมที่คาดการณ์</span>
-              <div className={`p-2 rounded-xl ${
-                stats.honors.includes('อันดับ 1') 
-                  ? 'bg-amber-150 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400' 
-                  : stats.honors.includes('อันดับ 2')
-                  ? 'bg-blue-100 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400'
-                  : 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-              }`}>
-                <Award className="h-5 w-5" />
+              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">พยากรณ์เกียรตินิยม 🦄</span>
+              <div className="p-2 rounded-full bg-[#fef9c3] dark:bg-[#423a1a] text-[#ca8a04]">
+                <Award className="h-4 w-4 animate-bounce" />
               </div>
             </div>
             
             <div className="mb-2">
-              <span className={`text-xl font-extrabold tracking-tight ${
-                stats.honors.includes('อันดับ 1') 
-                  ? 'text-amber-500' 
-                  : stats.honors.includes('อันดับ 2')
-                  ? 'text-indigo-500 dark:text-indigo-400'
-                  : 'text-gray-500 dark:text-gray-400'
-              }`}>
+              <span className="text-lg font-black tracking-tight text-[#ff6b8b] dark:text-[#ff9ebb] drop-shadow-sm">
                 {stats.honors}
               </span>
             </div>
 
-            {/* แสดงสถานะเกณฑ์เกียรตินิยมโดยสังเขป */}
-            <div className="space-y-1 mt-3 pt-2 border-t border-gray-250 dark:border-gray-800">
-              <div className="flex items-center justify-between text-[10px] font-semibold">
-                <span className="text-gray-500">ตรงตามเงื่อนไขสะสม</span>
-                <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-rose-500'}>
-                  {stats.qualifiesHonors ? 'ผ่านเกณฑ์เริ่มต้น' : 'ไม่ผ่านเกณฑ์'}
+            <div className="space-y-1 mt-3 pt-2 border-t border-[#fcedf0] dark:border-[#382b34]">
+              <div className="flex items-center justify-between text-[10px] font-extrabold">
+                <span className="text-[#9d7889] dark:text-[#cfa4b7]">สถานะคุณสมบัติ:</span>
+                <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-[#ff6b8b]'}>
+                  {stats.qualifiesHonors ? 'ผ่านเกณฑ์เริ่มต้น 🌸' : 'ไม่ผ่านเกณฑ์ 🥺'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Card 4: สถานะจบการศึกษา */}
-          <div className={`p-6 rounded-3xl transition-all duration-300 ${
+          {/* Card 4: สถานะหลักสูตร */}
+          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-              : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
           }`}>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-gray-500 dark:text-gray-400">สถานะหลักสูตร</span>
-              <div className={`p-2 rounded-xl ${
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เช็กลิสต์เรียนจบ 🎓</span>
+              <div className={`p-2 rounded-full ${
                 stats.totalCurriculumEarned >= 133 
-                  ? 'bg-emerald-100 text-emerald-600' 
-                  : 'bg-orange-100 text-orange-600 dark:bg-orange-950/20'
+                  ? 'bg-[#dcfce7] text-[#16a34a]' 
+                  : 'bg-[#ffedd5] text-[#ea580c]'
               }`}>
-                {stats.totalCurriculumEarned >= 133 ? <CheckCircle2 className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
+                {stats.totalCurriculumEarned >= 133 ? <CheckCircle2 className="h-4 w-4" /> : <Coffee className="h-4 w-4" />}
               </div>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-black text-gray-700 dark:text-gray-200">
-                {stats.totalCurriculumEarned >= 133 ? 'ผ่านการตรวจสอบ' : 'อยู่ระหว่างการศึกษา'}
+              <span className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8]">
+                {stats.totalCurriculumEarned >= 133 ? 'เก็บหลักสูตรครบถ้วน! ✨' : 'อยู่ในช่วงเก็บสะสม 🧁'}
               </span>
             </div>
-            <p className="text-xs mt-2.5 text-gray-500 dark:text-gray-400 font-medium">
+            <p className="text-[10px] mt-2.5 text-[#9d7889] dark:text-[#cfa4b7] font-bold">
               {stats.totalCurriculumEarned >= 133 
-                ? 'ยินดีด้วย! คุณสะสมหน่วยกิตครบ 133 หน่วยกิตแล้ว' 
-                : `ต้องการอีกอย่างน้อย ${stats.creditsRemaining} หน่วยกิต เพื่อจบการศึกษา`
+                ? 'ยินดีด้วยนะค้า เก่งที่สุดในโลกเลย! 🎉' 
+                : `ต้องการอีก ${stats.creditsRemaining} หน่วยกิต เพื่อเรียนจบคะ สู้ๆนะ!`
               }
             </p>
           </div>
@@ -603,92 +595,97 @@ export default function App() {
         </section>
 
         {/* ================= SECTION 2: CURRICULUM PROGRESS DETAILS ================= */}
-        <section className={`p-6 rounded-3xl transition-all duration-300 ${
+        <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
           darkMode 
-            ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-            : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+            ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+            : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
         }`}>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-lg font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-indigo-500" />
-                ความคืบหน้าตามโครงสร้างหลักสูตร (133 หน่วยกิต)
+              <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                <Heart className="h-5 w-5 text-[#ff6b8b] fill-[#ff6b8b]" />
+                ความคืบหน้ารายหมวดวิชา (Curriculum Progress)
               </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">เกณฑ์ขั้นต่ำในหลักสูตรที่ต้องเก็บให้ครบถ้วนเพื่ออนุมัติรับปริญญา</p>
+              <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">มาเก็บสะสมดาวตามเงื่อนไขของหลักสูตรเพื่อการันตีความสำเร็จกันนะคะ ✿</p>
             </div>
             
             {/* เงื่อนไขประกอบการจบการศึกษาเกียรตินิยม */}
-            <div className="flex flex-wrap items-center gap-3 bg-gray-50 dark:bg-gray-900/30 p-2.5 rounded-2xl">
-              <div className="text-xs font-bold text-gray-500 mr-1">เช็กเกียรตินิยม:</div>
+            <div className="flex flex-wrap items-center gap-3 bg-[#fff0f2] dark:bg-[#34242e] p-3 rounded-[1.5rem]">
+              <div className="text-xs font-black text-[#ff6b8b] mr-1 flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-[#ff6b8b] text-[#ff6b8b]" />
+                เงื่อนไขเกียรตินิยม:
+              </div>
               
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold select-none">
+              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
                 <input 
                   type="checkbox" 
                   checked={hasNoF} 
                   onChange={(e) => setHasNoF(e.target.checked)} 
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:bg-gray-800"
+                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
                 />
-                <span className={hasNoF ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'}>ไม่เคยติด F</span>
+                <span>ไม่เคยติด F</span>
               </label>
 
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold select-none">
+              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
                 <input 
                   type="checkbox" 
                   checked={graduatedOnTime} 
                   onChange={(e) => setGraduatedOnTime(e.target.checked)} 
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:bg-gray-800"
+                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
                 />
-                <span className={graduatedOnTime ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'}>จบใน 4 ปีหลัก</span>
+                <span>จบตามเวลา (4ปี)</span>
               </label>
 
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold select-none">
+              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
                 <input 
                   type="checkbox" 
                   checked={noRetakes} 
                   onChange={(e) => setNoRetakes(e.target.checked)} 
-                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:bg-gray-800"
+                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
                 />
-                <span className={noRetakes ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'}>ไม่ลงเรียนซ้ำ</span>
+                <span>ไม่เคยเรียนซ้ำวิชา</span>
               </label>
             </div>
           </div>
 
-          {/* รายการหมวดวิชาและระดับการสะสมหน่วยกิต */}
+          {/* รายการหมวดวิชาสะสมหน่วยกิต */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
-            {/* ฝั่งซ้าย: หมวดศึกษาทั่วไป (33 หน่วยกิต) */}
-            <div className={`p-5 rounded-2xl border transition-all ${
-              darkMode ? 'bg-gray-900/40 border-gray-800' : 'bg-gray-50/50 border-gray-200'
+            {/* ฝั่งซ้าย: หมวดศึกษาทั่วไป */}
+            <div className={`p-5 rounded-[2rem] border transition-all ${
+              darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
             }`}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">1. หมวดศึกษาทั่วไป (ต้องการอย่างน้อย 33 หน่วยกิต)</h3>
-                <span className="text-xs font-black bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 px-2.5 py-1 rounded-full">
-                  {stats.categories.ge.earned} / 33 หน่วยกิต
+                <h3 className="text-sm font-black text-[#ff6b8b] flex items-center gap-1">
+                  🌸 1. หมวดศึกษาทั่วไป (ต้องการอย่างน้อย 33 นก.)
+                </h3>
+                <span className="text-xs font-black bg-[#ffeef1] text-[#ff6b8b] dark:bg-[#3d1e27] dark:text-[#ff9ebb] px-3 py-1 rounded-full">
+                  {stats.categories.ge.earned} / 33 นก.
                 </span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2 mb-5">
+              <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-5">
                 <div 
-                  className="bg-indigo-500 h-2 rounded-full transition-all duration-500"
+                  className="bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] h-2.5 rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(100, (stats.categories.ge.earned / 33) * 100)}%` }}
                 />
               </div>
 
-              {/* หมวดย่อยศึกษาทั่วไป */}
+              {/* หมวดย่อยของศึกษาทั่วไป */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(stats.categories.ge.sub).map(([key, data]) => {
                   const subConfig = CURRICULUM.generalEducation.subgroups[key];
                   const isCompleted = data.earned >= data.target;
                   return (
                     <div key={key} className="space-y-1">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-gray-600 dark:text-gray-400">{subConfig.title}</span>
-                        <span className={isCompleted ? 'text-emerald-600 font-bold' : 'text-amber-600'}>
+                      <div className="flex justify-between text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
+                        <span>{subConfig.title}</span>
+                        <span className={isCompleted ? 'text-emerald-500 font-extrabold' : 'text-[#ff6b8b]'}>
                           {data.earned} / {data.target} นก.
                         </span>
                       </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-1.5 overflow-hidden">
+                      <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 overflow-hidden">
                         <div 
-                          className={`h-1.5 rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-amber-400'}`}
+                          className={`h-2 rounded-full transition-all ${isCompleted ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-gradient-to-r from-[#ff8ca3] to-[#ffb8c6]'}`}
                           style={{ width: `${Math.min(100, (data.earned / data.target) * 100)}%` }}
                         />
                       </div>
@@ -698,53 +695,57 @@ export default function App() {
               </div>
             </div>
 
-            {/* ฝั่งขวา: แกน, เฉพาะ (ชีพบังคับ/ชีพเลือก), เลือกเสรี */}
+            {/* ฝั่งขวา: แกน, เฉพาะ, เลือกเสรี */}
             <div className="space-y-4">
               
               {/* กลุ่มวิชาแกน 27 หน่วยกิต */}
-              <div className={`p-4.5 rounded-2xl border transition-all ${
-                darkMode ? 'bg-gray-900/40 border-gray-800' : 'bg-gray-50/50 border-gray-200'
+              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
+                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
               }`}>
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-sm font-extrabold text-blue-600 dark:text-blue-400">2. กลุ่มวิชาแกน (ต้องการ 27 หน่วยกิต)</h3>
-                  <span className="text-xs font-black bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 px-2.5 py-1 rounded-full">
-                    {stats.categories.core.earned} / 27 หน่วยกิต
+                <div className="flex justify-between items-center mb-2.5">
+                  <h3 className="text-sm font-black text-[#b37feb] dark:text-[#d3adf7] flex items-center gap-1">
+                    ⚙️ 2. กลุ่มวิชาแกน (ต้องการ 27 นก.)
+                  </h3>
+                  <span className="text-xs font-black bg-[#f6f0ff] text-[#b37feb] dark:bg-[#2c1d3c] dark:text-[#d3adf7] px-3 py-1 rounded-full">
+                    {stats.categories.core.earned} / 27 นก.
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
+                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
                   <div 
-                    className="bg-blue-500 h-2 rounded-full transition-all duration-500"
+                    className="bg-gradient-to-r from-[#b37feb] to-[#d3adf7] h-2.5 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, (stats.categories.core.earned / 27) * 100)}%` }}
                   />
                 </div>
               </div>
 
-              {/* กลุ่มวิชาเฉพาะ 67 หน่วยกิต (ชีพบังคับ 52, ชีพเลือก 15) */}
-              <div className={`p-4.5 rounded-2xl border transition-all ${
-                darkMode ? 'bg-gray-900/40 border-gray-800' : 'bg-gray-50/50 border-gray-200'
+              {/* กลุ่มวิชาเฉพาะ 67 หน่วยกิต */}
+              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
+                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
               }`}>
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-sm font-extrabold text-rose-600 dark:text-rose-400">3. กลุ่มวิชาเฉพาะ (ต้องการ 67 หน่วยกิต)</h3>
-                  <span className="text-xs font-black bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 px-2.5 py-1 rounded-full">
-                    {stats.categories.major.earned} / 67 หน่วยกิต
+                <div className="flex justify-between items-center mb-2.5">
+                  <h3 className="text-sm font-black text-[#f759ab] dark:text-[#ff9c6e] flex items-center gap-1">
+                    🚀 3. กลุ่มวิชาเฉพาะ (ต้องการ 67 นก.)
+                  </h3>
+                  <span className="text-xs font-black bg-[#fff0f6] text-[#f759ab] dark:bg-[#3d1a2f] dark:text-[#ff9c6e] px-3 py-1 rounded-full">
+                    {stats.categories.major.earned} / 67 นก.
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2 mb-3">
+                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-3.5">
                   <div 
-                    className="bg-rose-500 h-2 rounded-full transition-all duration-500"
+                    className="bg-gradient-to-r from-[#f759ab] to-[#ff9c6e] h-2.5 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, (stats.categories.major.earned / 67) * 100)}%` }}
                   />
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4 text-xs font-semibold mt-2">
+                <div className="grid grid-cols-2 gap-4 text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
                   <div>
                     <div className="flex justify-between mb-1">
-                      <span className="text-gray-500">ชีพบังคับ (min 52)</span>
-                      <span>{stats.categories.major.sub.required.earned}/52 นก.</span>
+                      <span>ชีพบังคับ (min 52) 📌</span>
+                      <span className="font-extrabold">{stats.categories.major.sub.required.earned}/52 นก.</span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-1.5">
+                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
                       <div 
-                        className="bg-rose-400 h-1.5 rounded-full"
+                        className="bg-gradient-to-r from-[#f759ab] to-[#ffadd2] h-2 rounded-full"
                         style={{ width: `${Math.min(100, (stats.categories.major.sub.required.earned / 52) * 100)}%` }}
                       />
                     </div>
@@ -752,12 +753,12 @@ export default function App() {
 
                   <div>
                     <div className="flex justify-between mb-1">
-                      <span className="text-gray-500">ชีพเลือก (min 15)</span>
-                      <span>{stats.categories.major.sub.elective.earned}/15 นก.</span>
+                      <span>ชีพเลือก (min 15) 💡</span>
+                      <span className="font-extrabold">{stats.categories.major.sub.elective.earned}/15 นก.</span>
                     </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-1.5">
+                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
                       <div 
-                        className="bg-orange-400 h-1.5 rounded-full"
+                        className="bg-gradient-to-r from-[#ff9c6e] to-[#ffe7ba] h-2 rounded-full"
                         style={{ width: `${Math.min(100, (stats.categories.major.sub.elective.earned / 15) * 100)}%` }}
                       />
                     </div>
@@ -766,18 +767,20 @@ export default function App() {
               </div>
 
               {/* หมวดเลือกเสรี 6 หน่วยกิต */}
-              <div className={`p-4.5 rounded-2xl border transition-all ${
-                darkMode ? 'bg-gray-900/40 border-gray-800' : 'bg-gray-50/50 border-gray-200'
+              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
+                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
               }`}>
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-sm font-extrabold text-teal-600 dark:text-teal-400">4. หมวดเลือกเสรี (ต้องการ 6 หน่วยกิต)</h3>
-                  <span className="text-xs font-black bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 px-2.5 py-1 rounded-full">
-                    {stats.categories.free.earned} / 6 หน่วยกิต
+                <div className="flex justify-between items-center mb-2.5">
+                  <h3 className="text-sm font-black text-[#36cfc9] dark:text-[#5cdbd3] flex items-center gap-1">
+                    🎈 4. หมวดเลือกเสรี (ต้องการ 6 นก.)
+                  </h3>
+                  <span className="text-xs font-black bg-[#e6fffb] text-[#36cfc9] dark:bg-[#143c3f] dark:text-[#5cdbd3] px-3 py-1 rounded-full">
+                    {stats.categories.free.earned} / 6 นก.
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
+                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
                   <div 
-                    className="bg-teal-500 h-2 rounded-full transition-all duration-500"
+                    className="bg-gradient-to-r from-[#36cfc9] to-[#87e8de] h-2.5 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, (stats.categories.free.earned / 6) * 100)}%` }}
                   />
                 </div>
@@ -790,28 +793,28 @@ export default function App() {
 
         {/* ================= SECTION 3: GRAPH (LINE CHART) ================= */}
         {termPerformance.length > 0 && (
-          <section className={`p-6 rounded-3xl transition-all duration-300 ${
+          <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
             darkMode 
-              ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-              : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
           }`}>
-            <h2 className="text-lg font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-indigo-500" />
-              กราฟเปรียบเทียบผลการเรียนรายเทอม (GPA)
+            <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2 mb-2">
+              <TrendingUp className="h-5 w-5 text-[#ff6b8b]" />
+              แผนภูมิเส้นแสดงคะแนนเฉลี่ยสะสมรายเทอม (GPA Timeline) 📈
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">กราฟเส้นแสดงพัฒนาการผลการเรียนเฉลี่ยในแต่ละภาคการศึกษาที่ผ่านการประเมิน</p>
+            <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mb-6">กราฟเส้นน่ารักสดใสที่แสดงถึงกราฟความพยายามและพัฒนาการของน้องพายน์ค่ะ 💖</p>
             
             {/* กราฟ SVG แบบ Custom Responsive */}
             <div className="w-full overflow-x-auto pb-2">
               <div className="min-w-[600px] h-60 relative px-4">
                 <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 200" preserveAspectRatio="none">
-                  {/* เส้น Grid แนวนอนสำหรับระดับเกรด */}
+                  {/* เส้นกริดแนวนอนสำหรับระดับเกรด */}
                   {[1.0, 2.0, 3.0, 4.0].map((level) => {
                     const y = 200 - (level * 45);
                     return (
                       <g key={level}>
-                        <line x1="0" y1={y} x2="1000" y2={y} stroke={darkMode ? "#2a313d" : "#cbd5e1"} strokeDasharray="4 4" />
-                        <text x="5" y={y - 5} className="text-[10px] font-bold fill-gray-400">{level.toFixed(1)}</text>
+                        <line x1="0" y1={y} x2="1000" y2={y} stroke={darkMode ? "#3d2c36" : "#fcd8df"} strokeDasharray="4 4" />
+                        <text x="5" y={y - 5} className="text-[10px] font-bold fill-[#9d7889]">{level.toFixed(1)}</text>
                       </g>
                     );
                   })}
@@ -822,7 +825,7 @@ export default function App() {
                     const stepX = 1000 / (count > 1 ? count - 1 : 1);
                     const points = termPerformance.map((t, idx) => {
                       const x = count > 1 ? idx * stepX : 500;
-                      const y = 200 - (t.gpa * 45); // สเกล 0-4 ขยายเป็น 0-180px
+                      const y = 200 - (t.gpa * 45);
                       return { x, y, label: t.name, gpa: t.gpa };
                     });
 
@@ -838,8 +841,8 @@ export default function App() {
                           <path
                             d={dPath}
                             fill="none"
-                            stroke="url(#gradient-stroke)"
-                            strokeWidth="3.5"
+                            stroke="url(#cute-gradient-stroke)"
+                            strokeWidth="4"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                           />
@@ -849,62 +852,62 @@ export default function App() {
                         {points.length > 1 && (
                           <path
                             d={`${dPath} L ${points[points.length - 1].x} 200 L ${points[0].x} 200 Z`}
-                            fill="url(#gradient-fill)"
-                            opacity="0.15"
+                            fill="url(#cute-gradient-fill)"
+                            opacity="0.18"
                           />
                         )}
 
-                        {/* จุดข้อมูลพร้อมข้อความเกรด */}
+                        {/* จุดข้อมูลพร้อมป้ายข้อความเกรดสไตล์เยลลี่ */}
                         {points.map((p, idx) => (
                           <g key={idx}>
                             <circle
                               cx={p.x}
                               cy={p.y}
-                              r="6"
-                              className="fill-indigo-600 dark:fill-indigo-400 stroke-white dark:stroke-gray-900"
-                              strokeWidth="2.5"
+                              r="7"
+                              className="fill-[#ff6b8b] dark:fill-[#ff8ca3] stroke-white dark:stroke-[#251b22]"
+                              strokeWidth="3"
                             />
-                            {/* แสดงเกรดของเทอมนั้นบนจุด */}
+                            {/* ป้ายแสดงเกรดสไตล์สมุดโน้ต */}
                             <rect
-                              x={p.x - 20}
-                              y={p.y - 28}
-                              width="40"
-                              height="18"
-                              rx="4"
-                              className="fill-indigo-50 dark:fill-gray-900 stroke-indigo-200 dark:stroke-gray-800"
-                              strokeWidth="1"
+                              x={p.x - 22}
+                              y={p.y - 30}
+                              width="44"
+                              height="20"
+                              rx="6"
+                              className="fill-[#fff0f2] dark:fill-[#38222d] stroke-[#ffd3dc] dark:stroke-[#5c2d45]"
+                              strokeWidth="1.5"
                             />
                             <text
                               x={p.x}
-                              y={p.y - 15}
+                              y={p.y - 16}
                               textAnchor="middle"
-                              className="text-[10px] font-black fill-indigo-700 dark:fill-indigo-300"
+                              className="text-[11px] font-black fill-[#ff6b8b] dark:fill-[#ff9ebb]"
                             >
                               {p.gpa.toFixed(2)}
                             </text>
 
-                            {/* ข้อความชื่อเทอมข้างล่างแกน X */}
+                            {/* ข้อความชื่อเทอม */}
                             <text
                               x={p.x}
                               y="195"
                               textAnchor="middle"
-                              className="text-[10px] font-semibold fill-gray-500 dark:text-gray-400"
+                              className="text-[10px] font-bold fill-[#9d7889] dark:text-[#cfa4b7]"
                             >
                               {p.label}
                             </text>
                           </g>
                         ))}
 
-                        {/* ไล่สีเฉดพิเศษ */}
+                        {/* ไล่สีเฉดพิเศษพาสเทล */}
                         <defs>
-                          <linearGradient id="gradient-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#4f46e5" />
-                            <stop offset="50%" stopColor="#8b5cf6" />
-                            <stop offset="100%" stopColor="#ec4899" />
+                          <linearGradient id="cute-gradient-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#ff6b8b" />
+                            <stop offset="50%" stopColor="#b37feb" />
+                            <stop offset="100%" stopColor="#ff9c6e" />
                           </linearGradient>
-                          <linearGradient id="gradient-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stopColor="#6366f1" />
-                            <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+                          <linearGradient id="cute-gradient-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stopColor="#ff6b8b" />
+                            <stop offset="100%" stopColor="#ff6b8b" stopOpacity="0" />
                           </linearGradient>
                         </defs>
                       </g>
@@ -917,19 +920,19 @@ export default function App() {
         )}
 
         {/* ================= SECTION 4: COURSE MANAGER LIST ================= */}
-        <section className={`p-6 rounded-3xl transition-all duration-300 ${
+        <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
           darkMode 
-            ? 'bg-[#1e222b] shadow-[6px_6px_12px_#13151b,-6px_-6px_12px_#292f3b]' 
-            : 'bg-[#e0e5ec] shadow-[9px_9px_16px_#b8b9be,-9px_-9px_16px_#ffffff]'
+            ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
+            : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
         }`}>
           
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-lg font-extrabold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                <FileSpreadsheet className="h-5 w-5 text-indigo-500" />
-                รายการวิชาเรียนและเกรดรายปีการศึกษา
+              <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                <FileSpreadsheet className="h-5 w-5 text-[#ff6b8b]" />
+                สมุดบันทึกรายวิชาเรียน (Course Tracker) 📝
               </h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400">ค้นหา เพิ่ม ลบ และปรับปรุงผลการเรียนของวิชาที่ลงทะเบียนได้อย่างอิสระ</p>
+              <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7]">น้องพายน์สามารถค้นหา เพิ่ม แก้ไข และลบวิชาต่าง ๆ เพื่อลองจำลองผลการเรียนได้เลยค่ะ</p>
             </div>
 
             {/* การควบคุมและสร้างใหม่ */}
@@ -937,166 +940,166 @@ export default function App() {
               {/* ช่องค้นหา */}
               <input
                 type="text"
-                placeholder="ค้นหารหัสวิชา / ชื่อวิชา..."
+                placeholder="🔍 ค้นหาวิชาแสนสนุก..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`px-4 py-2 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                   darkMode 
-                    ? 'bg-[#1e222b] shadow-[inset_2px_2px_5px_#14171d,inset_-2px_-2px_5px_#282d39] text-gray-150' 
-                    : 'bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#b8b9be,inset_-3px_-3px_6px_#ffffff] text-gray-700'
+                    ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
+                    : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
                 }`}
               />
 
               {/* ปุ่มเคลียร์และคืนค่าตัวอย่าง */}
               <button
                 onClick={handleResetSample}
-                className={`p-2.5 rounded-2xl transition-all active:scale-95 text-xs font-bold text-gray-500 flex items-center gap-1.5 ${
+                className={`px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#9d7889] flex items-center gap-1.5 ${
                   darkMode 
-                    ? 'bg-[#1e222b] shadow-[3px_3px_6px_#14171d,-3px_-3px_6px_#282d39]' 
-                    : 'bg-[#e0e5ec] shadow-[3px_3px_6px_#b8b9be,-3px_-3px_6px_#ffffff]'
+                    ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' 
+                    : 'bg-[#fff5f6] shadow-[3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff]'
                 }`}
                 title="เรียกคืนข้อมูลวิชาจำลองเพื่อทดลองใช้งาน"
               >
-                <RefreshCw className="h-4 w-4" />
-                คืนค่าตัวอย่าง
+                <RefreshCw className="h-4 w-4 animate-spin-slow" />
+                รีเซ็ตค่าตัวอย่าง 🧁
               </button>
 
               <button
                 onClick={handleClearAll}
-                className="p-2.5 rounded-2xl transition-all active:scale-95 text-xs font-bold text-rose-500 flex items-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                className="px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#ff6b8b] flex items-center gap-1.5 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
               >
                 <Trash2 className="h-4 w-4" />
-                ล้างข้อมูลวิชาทั้งหมด
+                ล้างวิชาทั้งหมด 🧹
               </button>
 
-              {/* ปุ่มกดเปิดโมดอลเพิ่มวิชา */}
+              {/* ปุ่มกดเปิดเพิ่มวิชา */}
               <button
                 onClick={handleOpenAddModal}
-                className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all"
               >
                 <Plus className="h-4 w-4 stroke-[3]" />
-                เพิ่มวิชาเรียน
+                เพิ่มวิชาแสนรัก ✿
               </button>
             </div>
           </div>
 
-          {/* แท็บคัดกรองข้อมูลตาม ปีการศึกษา และ เทอม */}
+          {/* แท็บคัดกรองข้อมูล */}
           <div className="space-y-3 mb-6">
             
             {/* ตัวกรองชั้นปี */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1.5">
-              <span className="text-xs font-bold text-gray-500 whitespace-nowrap">ปีการศึกษา:</span>
+            <div className="flex items-center gap-2 overflow-x-auto pb-1.5 select-none">
+              <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกชั้นปี:</span>
               {['all', '1', '2', '3', '4', '5', '6', '7', '8'].map(yr => (
                 <button
                   key={yr}
                   onClick={() => setSelectedYearTab(yr)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${
                     selectedYearTab === yr
-                      ? 'bg-indigo-600 text-white shadow-md'
+                      ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md'
                       : darkMode
-                      ? 'bg-[#1e222b] shadow-[2px_2px_4px_#14171d,-2px_-2px_4px_#282d39] text-gray-400 hover:text-gray-200'
-                      : 'bg-[#e0e5ec] shadow-[3px_3px_5px_#b8b9be,-3px_-3px_5px_#ffffff] text-gray-600 hover:text-indigo-600'
+                      ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]'
+                      : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'
                   }`}
                 >
-                  {yr === 'all' ? 'ทุกปี' : `ปี ${yr}`}
+                  {yr === 'all' ? '🌈 ทุกชั้นปี' : `🧸 ปี ${yr}`}
                 </button>
               ))}
             </div>
 
             {/* ตัวกรองภาคการศึกษา */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="text-xs font-bold text-gray-500 whitespace-nowrap">ภาคเรียน:</span>
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
+              <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกเทอม:</span>
               {['all', '1', '2', 'Summer'].map(t => (
                 <button
                   key={t}
                   onClick={() => setSelectedTermTab(t)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${
                     selectedTermTab === t
-                      ? 'bg-indigo-600 text-white shadow-md'
+                      ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md'
                       : darkMode
-                      ? 'bg-[#1e222b] shadow-[2px_2px_4px_#14171d,-2px_-2px_4px_#282d39] text-gray-400 hover:text-gray-200'
-                      : 'bg-[#e0e5ec] shadow-[3px_3px_5px_#b8b9be,-3px_-3px_5px_#ffffff] text-gray-600 hover:text-indigo-600'
+                      ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]'
+                      : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'
                   }`}
                 >
-                  {t === 'all' ? 'ทุกเทอม' : t === 'Summer' ? 'ภาคฤดูร้อน' : `เทอม ${t}`}
+                  {t === 'all' ? '🍀 ทุกภาคเรียน' : t === 'Summer' ? '🍦 ภาคฤดูร้อน' : `🧁 เทอม ${t}`}
                 </button>
               ))}
             </div>
 
           </div>
 
-          {/* รายการแสดงผลในรูปแบบการ์ด และ ตารางตอบสนองสูง */}
+          {/* ตารางแสดงผลสไตล์ไดอารี่เกาหลี */}
           {filteredCourses.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-800">
-              <HelpCircle className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">ไม่พบรายวิชาที่ตรงตามเงื่อนไขค้นหา</p>
-              <p className="text-xs text-gray-400 mt-1">กดปุ่ม "เพิ่มวิชาเรียน" ทางขวาบนเพื่อเริ่มต้นวางแผนรายวิชาใหม่</p>
+            <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+              <HelpCircle className="h-10 w-10 text-[#ffb8c6] mx-auto mb-3" />
+              <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
+              <p className="text-xs text-[#bfa0ad] mt-1">กดปุ่ม "เพิ่มวิชาแสนรัก" ด้านบนเพื่อเริ่มป้อนตารางวางแผนได้เลยนะคะ</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[700px]">
                 <thead>
-                  <tr className="border-b border-gray-300 dark:border-gray-800 text-xs font-extrabold text-gray-500 dark:text-gray-400">
-                    <th className="py-3 px-4">รหัสวิชา</th>
-                    <th className="py-3 px-4">ชื่อวิชาเรียน</th>
-                    <th className="py-3 px-4">ภาคการศึกษา</th>
-                    <th className="py-3 px-4 text-center">หน่วยกิต</th>
-                    <th className="py-3 px-4 text-center">เกรด</th>
-                    <th className="py-3 px-4">หมวดหลักสูตร</th>
-                    <th className="py-3 px-4 text-right">การจัดการ</th>
+                  <tr className="border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">
+                    <th className="py-3.5 px-4">รหัสวิชา 🎨</th>
+                    <th className="py-3.5 px-4">ชื่อวิชาเรียน 📚</th>
+                    <th className="py-3.5 px-4">ปีการศึกษา/เทอม ⏰</th>
+                    <th className="py-3.5 px-4 text-center">หน่วยกิต ⭐</th>
+                    <th className="py-3.5 px-4 text-center">เกรดที่ได้ 🍬</th>
+                    <th className="py-3.5 px-4">หมวดวิชาหลักสูตร 🏷️</th>
+                    <th className="py-3.5 px-4 text-right">การจัดการ ✿</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-800 text-sm">
+                <tbody className="divide-y divide-[#fff0f2] dark:divide-[#3d2734] text-xs font-bold">
                   {filteredCourses.map((course) => (
                     <tr 
                       key={course.id}
-                      className="hover:bg-gray-100/40 dark:hover:bg-gray-900/20 transition-colors"
+                      className="hover:bg-[#fff0f2]/40 dark:hover:bg-[#34202d]/20 transition-colors"
                     >
-                      <td className="py-3.5 px-4 font-mono font-bold text-gray-700 dark:text-gray-300">
+                      <td className="py-4 px-4 font-mono font-black text-[#ff6b8b] dark:text-[#ff9ebb]">
                         {course.code}
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-gray-800 dark:text-gray-200">
+                      <td className="py-4 px-4 font-black text-[#5c3e4c] dark:text-[#fde2e8]">
                         {course.name}
                       </td>
-                      <td className="py-3.5 px-4 text-xs font-bold text-gray-500 dark:text-gray-400">
+                      <td className="py-4 px-4 text-[#9d7889] dark:text-[#cfa4b7] font-extrabold">
                         ปี {course.year} เทอม {course.term}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-gray-700 dark:text-gray-300">
+                      <td className="py-4 px-4 text-center text-[#ff6b8b] font-black text-sm">
                         {course.credits}
                       </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black min-w-[36px] ${
+                      <td className="py-4 px-4 text-center">
+                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-black min-w-[38px] text-center ${
                           course.grade === 'A' 
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' 
+                            ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]' 
                             : course.grade === 'F' 
-                            ? 'bg-rose-150 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+                            ? 'bg-[#ffe4e6] text-[#dc2626] dark:bg-[#4c1d24] dark:text-[#fecdd3] animate-bounce'
                             : course.grade === 'W'
-                            ? 'bg-gray-150 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                            : 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/20 dark:text-indigo-300'
+                            ? 'bg-gray-250 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                            : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28] dark:text-[#ff9ebb]'
                         }`}>
                           {course.grade}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${getCategoryBadgeColor(course.category)}`}>
+                      <td className="py-4 px-4">
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-black ${getCategoryBadgeColor(course.category)}`}>
                           {getCategoryLabel(course.category)}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-4 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleOpenEditModal(course)}
-                            className="p-2 rounded-xl text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-all active:scale-90"
+                            className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"
                             title="แก้ไขวิชาเรียน"
                           >
-                            <Edit2 className="h-4 w-4" />
+                            <Edit2 className="h-4.5 w-4.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteCourse(course.id)}
-                            className="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all active:scale-90"
+                            className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"
                             title="ลบวิชาเรียน"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4.5 w-4.5" />
                           </button>
                         </div>
                       </td>
@@ -1113,20 +1116,20 @@ export default function App() {
 
       {/* ================= MODAL: ADD / EDIT COURSE FORM ================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className={`w-full max-w-lg p-6 rounded-3xl shadow-2xl transition-all duration-300 ${
-            darkMode ? 'bg-[#1e222b] text-gray-150' : 'bg-[#e0e5ec] text-gray-800'
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+          <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${
+            darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'
           }`}>
             
             {/* ส่วนหัวโมดอล */}
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-black text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-indigo-500" />
-                {editingCourse ? 'แก้ไขรายละเอียดวิชาเรียน' : 'ลงทะเบียนเพิ่มวิชาเรียนใหม่'}
+            <div className="flex items-center justify-between mb-5 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
+              <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-[#ff6b8b]" />
+                {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนเพิ่มวิชาใหม่ ✿'}
               </h3>
               <button 
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                className="p-1.5 rounded-full hover:bg-[#fca5a5]/20 transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1138,34 +1141,34 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* รหัสวิชา */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">รหัสวิชา</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">รหัสวิชา</label>
                   <input
                     type="text"
                     required
-                    placeholder="เช่น ENGR101, ENG102"
+                    placeholder="เช่น THAI101, ENG102"
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] shadow-[inset_2px_2px_5px_#14171d,inset_-2px_-2px_5px_#282d39] text-gray-150' 
-                        : 'bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#b8b9be,inset_-3px_-3px_6px_#ffffff] text-gray-700'
+                        ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
                     }`}
                   />
                 </div>
 
                 {/* ชื่อวิชา */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">ชื่อวิชาเรียน (ไทย/ENG)</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชื่อวิชาเรียน</label>
                   <input
                     type="text"
                     required
-                    placeholder="เช่น คณิตศาสตร์ขั้นสูง 1"
+                    placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] shadow-[inset_2px_2px_5px_#14171d,inset_-2px_-2px_5px_#282d39] text-gray-150' 
-                        : 'bg-[#e0e5ec] shadow-[inset_3px_3px_6px_#b8b9be,inset_-3px_-3px_6px_#ffffff] text-gray-700'
+                        ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
                     }`}
                   />
                 </div>
@@ -1174,72 +1177,72 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* หน่วยกิต */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">หน่วยกิต</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หน่วยกิต</label>
                   <select
                     value={formCredits}
                     onChange={(e) => setFormCredits(Number(e.target.value))}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] text-gray-150' 
-                        : 'bg-[#e0e5ec] text-gray-700'
+                        ? 'bg-[#251b22] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] text-[#5c3e4c]'
                     }`}
                   >
                     {[1, 2, 3, 4, 5, 6].map(num => (
-                      <option key={num} value={num} className="dark:bg-gray-900">{num} หน่วยกิต</option>
+                      <option key={num} value={num} className="dark:bg-gray-950">{num} หน่วยกิต 🌟</option>
                     ))}
                   </select>
                 </div>
 
                 {/* เกรดที่ได้ */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">เกรดที่ได้</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">เกรดที่ได้รับ</label>
                   <select
                     value={formGrade}
                     onChange={(e) => setFormGrade(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] text-gray-150' 
-                        : 'bg-[#e0e5ec] text-gray-700'
+                        ? 'bg-[#251b22] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] text-[#5c3e4c]'
                     }`}
                   >
                     {Object.keys(GRADE_VALUES).map(g => (
-                      <option key={g} value={g} className="dark:bg-gray-900">
-                        {g} {GRADE_VALUES[g] !== null ? `(คะแนน: ${GRADE_VALUES[g].toFixed(1)})` : '(ยังไม่มีคะแนน/W)'}
+                      <option key={g} value={g} className="dark:bg-gray-950">
+                        {g} {GRADE_VALUES[g] !== null ? `(คะแนน: ${GRADE_VALUES[g].toFixed(1)}) 🍬` : '(W - ถอนวิชา) 💨'}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* หมวดวิชาตามโครงสร้างหลักสูตร (เชื่อมโยง Curriculm) */}
+              {/* หมวดวิชาหลักสูตร */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400">หมวดวิชาตามโครงสร้างหลักสูตร</label>
+                <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หมวดวิชาหลักสูตร</label>
                 <select
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value)}
-                  className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                  className={`w-full px-4 py-2.5 rounded-[1.25rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                     darkMode 
-                      ? 'bg-[#1e222b] text-gray-150' 
-                      : 'bg-[#e0e5ec] text-gray-700'
+                      ? 'bg-[#251b22] text-[#fce8f1]' 
+                      : 'bg-[#fff5f6] text-[#5c3e4c]'
                   }`}
                 >
-                  <optgroup label="1. หมวดศึกษาทั่วไป (GE)" className="dark:bg-gray-950 font-bold text-xs text-indigo-500">
-                    <option value="ge-thai" className="dark:bg-gray-900 font-normal">1.1 กลุ่มวิชาภาษาไทย (min 3)</option>
-                    <option value="ge-foreign" className="dark:bg-gray-900 font-normal">1.2 กลุ่มวิชาภาษาต่างประเทศ (min 6)</option>
-                    <option value="ge-science" className="dark:bg-gray-900 font-normal">1.3 กลุ่มวิชาวิทยาศาสตร์ (min 3)</option>
-                    <option value="ge-math" className="dark:bg-gray-900 font-normal">1.4 กลุ่มวิชาคณิตศาสตร์ (min 3)</option>
-                    <option value="ge-social" className="dark:bg-gray-900 font-normal">1.5 กลุ่มวิชาสังคมศาสตร์ (min 3)</option>
-                    <option value="ge-human" className="dark:bg-gray-900 font-normal">1.6 กลุ่มวิชามนุษยศาสตร์ (min 3)</option>
+                  <optgroup label="🌸 1. หมวดศึกษาทั่วไป (GE)" className="dark:bg-gray-950 font-black text-xs text-[#ff6b8b]">
+                    <option value="ge-thai" className="dark:bg-gray-900 font-bold">1.1 กลุ่มวิชาภาษาไทย (min 3)</option>
+                    <option value="ge-foreign" className="dark:bg-gray-900 font-bold">1.2 กลุ่มวิชาภาษาต่างประเทศ (min 6)</option>
+                    <option value="ge-science" className="dark:bg-gray-900 font-bold">1.3 กลุ่มวิชาวิทยาศาสตร์ (min 3)</option>
+                    <option value="ge-math" className="dark:bg-gray-900 font-bold">1.4 กลุ่มวิชาคณิตศาสตร์ (min 3)</option>
+                    <option value="ge-social" className="dark:bg-gray-900 font-bold">1.5 กลุ่มวิชาสังคมศาสตร์ (min 3)</option>
+                    <option value="ge-human" className="dark:bg-gray-900 font-bold">1.6 กลุ่มวิชามนุษยศาสตร์ (min 3)</option>
                   </optgroup>
-                  <optgroup label="2. กลุ่มวิชาหลัก" className="dark:bg-gray-950 font-bold text-xs text-blue-500">
-                    <option value="core" className="dark:bg-gray-900 font-normal">กลุ่มวิชาแกน (27 นก.)</option>
+                  <optgroup label="⚙️ 2. กลุ่มวิชาแกน" className="dark:bg-gray-950 font-black text-xs text-[#b37feb]">
+                    <option value="core" className="dark:bg-gray-900 font-bold">กลุ่มวิชาแกน (27 นก.)</option>
                   </optgroup>
-                  <optgroup label="3. กลุ่มวิชาเฉพาะ" className="dark:bg-gray-950 font-bold text-xs text-rose-500">
-                    <option value="major-required" className="dark:bg-gray-900 font-normal">กลุ่มวิชาชีพบังคับ (52 นก.)</option>
-                    <option value="major-elective" className="dark:bg-gray-900 font-normal">กลุ่มวิชาชีพเลือก (15 นก.)</option>
+                  <optgroup label="🚀 3. กลุ่มวิชาเฉพาะ" className="dark:bg-gray-950 font-black text-xs text-[#f759ab]">
+                    <option value="major-required" className="dark:bg-gray-900 font-bold">กลุ่มวิชาชีพบังคับ (52 นก.)</option>
+                    <option value="major-elective" className="dark:bg-gray-900 font-bold">กลุ่มวิชาชีพเลือก (15 นก.)</option>
                   </optgroup>
-                  <optgroup label="4. หมวดเลือกเสรี" className="dark:bg-gray-950 font-bold text-xs text-teal-500">
-                    <option value="freeElective" className="dark:bg-gray-900 font-normal">หมวดเลือกเสรี (6 นก.)</option>
+                  <optgroup label="🎈 4. หมวดเลือกเสรี" className="dark:bg-gray-950 font-black text-xs text-[#36cfc9]">
+                    <option value="freeElective" className="dark:bg-gray-900 font-bold">หมวดเลือกเสรี (6 นก.)</option>
                   </optgroup>
                 </select>
               </div>
@@ -1247,55 +1250,55 @@ export default function App() {
               <div className="grid grid-cols-2 gap-4">
                 {/* ปีการศึกษา */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">ชั้นปีการศึกษา</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชั้นปีการศึกษา</label>
                   <select
                     value={formYear}
                     onChange={(e) => setFormYear(Number(e.target.value))}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] text-gray-150' 
-                        : 'bg-[#e0e5ec] text-gray-700'
+                        ? 'bg-[#251b22] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] text-[#5c3e4c]'
                     }`}
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
-                      <option key={num} value={num} className="dark:bg-gray-900">ปี {num}</option>
+                      <option key={num} value={num} className="dark:bg-gray-900">ปีที่ {num} 🧸</option>
                     ))}
                   </select>
                 </div>
 
                 {/* เทอม */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400">ภาคเรียน (Term)</label>
+                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ภาคการศึกษา</label>
                   <select
                     value={formTerm}
                     onChange={(e) => setFormTerm(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-2xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
                       darkMode 
-                        ? 'bg-[#1e222b] text-gray-150' 
-                        : 'bg-[#e0e5ec] text-gray-700'
+                        ? 'bg-[#251b22] text-[#fce8f1]' 
+                        : 'bg-[#fff5f6] text-[#5c3e4c]'
                     }`}
                   >
-                    <option value="1" className="dark:bg-gray-900">เทอม 1</option>
-                    <option value="2" className="dark:bg-gray-900">เทอม 2</option>
-                    <option value="Summer" className="dark:bg-gray-900">ภาคฤดูร้อน (Summer)</option>
+                    <option value="1" className="dark:bg-gray-900">เทอม 1 🧁</option>
+                    <option value="2" className="dark:bg-gray-900">เทอม 2 🍒</option>
+                    <option value="Summer" className="dark:bg-gray-900">ภาคฤดูร้อน (Summer) 🍦</option>
                   </select>
                 </div>
               </div>
 
-              {/* ปรับปรุงและบันทึกข้อมูล */}
+              {/* บันทึกข้อมูลและปิดโมดอล */}
               <div className="flex gap-3 justify-end pt-4">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className={`px-5 py-2.5 rounded-2xl text-sm font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors`}
+                  className="px-5 py-2.5 rounded-full text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/10 transition-colors"
                 >
-                  ยกเลิก
+                  ยกเลิกไปก่อนนะ ✿
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-md active:scale-95 transition-all"
+                  className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all"
                 >
-                  {editingCourse ? 'บันทึกการแก้ไข' : 'บันทึกวิชาเรียน'}
+                  {editingCourse ? 'บันทึกการเปลี่ยนแปลง ✨' : 'ลงทะเบียนวิชานี้เลย! 🎉'}
                 </button>
               </div>
 
@@ -1304,10 +1307,10 @@ export default function App() {
         </div>
       )}
 
-      {/* เครดิตลิขสิทธิ์ความสำเร็จท้ายเว็บ */}
-      <footer className="text-center py-8 text-xs font-bold text-gray-400 dark:text-gray-500">
-        <p>© 2026 Grade Tracker & Curriculum Planner. All rights reserved.</p>
-        <p className="mt-1">ออกแบบอย่างใส่ใจเพื่อความถูกต้องสูงสุดของหน่วยกิตและผลเกียรตินิยม</p>
+      {/* เครดิตพาสเทลแสนหวาน */}
+      <footer className="text-center py-8 text-xs font-black text-[#bfa0ad]">
+        <p>✿ ทำด้วยความรักและพายสับปะรดนุ่มนิ่มเพื่อเด็กเรียนดีทุกคน ✿</p>
+        <p className="mt-1 text-[10px] text-[#cfb0be]">Grade Tracker & Planner • 2026</p>
       </footer>
 
     </div>
