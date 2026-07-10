@@ -1,1318 +1,1111 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  GraduationCap, 
-  Plus, 
-  Trash2, 
-  Edit2, 
-  BookOpen, 
-  TrendingUp, 
-  Award, 
-  Moon, 
-  Sun, 
-  CheckCircle2, 
-  AlertCircle,
-  HelpCircle,
-  X,
-  FileSpreadsheet,
-  RefreshCw,
-  Heart,
-  Sparkles,
-  Star,
-  Coffee
-} from 'lucide-react';
-
-// โครงสร้างหลักสูตร 133 หน่วยกิต
-const CURRICULUM = {
-  generalEducation: {
-    total: 33,
-    title: "หมวดศึกษาทั่วไป 🌸",
-    subgroups: {
-      thai: { min: 3, title: "1.1 กลุ่มวิชาภาษาไทย 🇹🇭" },
-      foreign: { min: 6, title: "1.2 กลุ่มวิชาภาษาต่างประเทศ 🇬🇧" },
-      science: { min: 3, title: "1.3 กลุ่มวิชาวิทยาศาสตร์ 🧪" },
-      math: { min: 3, title: "1.4 กลุ่มวิชาคณิตศาสตร์ 🔢" },
-      social: { min: 3, title: "1.5 กลุ่มวิชาสังคมศาสตร์ 🌍" },
-      human: { min: 3, title: "1.6 กลุ่มวิชามนุษยศาสตร์ 🎨" }
-    }
-  },
-  core: { total: 27, title: "กลุ่มวิชาแกน ⚙️" },
-  major: {
-    total: 67,
-    title: "กลุ่มวิชาเฉพาะ 🚀",
-    subgroups: {
-      required: { min: 52, title: "กลุ่มวิชาชีพบังคับ 📌" },
-      elective: { min: 15, title: "กลุ่มวิชาชีพเลือก 💡" }
-    }
-  },
-  freeElective: { total: 6, title: "หมวดเลือกเสรี 🎈" },
-  grandTotal: 133
-};
-
-const GRADE_VALUES = {
-  'A': 4.0, 'B+': 3.5, 'B': 3.0, 'C+': 2.5, 'C': 2.0, 'D+': 1.5, 'D': 1.0, 'F': 0.0, 'W': null
-};
-
-// ข้อมูลเริ่มต้นสำหรับแสดงตัวอย่างโครงสร้างที่ดี
-const INITIAL_COURSES = [
-  // ปี 1 เทอม 1
-  { id: '1', code: 'THAI101', name: 'ภาษาไทยเพื่อการสื่อสาร', credits: 3, grade: 'A', category: 'ge-thai', year: 1, term: '1' },
-  { id: '2', code: 'ENG101', name: 'ภาษาอังกฤษทั่วไป 1', credits: 3, grade: 'B+', category: 'ge-foreign', year: 1, term: '1' },
-  { id: '3', code: 'MATH101', name: 'คณิตศาสตร์พื้นฐาน', credits: 3, grade: 'B', category: 'ge-math', year: 1, term: '1' },
-  { id: '4', code: 'CORE101', name: 'ความรู้เบื้องหลังนวัตกรรม', credits: 3, grade: 'A', category: 'core', year: 1, term: '1' },
-  { id: '5', code: 'SCI101', name: 'วิทยาศาสตร์ในชีวิตประจำวัน', credits: 3, grade: 'C+', category: 'ge-science', year: 1, term: '1' },
-  
-  // ปี 1 เทอม 2
-  { id: '6', code: 'ENG102', name: 'ภาษาอังกฤษทั่วไป 2', credits: 3, grade: 'A', category: 'ge-foreign', year: 1, term: '2' },
-  { id: '7', code: 'SOC101', name: 'วิถีไทยและโลกยุคใหม่', credits: 3, grade: 'B', category: 'ge-social', year: 1, term: '2' },
-  { id: '8', code: 'HUM101', name: 'จิตวิทยาเพื่อการพัฒนาตนเอง', credits: 3, grade: 'A', category: 'ge-human', year: 1, term: '2' },
-  { id: '9', code: 'CORE102', name: 'การคิดเชิงออกแบบ', credits: 3, grade: 'B+', category: 'core', year: 1, term: '2' },
-  { id: '10', code: 'MAJ101', name: 'หลักการเขียนโปรแกรมขั้นต้น', credits: 4, grade: 'A', category: 'major-required', year: 1, term: '2' },
-  
-  // ปี 2 เทอม 1
-  { id: '11', code: 'CORE201', name: 'สถิติและการวิเคราะห์ข้อมูล', credits: 3, grade: 'B', category: 'core', year: 2, term: '1' },
-  { id: '12', code: 'MAJ201', name: 'โครงสร้างข้อมูลและอัลกอริทึม', credits: 4, grade: 'A', category: 'major-required', year: 2, term: '1' },
-  { id: '13', code: 'MAJ202', name: 'ระบบฐานข้อมูลและการจัดการ', credits: 3, grade: 'A', category: 'major-required', year: 2, term: '1' },
-  { id: '14', code: 'MAJEL1', name: 'การพัฒนาแอปพลิเคชันเว็บ', credits: 3, grade: 'B+', category: 'major-elective', year: 2, term: '1' },
-  { id: '15', code: 'FREE101', name: 'ศิลปะและการถ่ายภาพเชิงสร้างสรรค์', credits: 3, grade: 'A', category: 'freeElective', year: 2, term: '1' },
-];
-
-export default function App() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [courses, setCourses] = useState(INITIAL_COURSES);
-  
-  // ฟอร์มสำหรับจัดการวิชา
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCourse, setEditingCourse] = useState(null);
-  
-  // ข้อมูลฟอร์มหลัก
-  const [formCode, setFormCode] = useState('');
-  const [formName, setFormName] = useState('');
-  const [formCredits, setFormCredits] = useState(3);
-  const [formGrade, setFormGrade] = useState('A');
-  const [formCategory, setFormCategory] = useState('ge-thai');
-  const [formYear, setFormYear] = useState(1);
-  const [formTerm, setFormTerm] = useState('1');
-
-  // ตัวกรองสำหรับแสดงข้อมูล
-  const [selectedYearTab, setSelectedYearTab] = useState('all'); // all, 1, 2, 3, 4 ...
-  const [selectedTermTab, setSelectedTermTab] = useState('all'); // all, 1, 2, Summer
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // เงื่อนไขเพิ่มเติมสำหรับเกียรตินิยม
-  const [hasNoF, setHasNoF] = useState(true);
-  const [graduatedOnTime, setGraduatedOnTime] = useState(true);
-  const [noRetakes, setNoRetakes] = useState(true);
-
-  // ข้อมูลจำลองสำหรับระบบล็อกอิน
-  const [user, setUser] = useState({
-    email: 'sweet.student@pastel.net',
-    name: 'น้องพายน์ ใฝ่ดี ✨',
-    studentId: '6631234521',
-    faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์ 💻'
-  });
-
-  // นำเกรดวิชาที่มีการเปลี่ยนแปลงมาประเมินสถานะ "มี F ไหม" และ "ลงทะเบียนเรียนซ้ำไหม" โดยอัตโนมัติ
-  useEffect(() => {
-    const hasF = courses.some(c => c.grade === 'F');
-    setHasNoF(!hasF);
-
-    // ตรวจสอบวิชาที่รหัสซ้ำเพื่อดูว่ามีการลงเรียนซ้ำหรือไม่
-    const codes = courses.map(c => c.code.trim().toUpperCase()).filter(Boolean);
-    const hasDuplicates = codes.some((code, index) => codes.indexOf(code) !== index);
-    setNoRetakes(!hasDuplicates);
-  }, [courses]);
-
-  // เปิด/ปิดธีมสี
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
-  // ฟังก์ชันล้างข้อมูลฟอร์ม
-  const resetForm = () => {
-    setFormCode('');
-    setFormName('');
-    setFormCredits(3);
-    setFormGrade('A');
-    setFormCategory('ge-thai');
-    setFormYear(1);
-    setFormTerm('1');
-    setEditingCourse(null);
-  };
-
-  // เปิดหน้าต่างโมดอลเพื่อเพิ่มวิชาใหม่
-  const handleOpenAddModal = () => {
-    resetForm();
-    setIsModalOpen(true);
-  };
-
-  // เปิดหน้าต่างโมดอลเพื่อแก้ไขวิชา
-  const handleOpenEditModal = (course) => {
-    setEditingCourse(course);
-    setFormCode(course.code);
-    setFormName(course.name);
-    setFormCredits(course.credits);
-    setFormGrade(course.grade);
-    setFormCategory(course.category);
-    setFormYear(course.year);
-    setFormTerm(course.term);
-    setIsModalOpen(true);
-  };
-
-  // บันทึกการเพิ่มหรือแก้ไขวิชา
-  const handleSaveCourse = (e) => {
-    e.preventDefault();
-    if (!formCode || !formName) return;
-
-    if (editingCourse) {
-      // แก้ไขวิชาเดิม
-      setCourses(courses.map(c => c.id === editingCourse.id ? {
-        ...c,
-        code: formCode.toUpperCase(),
-        name: formName,
-        credits: Number(formCredits),
-        grade: formGrade,
-        category: formCategory,
-        year: Number(formYear),
-        term: formTerm
-      } : c));
-    } else {
-      // เพิ่มวิชาใหม่
-      const newCourse = {
-        id: Date.now().toString(),
-        code: formCode.toUpperCase(),
-        name: formName,
-        credits: Number(formCredits),
-        grade: formGrade,
-        category: formCategory,
-        year: Number(formYear),
-        term: formTerm
-      };
-      setCourses([...courses, newCourse]);
-    }
-    setIsModalOpen(false);
-    resetForm();
-  };
-
-  // ลบวิชาเรียน
-  const handleDeleteCourse = (id) => {
-    setCourses(courses.filter(c => c.id !== id));
-  };
-
-  // ฟังก์ชันรีเซ็ตกลับเป็นตัวอย่างเริ่มแรก
-  const handleResetSample = () => {
-    if (confirm("🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างน้องพายน์ไหมคะ?")) {
-      setCourses(INITIAL_COURSES);
-    }
-  };
-
-  // ล้างรายวิชาทั้งหมด
-  const handleClearAll = () => {
-    if (confirm("🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มวางแผนใหม่ใช่ไหมคะ?")) {
-      setCourses([]);
-    }
-  };
-
-  // --- การคำนวณสถิติและหน่วยกิตอย่างละเอียด ---
-
-  const stats = useMemo(() => {
-    let totalCreditsPlanned = 0; // หน่วยกิตทั้งหมดที่ลงทะเบียนเรียน
-    let totalCreditsEarned = 0;  // หน่วยกิตที่สอบผ่าน (เกรดที่ไม่ใช่ F และไม่ใช่ W)
-    let totalCreditsForGpa = 0;   // หน่วยกิตที่นำมาคำนวณ GPA
-    let totalPointsForGpa = 0;    // คะแนนรวมทั้งหมด
-
-    // ตัวเก็บข้อมูลหน่วยกิตสะสมแต่ละหมวดย่อย
-    const creditsByCategory = {
-      'ge-thai': 0,
-      'ge-foreign': 0,
-      'ge-science': 0,
-      'ge-math': 0,
-      'ge-social': 0,
-      'ge-human': 0,
-      'core': 0,
-      'major-required': 0,
-      'major-elective': 0,
-      'freeElective': 0,
-    };
-
-    courses.forEach(c => {
-      const gValue = GRADE_VALUES[c.grade];
-      const isPassed = c.grade !== 'F' && c.grade !== 'W';
-      
-      if (isPassed) {
-        creditsByCategory[c.category] = (creditsByCategory[c.category] || 0) + c.credits;
-        totalCreditsEarned += c.credits;
-      }
-      
-      totalCreditsPlanned += c.credits;
-
-      if (gValue !== null) {
-        totalCreditsForGpa += c.credits;
-        totalPointsForGpa += (gValue * c.credits);
-      }
-    });
-
-    const gpa = totalCreditsForGpa > 0 ? (totalPointsForGpa / totalCreditsForGpa) : 0;
-
-    // ประมวลผลหมวดศึกษาทั่วไป
-    const geThaiEarned = creditsByCategory['ge-thai'];
-    const geForeignEarned = creditsByCategory['ge-foreign'];
-    const geScienceEarned = creditsByCategory['ge-science'];
-    const geMathEarned = creditsByCategory['ge-math'];
-    const geSocialEarned = creditsByCategory['ge-social'];
-    const geHumanEarned = creditsByCategory['ge-human'];
-
-    // คำนวณศึกษาทั่วไปรวม (สูงสุดไม่เกิน 33 หน่วยกิตตามเกณฑ์หลักสูตร)
-    const geTotalEarned = Math.min(
-      33,
-      geThaiEarned + geForeignEarned + geScienceEarned + geMathEarned + geSocialEarned + geHumanEarned
-    );
-
-    // กลุ่มวิชาแกน 27 หน่วยกิต
-    const coreEarned = Math.min(27, creditsByCategory['core']);
-
-    // กลุ่มวิชาเฉพาะ 67 หน่วยกิต
-    const majorRequiredEarned = Math.min(52, creditsByCategory['major-required']);
-    const majorElectiveEarned = Math.min(15, creditsByCategory['major-elective']);
-    const majorTotalEarned = Math.min(67, majorRequiredEarned + majorElectiveEarned);
-
-    // หมวดเลือกเสรี 6 หน่วยกิต
-    const freeEarned = Math.min(6, creditsByCategory['freeElective']);
-
-    // คำนวณหน่วยกิตรวมตามเกณฑ์โครงสร้างหลักสูตรจริง (max 133)
-    const totalCurriculumEarned = Math.min(
-      133,
-      geTotalEarned + coreEarned + majorTotalEarned + freeEarned
-    );
-
-    const creditsRemaining = Math.max(0, 133 - totalCurriculumEarned);
-    const progressPercent = (totalCurriculumEarned / 133) * 100;
-
-    // คาดการณ์เกียรตินิยม
-    let honors = 'เกียรตินิยมทั่วไป 🧸';
-    const qualifiesHonors = hasNoF && graduatedOnTime && noRetakes && totalCreditsEarned > 0;
-
-    if (qualifiesHonors) {
-      if (gpa >= 3.75) {
-        honors = 'เกียรตินิยมอันดับ 1 🏆✨';
-      } else if (gpa >= 3.25) {
-        honors = 'เกียรตินิยมอันดับ 2 🥈🌟';
-      }
-    } else if (totalCreditsEarned === 0) {
-      honors = 'ยังไม่มีข้อมูลการเรียน';
-    }
-
-    return {
-      gpa: gpa.toFixed(2),
-      totalCreditsPlanned,
-      totalCreditsEarned,
-      totalCreditsForGpa,
-      totalCurriculumEarned,
-      creditsRemaining,
-      progressPercent: progressPercent.toFixed(1),
-      honors,
-      qualifiesHonors,
-      categories: {
-        ge: {
-          earned: geTotalEarned,
-          target: 33,
-          sub: {
-            thai: { earned: geThaiEarned, target: 3 },
-            foreign: { earned: geForeignEarned, target: 6 },
-            science: { earned: geScienceEarned, target: 3 },
-            math: { earned: geMathEarned, target: 3 },
-            social: { earned: geSocialEarned, target: 3 },
-            human: { earned: geHumanEarned, target: 3 }
-          }
-        },
-        core: {
-          earned: coreEarned,
-          target: 27
-        },
-        major: {
-          earned: majorTotalEarned,
-          target: 67,
-          sub: {
-            required: { earned: majorRequiredEarned, target: 52 },
-            elective: { earned: majorElectiveEarned, target: 15 }
-          }
-        },
-        free: {
-          earned: freeEarned,
-          target: 6
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pine's Diary Planner ✿</title>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel CDN (สำหรับ Compile JSX ในเบราว์เซอร์ทันที) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                    }
+                }
+            }
         }
-      }
-    };
-  }, [courses, hasNoF, graduatedOnTime, noRetakes]);
+    </script>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Anuphan', sans-serif;
+        }
+        /* Custom Animation for Modal */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="transition-colors duration-300">
+    <div id="root"></div>
 
-  // คำนวณ GPA แยกตามรายปีการศึกษาและเทอมสำหรับการพล็อตกราฟ
-  const termPerformance = useMemo(() => {
-    const termsMap = {};
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
 
-    courses.forEach(c => {
-      const gValue = GRADE_VALUES[c.grade];
-      if (gValue === null) return;
+        // โครงสร้างหลักสูตร 133 หน่วยกิต
+        const CURRICULUM = {
+          generalEducation: {
+            total: 33,
+            title: "หมวดศึกษาทั่วไป 🌸",
+            subgroups: {
+              thai: { min: 3, title: "1.1 กลุ่มวิชาภาษาไทย 🇹🇭" },
+              foreign: { min: 6, title: "1.2 กลุ่มวิชาภาษาต่างประเทศ 🇬🇧" },
+              science: { min: 3, title: "1.3 กลุ่มวิชาวิทยาศาสตร์ 🧪" },
+              math: { min: 3, title: "1.4 กลุ่มวิชาคณิตศาสตร์ 🔢" },
+              social: { min: 3, title: "1.5 กลุ่มวิชาสังคมศาสตร์ 🌍" },
+              human: { min: 3, title: "1.6 กลุ่มวิชามนุษยศาสตร์ 🎨" }
+            }
+          },
+          core: { total: 27, title: "กลุ่มวิชาแกน ⚙️" },
+          major: {
+            total: 67,
+            title: "กลุ่มวิชาเฉพาะ 🚀",
+            subgroups: {
+              required: { min: 52, title: "กลุ่มวิชาชีพบังคับ 📌" },
+              elective: { min: 15, title: "กลุ่มวิชาชีพเลือก 💡" }
+            }
+          },
+          freeElective: { total: 6, title: "หมวดเลือกเสรี 🎈" },
+          grandTotal: 133
+        };
 
-      const key = `ปี ${c.year} เทอม ${c.term}`;
-      if (!termsMap[key]) {
-        termsMap[key] = { points: 0, credits: 0, sortKey: c.year * 10 + (c.term === 'Summer' ? 3 : Number(c.term)) };
-      }
-      termsMap[key].points += (gValue * c.credits);
-      termsMap[key].credits += c.credits;
-    });
+        const GRADE_VALUES = {
+          'A': 4.0, 'B+': 3.5, 'B': 3.0, 'C+': 2.5, 'C': 2.0, 'D+': 1.5, 'D': 1.0, 'F': 0.0, 'W': null
+        };
 
-    const result = Object.entries(termsMap).map(([key, data]) => ({
-      name: key,
-      gpa: Number((data.points / data.credits).toFixed(2)),
-      sortKey: data.sortKey
-    }));
+        const INITIAL_COURSES = [
+          { id: '1', code: 'THAI101', name: 'ภาษาไทยเพื่อการสื่อสาร', credits: 3, grade: 'A', category: 'ge-thai', year: 1, term: '1' },
+          { id: '2', code: 'ENG101', name: 'ภาษาอังกฤษทั่วไป 1', credits: 3, grade: 'B+', category: 'ge-foreign', year: 1, term: '1' },
+          { id: '3', code: 'MATH101', name: 'คณิตศาสตร์พื้นฐาน', credits: 3, grade: 'B', category: 'ge-math', year: 1, term: '1' },
+          { id: '4', code: 'CORE101', name: 'ความรู้เบื้องหลังนวัตกรรม', credits: 3, grade: 'A', category: 'core', year: 1, term: '1' },
+          { id: '5', code: 'SCI101', name: 'วิทยาศาสตร์ในชีวิตประจำวัน', credits: 3, grade: 'C+', category: 'ge-science', year: 1, term: '1' },
+          { id: '6', code: 'ENG102', name: 'ภาษาอังกฤษทั่วไป 2', credits: 3, grade: 'A', category: 'ge-foreign', year: 1, term: '2' },
+          { id: '7', code: 'SOC101', name: 'วิถีไทยและโลกยุคใหม่', credits: 3, grade: 'B', category: 'ge-social', year: 1, term: '2' },
+          { id: '8', code: 'HUM101', name: 'จิตวิทยาเพื่อการพัฒนาตนเอง', credits: 3, grade: 'A', category: 'ge-human', year: 1, term: '2' },
+          { id: '9', code: 'CORE102', name: 'การคิดเชิงออกแบบ', credits: 3, grade: 'B+', category: 'core', year: 1, term: '2' },
+          { id: '10', code: 'MAJ101', name: 'หลักการเขียนโปรแกรมขั้นต้น', credits: 4, grade: 'A', category: 'major-required', year: 1, term: '2' },
+          { id: '11', code: 'CORE201', name: 'สถิติและการวิเคราะห์ข้อมูล', credits: 3, grade: 'B', category: 'core', year: 2, term: '1' },
+          { id: '12', code: 'MAJ201', name: 'โครงสร้างข้อมูลและอัลกอริทึม', credits: 4, grade: 'A', category: 'major-required', year: 2, term: '1' },
+          { id: '13', code: 'MAJ202', name: 'ระบบฐานข้อมูลและการจัดการ', credits: 3, grade: 'A', category: 'major-required', year: 2, term: '1' },
+          { id: '14', code: 'MAJEL1', name: 'การพัฒนาแอปพลิเคชันเว็บ', credits: 3, grade: 'B+', category: 'major-elective', year: 2, term: '1' },
+          { id: '15', code: 'FREE101', name: 'ศิลปะและการถ่ายภาพเชิงสร้างสรรค์', credits: 3, grade: 'A', category: 'freeElective', year: 2, term: '1' },
+        ];
 
-    return result.sort((a, b) => a.sortKey - b.sortKey);
-  }, [courses]);
-
-  // รายการวิชาที่ผ่านการกรองข้อมูลแล้ว
-  const filteredCourses = useMemo(() => {
-    return courses.filter(c => {
-      const matchYear = selectedYearTab === 'all' || c.year === Number(selectedYearTab);
-      const matchTerm = selectedTermTab === 'all' || c.term === selectedTermTab;
-      const matchSearch = c.code.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          c.name.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchYear && matchTerm && matchSearch;
-    }).sort((a, b) => {
-      if (a.year !== b.year) return a.year - b.year;
-      const termWeight = { '1': 1, '2': 2, 'Summer': 3 };
-      return (termWeight[a.term] || 0) - (termWeight[b.term] || 0);
-    });
-  }, [courses, selectedYearTab, selectedTermTab, searchQuery]);
-
-  // โทนสี badge แคนดี้พาสเทล
-  const getCategoryBadgeColor = (cat) => {
-    const map = {
-      'ge-thai': 'bg-[#ffe4e6] text-[#e11d48] dark:bg-[#4c1d24] dark:text-[#fecdd3]',
-      'ge-foreign': 'bg-[#fae8ff] text-[#d946ef] dark:bg-[#3b0764] dark:text-[#f5d0fe]',
-      'ge-science': 'bg-[#e0f2fe] text-[#0284c7] dark:bg-[#0c4a6e] dark:text-[#bae6fd]',
-      'ge-math': 'bg-[#e0f7fa] text-[#00838f] dark:bg-[#004d40] dark:text-[#e0f2f1]',
-      'ge-social': 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]',
-      'ge-human': 'bg-[#fef9c3] text-[#a16207] dark:bg-[#422006] dark:text-[#fef08a]',
-      'core': 'bg-[#e0e7ff] text-[#4f46e5] dark:bg-[#1e1b4b] dark:text-[#c7d2fe]',
-      'major-required': 'bg-[#fee2e2] text-[#dc2626] dark:bg-[#451a03] dark:text-[#fecaca] border border-[#fca5a5] dark:border-[#991b1b]',
-      'major-elective': 'bg-[#ffedd5] text-[#ea580c] dark:bg-[#431407] dark:text-[#fed7aa]',
-      'freeElective': 'bg-[#ccfbf1] text-[#0d9488] dark:bg-[#115e59] dark:text-[#99f6e4]'
-    };
-    return map[cat] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
-  };
-
-  const getCategoryLabel = (cat) => {
-    const map = {
-      'ge-thai': '🌸 GE: ภาษาไทย',
-      'ge-foreign': '🇬🇧 GE: ต่างประเทศ',
-      'ge-science': '🧪 GE: วิทย์',
-      'ge-math': '🔢 GE: คณิต',
-      'ge-social': '🌍 GE: สังคม',
-      'ge-human': '🎨 GE: มนุษยศาสตร์',
-      'core': '⚙️ วิชาแกน',
-      'major-required': '📌 ชีพบังคับ',
-      'major-elective': '💡 ชีพเลือก',
-      'freeElective': '🎈 เลือกเสรี'
-    };
-    return map[cat] || cat;
-  };
-
-  return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      darkMode 
-        ? 'bg-[#251b22] text-[#fce8f1]' 
-        : 'bg-[#fff5f6] text-[#5c3e4c]'
-    } font-sans pb-12`}>
-      
-      {/* แถบหัวข้อดีไซน์ไดอารี่น่ารัก (Header) */}
-      <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between transition-colors duration-300 bg-opacity-85 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className={`p-3 rounded-full ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[inset_4px_4px_6px_#181116,inset_-4px_-4px_6px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[inset_4px_4px_6px_#f5dbe0,inset_-4px_-4px_6px_#ffffff]'
-          }`}>
-            <Sparkles className="h-6 w-6 text-[#ff6b8b] dark:text-[#ff9ebb] animate-pulse" />
-          </div>
-          <div>
-            <h1 className="text-xl md:text-2xl font-black tracking-wide flex items-center gap-1">
-              <span className="bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] bg-clip-text text-transparent">
-                Pine's Diary Planner ✿
-              </span>
-            </h1>
-            <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold">บันทึกและคาดการณ์ผลการเรียนหลักสูตร 133 หน่วยกิตแสนหวาน ✨</p>
-          </div>
-        </div>
-
-        {/* ปุ่มสลับธีมและโปรไฟล์ */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${
-              darkMode 
-                ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#ffde7d]' 
-                : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'
-            }`}
-            title="เปลี่ยนธีมนุ่มนวล"
-          >
-            {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
-
-          {/* การ์ดข้อมูลผู้ใช้น่ารัก */}
-          <div className={`hidden md:flex items-center gap-3.5 py-1.5 px-4 rounded-full ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[4px_4px_8px_#f5dbe0,-4px_-4px_8px_#ffffff]'
-          }`}>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6b8b] to-[#b37feb] flex items-center justify-center text-white text-xs font-bold shadow-md">
-              🧁
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8]">{user.name}</p>
-              <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">ID: {user.studentId}</p>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* เนื้อหาหลักของแอป */}
-      <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-8">
-        
-        {/* ================= SECTION 1: DASHBOARD STATS ================= */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          {/* Card 1: GPA สะสม */}
-          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">สะสมผลการเรียน (GPAX) ⭐</span>
-              <div className="p-2 rounded-full bg-[#fff0f2] dark:bg-[#3d2732] text-[#ff6b8b]">
-                <TrendingUp className="h-4 w-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-4xl font-black tracking-tight text-[#ff6b8b] dark:text-[#ff8ca3]">{stats.gpa}</span>
-              <span className="text-xs font-bold text-[#bfa0ad]">/ 4.00</span>
-            </div>
-            <p className="text-[11px] mt-2 text-[#b0909f] dark:text-[#c0a2af] font-bold">คิดวิชาที่ได้เกรดทั้งหมดแล้วค่า 💕</p>
-          </div>
-
-          {/* Card 2: หน่วยกิตสะสม */}
-          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">หน่วยกิตที่เก็บสำเร็จ 🎉</span>
-              <div className="p-2 rounded-full bg-[#f6f0ff] dark:bg-[#30223d] text-[#b37feb]">
-                <BookOpen className="h-4 w-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-4xl font-black tracking-tight text-[#b37feb] dark:text-[#c397f8]">{stats.totalCurriculumEarned}</span>
-              <span className="text-xs font-bold text-[#bfa0ad]">/ 133 นก.</span>
-            </div>
-            
-            {/* หลอดความหวานพาสเทล */}
-            <div className="w-full bg-[#f5e4e7] dark:bg-[#42313b] rounded-full h-3 mt-3 overflow-hidden">
-              <div 
-                className="bg-gradient-to-r from-[#ff8ca3] to-[#c397f8] h-3 rounded-full transition-all duration-1000"
-                style={{ width: `${stats.progressPercent}%` }}
-              />
-            </div>
-            <div className="flex justify-between text-[10px] mt-1.5 text-[#9d7889] dark:text-[#cfa4b7] font-black">
-              <span>ผ่านแล้ว {stats.progressPercent}% 🍰</span>
-              <span>เหลืออีก {stats.creditsRemaining} นก.</span>
-            </div>
-          </div>
-
-          {/* Card 3: คาดการณ์เกียรตินิยม */}
-          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 relative overflow-hidden ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">พยากรณ์เกียรตินิยม 🦄</span>
-              <div className="p-2 rounded-full bg-[#fef9c3] dark:bg-[#423a1a] text-[#ca8a04]">
-                <Award className="h-4 w-4 animate-bounce" />
-              </div>
-            </div>
-            
-            <div className="mb-2">
-              <span className="text-lg font-black tracking-tight text-[#ff6b8b] dark:text-[#ff9ebb] drop-shadow-sm">
-                {stats.honors}
-              </span>
-            </div>
-
-            <div className="space-y-1 mt-3 pt-2 border-t border-[#fcedf0] dark:border-[#382b34]">
-              <div className="flex items-center justify-between text-[10px] font-extrabold">
-                <span className="text-[#9d7889] dark:text-[#cfa4b7]">สถานะคุณสมบัติ:</span>
-                <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-[#ff6b8b]'}>
-                  {stats.qualifiesHonors ? 'ผ่านเกณฑ์เริ่มต้น 🌸' : 'ไม่ผ่านเกณฑ์ 🥺'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: สถานะหลักสูตร */}
-          <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-          }`}>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เช็กลิสต์เรียนจบ 🎓</span>
-              <div className={`p-2 rounded-full ${
-                stats.totalCurriculumEarned >= 133 
-                  ? 'bg-[#dcfce7] text-[#16a34a]' 
-                  : 'bg-[#ffedd5] text-[#ea580c]'
-              }`}>
-                {stats.totalCurriculumEarned >= 133 ? <CheckCircle2 className="h-4 w-4" /> : <Coffee className="h-4 w-4" />}
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8]">
-                {stats.totalCurriculumEarned >= 133 ? 'เก็บหลักสูตรครบถ้วน! ✨' : 'อยู่ในช่วงเก็บสะสม 🧁'}
-              </span>
-            </div>
-            <p className="text-[10px] mt-2.5 text-[#9d7889] dark:text-[#cfa4b7] font-bold">
-              {stats.totalCurriculumEarned >= 133 
-                ? 'ยินดีด้วยนะค้า เก่งที่สุดในโลกเลย! 🎉' 
-                : `ต้องการอีก ${stats.creditsRemaining} หน่วยกิต เพื่อเรียนจบคะ สู้ๆนะ!`
-              }
-            </p>
-          </div>
-
-        </section>
-
-        {/* ================= SECTION 2: CURRICULUM PROGRESS DETAILS ================= */}
-        <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-            : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-        }`}>
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-            <div>
-              <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                <Heart className="h-5 w-5 text-[#ff6b8b] fill-[#ff6b8b]" />
-                ความคืบหน้ารายหมวดวิชา (Curriculum Progress)
-              </h2>
-              <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">มาเก็บสะสมดาวตามเงื่อนไขของหลักสูตรเพื่อการันตีความสำเร็จกันนะคะ ✿</p>
-            </div>
-            
-            {/* เงื่อนไขประกอบการจบการศึกษาเกียรตินิยม */}
-            <div className="flex flex-wrap items-center gap-3 bg-[#fff0f2] dark:bg-[#34242e] p-3 rounded-[1.5rem]">
-              <div className="text-xs font-black text-[#ff6b8b] mr-1 flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-[#ff6b8b] text-[#ff6b8b]" />
-                เงื่อนไขเกียรตินิยม:
-              </div>
-              
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                <input 
-                  type="checkbox" 
-                  checked={hasNoF} 
-                  onChange={(e) => setHasNoF(e.target.checked)} 
-                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
-                />
-                <span>ไม่เคยติด F</span>
-              </label>
-
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                <input 
-                  type="checkbox" 
-                  checked={graduatedOnTime} 
-                  onChange={(e) => setGraduatedOnTime(e.target.checked)} 
-                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
-                />
-                <span>จบตามเวลา (4ปี)</span>
-              </label>
-
-              <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                <input 
-                  type="checkbox" 
-                  checked={noRetakes} 
-                  onChange={(e) => setNoRetakes(e.target.checked)} 
-                  className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]"
-                />
-                <span>ไม่เคยเรียนซ้ำวิชา</span>
-              </label>
-            </div>
-          </div>
-
-          {/* รายการหมวดวิชาสะสมหน่วยกิต */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            {/* ฝั่งซ้าย: หมวดศึกษาทั่วไป */}
-            <div className={`p-5 rounded-[2rem] border transition-all ${
-              darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
-            }`}>
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-sm font-black text-[#ff6b8b] flex items-center gap-1">
-                  🌸 1. หมวดศึกษาทั่วไป (ต้องการอย่างน้อย 33 นก.)
-                </h3>
-                <span className="text-xs font-black bg-[#ffeef1] text-[#ff6b8b] dark:bg-[#3d1e27] dark:text-[#ff9ebb] px-3 py-1 rounded-full">
-                  {stats.categories.ge.earned} / 33 นก.
-                </span>
-              </div>
-              <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-5">
-                <div 
-                  className="bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] h-2.5 rounded-full transition-all duration-500"
-                  style={{ width: `${Math.min(100, (stats.categories.ge.earned / 33) * 100)}%` }}
-                />
-              </div>
-
-              {/* หมวดย่อยของศึกษาทั่วไป */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(stats.categories.ge.sub).map(([key, data]) => {
-                  const subConfig = CURRICULUM.generalEducation.subgroups[key];
-                  const isCompleted = data.earned >= data.target;
-                  return (
-                    <div key={key} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
-                        <span>{subConfig.title}</span>
-                        <span className={isCompleted ? 'text-emerald-500 font-extrabold' : 'text-[#ff6b8b]'}>
-                          {data.earned} / {data.target} นก.
-                        </span>
-                      </div>
-                      <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 overflow-hidden">
-                        <div 
-                          className={`h-2 rounded-full transition-all ${isCompleted ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-gradient-to-r from-[#ff8ca3] to-[#ffb8c6]'}`}
-                          style={{ width: `${Math.min(100, (data.earned / data.target) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* ฝั่งขวา: แกน, เฉพาะ, เลือกเสรี */}
-            <div className="space-y-4">
-              
-              {/* กลุ่มวิชาแกน 27 หน่วยกิต */}
-              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
-                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
-              }`}>
-                <div className="flex justify-between items-center mb-2.5">
-                  <h3 className="text-sm font-black text-[#b37feb] dark:text-[#d3adf7] flex items-center gap-1">
-                    ⚙️ 2. กลุ่มวิชาแกน (ต้องการ 27 นก.)
-                  </h3>
-                  <span className="text-xs font-black bg-[#f6f0ff] text-[#b37feb] dark:bg-[#2c1d3c] dark:text-[#d3adf7] px-3 py-1 rounded-full">
-                    {stats.categories.core.earned} / 27 นก.
-                  </span>
-                </div>
-                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
-                  <div 
-                    className="bg-gradient-to-r from-[#b37feb] to-[#d3adf7] h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (stats.categories.core.earned / 27) * 100)}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* กลุ่มวิชาเฉพาะ 67 หน่วยกิต */}
-              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
-                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
-              }`}>
-                <div className="flex justify-between items-center mb-2.5">
-                  <h3 className="text-sm font-black text-[#f759ab] dark:text-[#ff9c6e] flex items-center gap-1">
-                    🚀 3. กลุ่มวิชาเฉพาะ (ต้องการ 67 นก.)
-                  </h3>
-                  <span className="text-xs font-black bg-[#fff0f6] text-[#f759ab] dark:bg-[#3d1a2f] dark:text-[#ff9c6e] px-3 py-1 rounded-full">
-                    {stats.categories.major.earned} / 67 นก.
-                  </span>
-                </div>
-                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-3.5">
-                  <div 
-                    className="bg-gradient-to-r from-[#f759ab] to-[#ff9c6e] h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (stats.categories.major.earned / 67) * 100)}%` }}
-                  />
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span>ชีพบังคับ (min 52) 📌</span>
-                      <span className="font-extrabold">{stats.categories.major.sub.required.earned}/52 นก.</span>
-                    </div>
-                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
-                      <div 
-                        className="bg-gradient-to-r from-[#f759ab] to-[#ffadd2] h-2 rounded-full"
-                        style={{ width: `${Math.min(100, (stats.categories.major.sub.required.earned / 52) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span>ชีพเลือก (min 15) 💡</span>
-                      <span className="font-extrabold">{stats.categories.major.sub.elective.earned}/15 นก.</span>
-                    </div>
-                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
-                      <div 
-                        className="bg-gradient-to-r from-[#ff9c6e] to-[#ffe7ba] h-2 rounded-full"
-                        style={{ width: `${Math.min(100, (stats.categories.major.sub.elective.earned / 15) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* หมวดเลือกเสรี 6 หน่วยกิต */}
-              <div className={`p-4.5 rounded-[1.75rem] border transition-all ${
-                darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
-              }`}>
-                <div className="flex justify-between items-center mb-2.5">
-                  <h3 className="text-sm font-black text-[#36cfc9] dark:text-[#5cdbd3] flex items-center gap-1">
-                    🎈 4. หมวดเลือกเสรี (ต้องการ 6 นก.)
-                  </h3>
-                  <span className="text-xs font-black bg-[#e6fffb] text-[#36cfc9] dark:bg-[#143c3f] dark:text-[#5cdbd3] px-3 py-1 rounded-full">
-                    {stats.categories.free.earned} / 6 นก.
-                  </span>
-                </div>
-                <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
-                  <div 
-                    className="bg-gradient-to-r from-[#36cfc9] to-[#87e8de] h-2.5 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (stats.categories.free.earned / 6) * 100)}%` }}
-                  />
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </section>
-
-        {/* ================= SECTION 3: GRAPH (LINE CHART) ================= */}
-        {termPerformance.length > 0 && (
-          <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-            darkMode 
-              ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-              : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-          }`}>
-            <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-[#ff6b8b]" />
-              แผนภูมิเส้นแสดงคะแนนเฉลี่ยสะสมรายเทอม (GPA Timeline) 📈
-            </h2>
-            <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mb-6">กราฟเส้นน่ารักสดใสที่แสดงถึงกราฟความพยายามและพัฒนาการของน้องพายน์ค่ะ 💖</p>
-            
-            {/* กราฟ SVG แบบ Custom Responsive */}
-            <div className="w-full overflow-x-auto pb-2">
-              <div className="min-w-[600px] h-60 relative px-4">
-                <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 200" preserveAspectRatio="none">
-                  {/* เส้นกริดแนวนอนสำหรับระดับเกรด */}
-                  {[1.0, 2.0, 3.0, 4.0].map((level) => {
-                    const y = 200 - (level * 45);
-                    return (
-                      <g key={level}>
-                        <line x1="0" y1={y} x2="1000" y2={y} stroke={darkMode ? "#3d2c36" : "#fcd8df"} strokeDasharray="4 4" />
-                        <text x="5" y={y - 5} className="text-[10px] font-bold fill-[#9d7889]">{level.toFixed(1)}</text>
-                      </g>
-                    );
-                  })}
-
-                  {/* คำนวณแกน X และ Y สำหรับจุดพล็อตข้อมูล */}
-                  {(() => {
-                    const count = termPerformance.length;
-                    const stepX = 1000 / (count > 1 ? count - 1 : 1);
-                    const points = termPerformance.map((t, idx) => {
-                      const x = count > 1 ? idx * stepX : 500;
-                      const y = 200 - (t.gpa * 45);
-                      return { x, y, label: t.name, gpa: t.gpa };
-                    });
-
-                    // สร้าง Path เชื่อมโยงจุด
-                    const dPath = points.reduce((path, p, idx) => {
-                      return idx === 0 ? `M ${p.x} ${p.y}` : `${path} L ${p.x} ${p.y}`;
-                    }, '');
-
-                    return (
-                      <g>
-                        {/* เส้นหลักกราฟ */}
-                        {points.length > 1 && (
-                          <path
-                            d={dPath}
-                            fill="none"
-                            stroke="url(#cute-gradient-stroke)"
-                            strokeWidth="4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        )}
-                        
-                        {/* ไล่ระดับสีใต้กราฟเส้น */}
-                        {points.length > 1 && (
-                          <path
-                            d={`${dPath} L ${points[points.length - 1].x} 200 L ${points[0].x} 200 Z`}
-                            fill="url(#cute-gradient-fill)"
-                            opacity="0.18"
-                          />
-                        )}
-
-                        {/* จุดข้อมูลพร้อมป้ายข้อความเกรดสไตล์เยลลี่ */}
-                        {points.map((p, idx) => (
-                          <g key={idx}>
-                            <circle
-                              cx={p.x}
-                              cy={p.y}
-                              r="7"
-                              className="fill-[#ff6b8b] dark:fill-[#ff8ca3] stroke-white dark:stroke-[#251b22]"
-                              strokeWidth="3"
-                            />
-                            {/* ป้ายแสดงเกรดสไตล์สมุดโน้ต */}
-                            <rect
-                              x={p.x - 22}
-                              y={p.y - 30}
-                              width="44"
-                              height="20"
-                              rx="6"
-                              className="fill-[#fff0f2] dark:fill-[#38222d] stroke-[#ffd3dc] dark:stroke-[#5c2d45]"
-                              strokeWidth="1.5"
-                            />
-                            <text
-                              x={p.x}
-                              y={p.y - 16}
-                              textAnchor="middle"
-                              className="text-[11px] font-black fill-[#ff6b8b] dark:fill-[#ff9ebb]"
-                            >
-                              {p.gpa.toFixed(2)}
-                            </text>
-
-                            {/* ข้อความชื่อเทอม */}
-                            <text
-                              x={p.x}
-                              y="195"
-                              textAnchor="middle"
-                              className="text-[10px] font-bold fill-[#9d7889] dark:text-[#cfa4b7]"
-                            >
-                              {p.label}
-                            </text>
-                          </g>
-                        ))}
-
-                        {/* ไล่สีเฉดพิเศษพาสเทล */}
-                        <defs>
-                          <linearGradient id="cute-gradient-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#ff6b8b" />
-                            <stop offset="50%" stopColor="#b37feb" />
-                            <stop offset="100%" stopColor="#ff9c6e" />
-                          </linearGradient>
-                          <linearGradient id="cute-gradient-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stopColor="#ff6b8b" />
-                            <stop offset="100%" stopColor="#ff6b8b" stopOpacity="0" />
-                          </linearGradient>
-                        </defs>
-                      </g>
-                    );
-                  })()}
+        // --- ไอคอน SVG แทนการใช้ Lucide CDN เพื่อความคงทน ไม่พังง่าย ---
+        const Icon = ({ name, className = "h-5 w-5" }) => {
+            const icons = {
+                graduation: <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z M6 18.8V14 M12 22v-6 M18 18.8V14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                plus: <path d="M12 5v14M5 12h14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>,
+                trash: <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                edit: <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                book: <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                trend: <path d="m3 17 2-2 4 4 8-8-2-2 M14 5h6v6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                award: <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z M8.21 13.89 7 23l5-3 5 3-1.21-9.12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                sun: <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                check: <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                alert: <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                help: <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                close: <path d="M18 6 6 18M6 6l12 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>,
+                sheet: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8M16 17H8M10 9H8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                sync: <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.57.57" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                sparkles: <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z M5 3l1 2.5L8.5 6 6 7 5 9.5 4 7 1.5 6 4 5Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                star: <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                coffee: <path d="M17 8h1a4 4 0 1 1 0 8h-1 M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z M6 2v2M10 2v2M14 2v2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                github: <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                cloud: <path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 8.58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                save: <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>,
+                download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" fill="none"/>
+            };
+            return (
+                <svg viewBox="0 0 24 24" className={className}>
+                    {icons[name] || null}
                 </svg>
-              </div>
-            </div>
-          </section>
-        )}
+            );
+        };
 
-        {/* ================= SECTION 4: COURSE MANAGER LIST ================= */}
-        <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${
-          darkMode 
-            ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' 
-            : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'
-        }`}>
+        // --- Main App Component ---
+        function App() {
+          const [darkMode, setDarkMode] = useState(false);
+          const [courses, setCourses] = useState(INITIAL_COURSES);
           
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
-            <div>
-              <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                <FileSpreadsheet className="h-5 w-5 text-[#ff6b8b]" />
-                สมุดบันทึกรายวิชาเรียน (Course Tracker) 📝
-              </h2>
-              <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7]">น้องพายน์สามารถค้นหา เพิ่ม แก้ไข และลบวิชาต่าง ๆ เพื่อลองจำลองผลการเรียนได้เลยค่ะ</p>
-            </div>
+          const [isModalOpen, setIsModalOpen] = useState(false);
+          const [editingCourse, setEditingCourse] = useState(null);
+          
+          const [formCode, setFormCode] = useState('');
+          const [formName, setFormName] = useState('');
+          const [formCredits, setFormCredits] = useState(3);
+          const [formGrade, setFormGrade] = useState('A');
+          const [formCategory, setFormCategory] = useState('ge-thai');
+          const [formYear, setFormYear] = useState(1);
+          const [formTerm, setFormTerm] = useState('1');
 
-            {/* การควบคุมและสร้างใหม่ */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* ช่องค้นหา */}
-              <input
-                type="text"
-                placeholder="🔍 ค้นหาวิชาแสนสนุก..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                  darkMode 
-                    ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
-                    : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
-                }`}
-              />
+          const [selectedYearTab, setSelectedYearTab] = useState('all');
+          const [selectedTermTab, setSelectedTermTab] = useState('all');
+          const [searchQuery, setSearchQuery] = useState('');
 
-              {/* ปุ่มเคลียร์และคืนค่าตัวอย่าง */}
-              <button
-                onClick={handleResetSample}
-                className={`px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#9d7889] flex items-center gap-1.5 ${
-                  darkMode 
-                    ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' 
-                    : 'bg-[#fff5f6] shadow-[3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff]'
-                }`}
-                title="เรียกคืนข้อมูลวิชาจำลองเพื่อทดลองใช้งาน"
-              >
-                <RefreshCw className="h-4 w-4 animate-spin-slow" />
-                รีเซ็ตค่าตัวอย่าง 🧁
-              </button>
+          const [hasNoF, setHasNoF] = useState(true);
+          const [graduatedOnTime, setGraduatedOnTime] = useState(true);
+          const [noRetakes, setNoRetakes] = useState(true);
 
-              <button
-                onClick={handleClearAll}
-                className="px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#ff6b8b] flex items-center gap-1.5 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
-              >
-                <Trash2 className="h-4 w-4" />
-                ล้างวิชาทั้งหมด 🧹
-              </button>
+          const [user, setUser] = useState({
+            email: 'sweet.student@pastel.net',
+            name: 'น้องพายน์ ใฝ่ดี ✨',
+            studentId: '6631234521',
+            faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์ 💻'
+          });
 
-              {/* ปุ่มกดเปิดเพิ่มวิชา */}
-              <button
-                onClick={handleOpenAddModal}
-                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all"
-              >
-                <Plus className="h-4 w-4 stroke-[3]" />
-                เพิ่มวิชาแสนรัก ✿
-              </button>
-            </div>
-          </div>
+          const [isGithubModalOpen, setIsGithubModalOpen] = useState(false);
+          const [githubToken, setGithubToken] = useState('');
+          const [gistId, setGistId] = useState('');
+          const [syncStatus, setSyncStatus] = useState('idle');
+          const [syncMessage, setSyncMessage] = useState('');
 
-          {/* แท็บคัดกรองข้อมูล */}
-          <div className="space-y-3 mb-6">
-            
-            {/* ตัวกรองชั้นปี */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1.5 select-none">
-              <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกชั้นปี:</span>
-              {['all', '1', '2', '3', '4', '5', '6', '7', '8'].map(yr => (
-                <button
-                  key={yr}
-                  onClick={() => setSelectedYearTab(yr)}
-                  className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${
-                    selectedYearTab === yr
-                      ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md'
-                      : darkMode
-                      ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]'
-                      : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'
-                  }`}
-                >
-                  {yr === 'all' ? '🌈 ทุกชั้นปี' : `🧸 ปี ${yr}`}
-                </button>
-              ))}
-            </div>
+          useEffect(() => {
+            const savedToken = localStorage.getItem('pine_github_token');
+            const savedGistId = localStorage.getItem('pine_gist_id');
+            if (savedToken) setGithubToken(savedToken);
+            if (savedGistId) setGistId(savedGistId);
+          }, []);
 
-            {/* ตัวกรองภาคการศึกษา */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
-              <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกเทอม:</span>
-              {['all', '1', '2', 'Summer'].map(t => (
-                <button
-                  key={t}
-                  onClick={() => setSelectedTermTab(t)}
-                  className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${
-                    selectedTermTab === t
-                      ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md'
-                      : darkMode
-                      ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]'
-                      : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'
-                  }`}
-                >
-                  {t === 'all' ? '🍀 ทุกภาคเรียน' : t === 'Summer' ? '🍦 ภาคฤดูร้อน' : `🧁 เทอม ${t}`}
-                </button>
-              ))}
-            </div>
+          useEffect(() => {
+            const hasF = courses.some(c => c.grade === 'F');
+            setHasNoF(!hasF);
 
-          </div>
+            const codes = courses.map(c => c.code.trim().toUpperCase()).filter(Boolean);
+            const hasDuplicates = codes.some((code, index) => codes.indexOf(code) !== index);
+            setNoRetakes(!hasDuplicates);
+          }, [courses]);
 
-          {/* ตารางแสดงผลสไตล์ไดอารี่เกาหลี */}
-          {filteredCourses.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
-              <HelpCircle className="h-10 w-10 text-[#ffb8c6] mx-auto mb-3" />
-              <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
-              <p className="text-xs text-[#bfa0ad] mt-1">กดปุ่ม "เพิ่มวิชาแสนรัก" ด้านบนเพื่อเริ่มป้อนตารางวางแผนได้เลยนะคะ</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[700px]">
-                <thead>
-                  <tr className="border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">
-                    <th className="py-3.5 px-4">รหัสวิชา 🎨</th>
-                    <th className="py-3.5 px-4">ชื่อวิชาเรียน 📚</th>
-                    <th className="py-3.5 px-4">ปีการศึกษา/เทอม ⏰</th>
-                    <th className="py-3.5 px-4 text-center">หน่วยกิต ⭐</th>
-                    <th className="py-3.5 px-4 text-center">เกรดที่ได้ 🍬</th>
-                    <th className="py-3.5 px-4">หมวดวิชาหลักสูตร 🏷️</th>
-                    <th className="py-3.5 px-4 text-right">การจัดการ ✿</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#fff0f2] dark:divide-[#3d2734] text-xs font-bold">
-                  {filteredCourses.map((course) => (
-                    <tr 
-                      key={course.id}
-                      className="hover:bg-[#fff0f2]/40 dark:hover:bg-[#34202d]/20 transition-colors"
-                    >
-                      <td className="py-4 px-4 font-mono font-black text-[#ff6b8b] dark:text-[#ff9ebb]">
-                        {course.code}
-                      </td>
-                      <td className="py-4 px-4 font-black text-[#5c3e4c] dark:text-[#fde2e8]">
-                        {course.name}
-                      </td>
-                      <td className="py-4 px-4 text-[#9d7889] dark:text-[#cfa4b7] font-extrabold">
-                        ปี {course.year} เทอม {course.term}
-                      </td>
-                      <td className="py-4 px-4 text-center text-[#ff6b8b] font-black text-sm">
-                        {course.credits}
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-black min-w-[38px] text-center ${
-                          course.grade === 'A' 
-                            ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]' 
-                            : course.grade === 'F' 
-                            ? 'bg-[#ffe4e6] text-[#dc2626] dark:bg-[#4c1d24] dark:text-[#fecdd3] animate-bounce'
-                            : course.grade === 'W'
-                            ? 'bg-gray-250 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                            : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28] dark:text-[#ff9ebb]'
-                        }`}>
-                          {course.grade}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4">
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-black ${getCategoryBadgeColor(course.category)}`}>
-                          {getCategoryLabel(course.category)}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => handleOpenEditModal(course)}
-                            className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"
-                            title="แก้ไขวิชาเรียน"
-                          >
-                            <Edit2 className="h-4.5 w-4.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCourse(course.id)}
-                            className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"
-                            title="ลบวิชาเรียน"
-                          >
-                            <Trash2 className="h-4.5 w-4.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          useEffect(() => {
+            if (darkMode) {
+              document.documentElement.classList.add('dark');
+            } else {
+              document.documentElement.classList.remove('dark');
+            }
+          }, [darkMode]);
 
-        </section>
+          const resetForm = () => {
+            setFormCode('');
+            setFormName('');
+            setFormCredits(3);
+            setFormGrade('A');
+            setFormCategory('ge-thai');
+            setFormYear(1);
+            setFormTerm('1');
+            setEditingCourse(null);
+          };
 
-      </main>
+          const handleOpenAddModal = () => {
+            resetForm();
+            setIsModalOpen(true);
+          };
 
-      {/* ================= MODAL: ADD / EDIT COURSE FORM ================= */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${
-            darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'
-          }`}>
-            
-            {/* ส่วนหัวโมดอล */}
-            <div className="flex items-center justify-between mb-5 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
-              <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#ff6b8b]" />
-                {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนเพิ่มวิชาใหม่ ✿'}
-              </h3>
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#fca5a5]/20 transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+          const handleOpenEditModal = (course) => {
+            setEditingCourse(course);
+            setFormCode(course.code);
+            setFormName(course.name);
+            setFormCredits(course.credits);
+            setFormGrade(course.grade);
+            setFormCategory(course.category);
+            setFormYear(course.year);
+            setFormTerm(course.term);
+            setIsModalOpen(true);
+          };
 
-            {/* ฟอร์มข้อมูลวิชา */}
-            <form onSubmit={handleSaveCourse} className="space-y-4">
+          const handleSaveCourse = (e) => {
+            e.preventDefault();
+            if (!formCode || !formName) return;
+
+            if (editingCourse) {
+              setCourses(courses.map(c => c.id === editingCourse.id ? {
+                ...c,
+                code: formCode.toUpperCase(),
+                name: formName,
+                credits: Number(formCredits),
+                grade: formGrade,
+                category: formCategory,
+                year: Number(formYear),
+                term: formTerm
+              } : c));
+            } else {
+              const newCourse = {
+                id: Date.now().toString(),
+                code: formCode.toUpperCase(),
+                name: formName,
+                credits: Number(formCredits),
+                grade: formGrade,
+                category: formCategory,
+                year: Number(formYear),
+                term: formTerm
+              };
+              setCourses([...courses, newCourse]);
+            }
+            setIsModalOpen(false);
+            resetForm();
+          };
+
+          const handleDeleteCourse = (id) => {
+            setCourses(courses.filter(c => c.id !== id));
+          };
+
+          const handleResetSample = () => {
+            if (confirm("🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างน้องพายน์ไหมคะ?")) {
+              setCourses(INITIAL_COURSES);
+            }
+          };
+
+          const handleClearAll = () => {
+            if (confirm("🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มวางแผนใหม่ใช่ไหมคะ?")) {
+              setCourses([]);
+            }
+          };
+
+          const handleSaveToGithub = async () => {
+            if (!githubToken) {
+              setSyncStatus('error');
+              setSyncMessage('กรุณากรอก GitHub Token ก่อนนะคะ 🥺');
+              return;
+            }
+            setSyncStatus('loading');
+            setSyncMessage('กำลังส่งข้อมูลการเรียนไปบันทึกที่ GitHub Gist ของคุณ... 🍧');
+
+            try {
+              localStorage.setItem('pine_github_token', githubToken);
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* รหัสวิชา */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">รหัสวิชา</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="เช่น THAI101, ENG102"
-                    value={formCode}
-                    onChange={(e) => setFormCode(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
-                    }`}
-                  />
+              const payload = {
+                description: "Pine's Diary Planner Backup Data 🌸🎒",
+                public: false,
+                files: {
+                  "pine-grade-planner.json": {
+                    content: JSON.stringify({
+                      courses,
+                      hasNoF,
+                      graduatedOnTime,
+                      noRetakes,
+                      user
+                    }, null, 2)
+                  }
+                }
+              };
+
+              const url = gistId 
+                ? `https://api.github.com/gists/${gistId}` 
+                : 'https://api.github.com/gists';
+              const method = gistId ? 'PATCH' : 'POST';
+
+              const response = await fetch(url, {
+                method,
+                headers: {
+                  'Authorization': `token ${githubToken}`,
+                  'Accept': 'application/vnd.github.v3+json',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+              });
+
+              if (!response.ok) {
+                throw new Error('ไม่สามารถเชื่อมต่อไปยัง GitHub ได้ กรุณาตรวจสอบความถูกต้องของ Token ค่ะ');
+              }
+
+              const result = await response.json();
+              setGistId(result.id);
+              localStorage.setItem('pine_gist_id', result.id);
+              
+              setSyncStatus('success');
+              setSyncMessage('บันทึกข้อมูลการเรียนของคุณลงในสมุดบันทึก GitHub สำเร็จแล้วค่า! 🎉💖');
+            } catch (err) {
+              setSyncStatus('error');
+              setSyncMessage(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อคลาวด์ค่ะ 🥺');
+            }
+          };
+
+          const handleLoadFromGithub = async () => {
+            if (!githubToken || !gistId) {
+              setSyncStatus('error');
+              setSyncMessage('กรุณากรอกทั้ง Token และ Gist ID เพื่อดึงข้อมูลเดิมนะคะ 🧁');
+              return;
+            }
+            setSyncStatus('loading');
+            setSyncMessage('กำลังดึงข้อมูลการเรียนแสนสำคัญของคุณจาก GitHub... 📡🍧');
+
+            try {
+              localStorage.setItem('pine_github_token', githubToken);
+
+              const response = await fetch(`https://api.github.com/gists/${gistId}`, {
+                headers: {
+                  'Authorization': `token ${githubToken}`,
+                  'Accept': 'application/vnd.github.v3+json'
+                }
+              });
+
+              if (!response.ok) {
+                throw new Error('ไม่พบข้อมูล Gist ID หรือ Token อาจไม่มีสิทธิ์เปิดอ่านค่ะ');
+              }
+
+              const result = await response.json();
+              const fileData = result.files["pine-grade-planner.json"]?.content;
+
+              if (!fileData) {
+                throw new Error('ไม่พบไฟล์ข้อมูลบันทึกเกรด (pine-grade-planner.json) ใน Gist นี้เลยค่ะ');
+              }
+
+              const parsed = JSON.parse(fileData);
+              if (parsed.courses) setCourses(parsed.courses);
+              if (parsed.hasNoF !== undefined) setHasNoF(parsed.hasNoF);
+              if (parsed.graduatedOnTime !== undefined) setGraduatedOnTime(parsed.graduatedOnTime);
+              if (parsed.noRetakes !== undefined) setNoRetakes(parsed.noRetakes);
+              if (parsed.user) setUser(parsed.user);
+
+              setSyncStatus('success');
+              setSyncMessage('ดึงข้อมูลจาก GitHub Gist ล่าสุดมาอัปเดตเรียบร้อยแล้วค่ะ! 🎒🍬');
+            } catch (err) {
+              setSyncStatus('error');
+              setSyncMessage(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อดึงข้อมูลค่ะ 🥺');
+            }
+          };
+
+          const stats = useMemo(() => {
+            let totalCreditsPlanned = 0;
+            let totalCreditsEarned = 0;
+            let totalCreditsForGpa = 0;
+            let totalPointsForGpa = 0;
+
+            const creditsByCategory = {
+              'ge-thai': 0, 'ge-foreign': 0, 'ge-science': 0, 'ge-math': 0, 'ge-social': 0, 'ge-human': 0,
+              'core': 0, 'major-required': 0, 'major-elective': 0, 'freeElective': 0,
+            };
+
+            courses.forEach(c => {
+              const gValue = GRADE_VALUES[c.grade];
+              const isPassed = c.grade !== 'F' && c.grade !== 'W';
+              
+              if (isPassed) {
+                creditsByCategory[c.category] = (creditsByCategory[c.category] || 0) + c.credits;
+                totalCreditsEarned += c.credits;
+              }
+              
+              totalCreditsPlanned += c.credits;
+
+              if (gValue !== null) {
+                totalCreditsForGpa += c.credits;
+                totalPointsForGpa += (gValue * c.credits);
+              }
+            });
+
+            const gpa = totalCreditsForGpa > 0 ? (totalPointsForGpa / totalCreditsForGpa) : 0;
+
+            const geThaiEarned = creditsByCategory['ge-thai'];
+            const geForeignEarned = creditsByCategory['ge-foreign'];
+            const geScienceEarned = creditsByCategory['ge-science'];
+            const geMathEarned = creditsByCategory['ge-math'];
+            const geSocialEarned = creditsByCategory['ge-social'];
+            const geHumanEarned = creditsByCategory['ge-human'];
+
+            const geTotalEarned = Math.min(
+              33,
+              geThaiEarned + geForeignEarned + geScienceEarned + geMathEarned + geSocialEarned + geHumanEarned
+            );
+
+            const coreEarned = Math.min(27, creditsByCategory['core']);
+            const majorRequiredEarned = Math.min(52, creditsByCategory['major-required']);
+            const majorElectiveEarned = Math.min(15, creditsByCategory['major-elective']);
+            const majorTotalEarned = Math.min(67, majorRequiredEarned + majorElectiveEarned);
+            const freeEarned = Math.min(6, creditsByCategory['freeElective']);
+
+            const totalCurriculumEarned = Math.min(
+              133,
+              geTotalEarned + coreEarned + majorTotalEarned + freeEarned
+            );
+
+            const creditsRemaining = Math.max(0, 133 - totalCurriculumEarned);
+            const progressPercent = (totalCurriculumEarned / 133) * 100;
+
+            let honors = 'เกียรตินิยมทั่วไป 🧸';
+            const qualifiesHonors = hasNoF && graduatedOnTime && noRetakes && totalCreditsEarned > 0;
+
+            if (qualifiesHonors) {
+              if (gpa >= 3.75) {
+                honors = 'เกียรตินิยมอันดับ 1 🏆✨';
+              } else if (gpa >= 3.25) {
+                honors = 'เกียรตินิยมอันดับ 2 🥈🌟';
+              }
+            } else if (totalCreditsEarned === 0) {
+              honors = 'ยังไม่มีข้อมูลการเรียน';
+            }
+
+            return {
+              gpa: gpa.toFixed(2),
+              totalCreditsPlanned,
+              totalCreditsEarned,
+              totalCreditsForGpa,
+              totalCurriculumEarned,
+              creditsRemaining,
+              progressPercent: progressPercent.toFixed(1),
+              honors,
+              qualifiesHonors,
+              categories: {
+                ge: {
+                  earned: geTotalEarned,
+                  target: 33,
+                  sub: {
+                    thai: { earned: geThaiEarned, target: 3 },
+                    foreign: { earned: geForeignEarned, target: 6 },
+                    science: { earned: geScienceEarned, target: 3 },
+                    math: { earned: geMathEarned, target: 3 },
+                    social: { earned: geSocialEarned, target: 3 },
+                    human: { earned: geHumanEarned, target: 3 }
+                  }
+                },
+                core: { earned: coreEarned, target: 27 },
+                major: {
+                  earned: majorTotalEarned,
+                  target: 67,
+                  sub: {
+                    required: { earned: majorRequiredEarned, target: 52 },
+                    elective: { earned: majorElectiveEarned, target: 15 }
+                  }
+                },
+                free: { earned: freeEarned, target: 6 }
+              }
+            };
+          }, [courses, hasNoF, graduatedOnTime, noRetakes]);
+
+          const termPerformance = useMemo(() => {
+            const termsMap = {};
+
+            courses.forEach(c => {
+              const gValue = GRADE_VALUES[c.grade];
+              if (gValue === null) return;
+
+              const key = `ปี ${c.year} เทอม ${c.term}`;
+              if (!termsMap[key]) {
+                termsMap[key] = { points: 0, credits: 0, sortKey: c.year * 10 + (c.term === 'Summer' ? 3 : Number(c.term)) };
+              }
+              termsMap[key].points += (gValue * c.credits);
+              termsMap[key].credits += c.credits;
+            });
+
+            const result = Object.entries(termsMap).map(([key, data]) => ({
+              name: key,
+              gpa: Number((data.points / data.credits).toFixed(2)),
+              sortKey: data.sortKey
+            }));
+
+            return result.sort((a, b) => a.sortKey - b.sortKey);
+          }, [courses]);
+
+          const filteredCourses = useMemo(() => {
+            return courses.filter(c => {
+              const matchYear = selectedYearTab === 'all' || c.year === Number(selectedYearTab);
+              const matchTerm = selectedTermTab === 'all' || c.term === selectedTermTab;
+              const matchSearch = c.code.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                  c.name.toLowerCase().includes(searchQuery.toLowerCase());
+              return matchYear && matchTerm && matchSearch;
+            }).sort((a, b) => {
+              if (a.year !== b.year) return a.year - b.year;
+              const termWeight = { '1': 1, '2': 2, 'Summer': 3 };
+              return (termWeight[a.term] || 0) - (termWeight[b.term] || 0);
+            });
+          }, [courses, selectedYearTab, selectedTermTab, searchQuery]);
+
+          const getCategoryBadgeColor = (cat) => {
+            const map = {
+              'ge-thai': 'bg-[#ffe4e6] text-[#e11d48] dark:bg-[#4c1d24] dark:text-[#fecdd3]',
+              'ge-foreign': 'bg-[#fae8ff] text-[#d946ef] dark:bg-[#3b0764] dark:text-[#f5d0fe]',
+              'ge-science': 'bg-[#e0f2fe] text-[#0284c7] dark:bg-[#0c4a6e] dark:text-[#bae6fd]',
+              'ge-math': 'bg-[#e0f7fa] text-[#00838f] dark:bg-[#004d40] dark:text-[#e0f2f1]',
+              'ge-social': 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]',
+              'ge-human': 'bg-[#fef9c3] text-[#a16207] dark:bg-[#422006] dark:text-[#fef08a]',
+              'core': 'bg-[#e0e7ff] text-[#4f46e5] dark:bg-[#1e1b4b] dark:text-[#c7d2fe]',
+              'major-required': 'bg-[#fee2e2] text-[#dc2626] dark:bg-[#451a03] dark:text-[#fecaca] border border-[#fca5a5] dark:border-[#991b1b]',
+              'major-elective': 'bg-[#ffedd5] text-[#ea580c] dark:bg-[#431407] dark:text-[#fed7aa]',
+              'freeElective': 'bg-[#ccfbf1] text-[#0d9488] dark:bg-[#115e59] dark:text-[#99f6e4]'
+            };
+            return map[cat] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
+          };
+
+          const getCategoryLabel = (cat) => {
+            const map = {
+              'ge-thai': '🌸 GE: ภาษาไทย', 'ge-foreign': '🇬🇧 GE: ต่างประเทศ', 'ge-science': '🧪 GE: วิทย์',
+              'ge-math': '🔢 GE: คณิต', 'ge-social': '🌍 GE: สังคม', 'ge-human': '🎨 GE: มนุษยศาสตร์',
+              'core': '⚙️ วิชาแกน', 'major-required': '📌 ชีพบังคับ', 'major-elective': '💡 ชีพเลือก',
+              'freeElective': '🎈 เลือกเสรี'
+            };
+            return map[cat] || cat;
+          };
+
+          return (
+            <div className={`min-h-screen pb-12 transition-colors duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+              {/* Header */}
+              <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between bg-opacity-85 backdrop-blur-md">
+                <div className="flex items-center gap-3">
+                  <div className={`p-3 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[inset_4px_4px_6px_#181116,inset_-4px_-4px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[inset_4px_4px_6px_#f5dbe0,inset_-4px_-4px_6px_#ffffff]'}`}>
+                    <Icon name="sparkles" className="h-6 w-6 text-[#ff6b8b] dark:text-[#ff9ebb] animate-pulse" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl md:text-2xl font-black tracking-wide">
+                      <span className="bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] bg-clip-text text-transparent">Pine's Diary Planner ✿</span>
+                    </h1>
+                    <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold">บันทึกและคาดการณ์ผลการเรียนหลักสูตร 133 หน่วยกิตแสนหวาน ✨</p>
+                  </div>
                 </div>
 
-                {/* ชื่อวิชา */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชื่อวิชาเรียน</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁"
-                    value={formName}
-                    onChange={(e) => setFormName(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* หน่วยกิต */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หน่วยกิต</label>
-                  <select
-                    value={formCredits}
-                    onChange={(e) => setFormCredits(Number(e.target.value))}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] text-[#5c3e4c]'
-                    }`}
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => { setSyncStatus('idle'); setSyncMessage(''); setIsGithubModalOpen(true); }}
+                    className={`p-3 rounded-full transition-all duration-300 active:scale-95 flex items-center gap-1.5 font-bold text-xs ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#b37feb]' : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'}`}
                   >
-                    {[1, 2, 3, 4, 5, 6].map(num => (
-                      <option key={num} value={num} className="dark:bg-gray-950">{num} หน่วยกิต 🌟</option>
-                    ))}
-                  </select>
-                </div>
+                    <Icon name="github" className="h-5 w-5" />
+                    <span className="hidden md:inline">ซิงก์ GitHub 🐙</span>
+                  </button>
 
-                {/* เกรดที่ได้ */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">เกรดที่ได้รับ</label>
-                  <select
-                    value={formGrade}
-                    onChange={(e) => setFormGrade(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] text-[#5c3e4c]'
-                    }`}
+                  <button
+                    onClick={() => setDarkMode(!darkMode)}
+                    className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#ffde7d]' : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'}`}
                   >
-                    {Object.keys(GRADE_VALUES).map(g => (
-                      <option key={g} value={g} className="dark:bg-gray-950">
-                        {g} {GRADE_VALUES[g] !== null ? `(คะแนน: ${GRADE_VALUES[g].toFixed(1)}) 🍬` : '(W - ถอนวิชา) 💨'}
-                      </option>
-                    ))}
-                  </select>
+                    {darkMode ? <Icon name="sun" className="h-5 w-5" /> : <Icon name="moon" className="h-5 w-5" />}
+                  </button>
+
+                  <div className={`hidden md:flex items-center gap-3.5 py-1.5 px-4 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[4px_4px_8px_#f5dbe0,-4px_-4px_8px_#ffffff]'}`}>
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6b8b] to-[#b37feb] flex items-center justify-center text-white text-xs font-bold shadow-md">🧁</div>
+                    <div className="text-left">
+                      <p className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8]">{user.name}</p>
+                      <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">ID: {user.studentId}</p>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </header>
 
-              {/* หมวดวิชาหลักสูตร */}
-              <div className="space-y-1">
-                <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หมวดวิชาหลักสูตร</label>
-                <select
-                  value={formCategory}
-                  onChange={(e) => setFormCategory(e.target.value)}
-                  className={`w-full px-4 py-2.5 rounded-[1.25rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                    darkMode 
-                      ? 'bg-[#251b22] text-[#fce8f1]' 
-                      : 'bg-[#fff5f6] text-[#5c3e4c]'
-                  }`}
-                >
-                  <optgroup label="🌸 1. หมวดศึกษาทั่วไป (GE)" className="dark:bg-gray-950 font-black text-xs text-[#ff6b8b]">
-                    <option value="ge-thai" className="dark:bg-gray-900 font-bold">1.1 กลุ่มวิชาภาษาไทย (min 3)</option>
-                    <option value="ge-foreign" className="dark:bg-gray-900 font-bold">1.2 กลุ่มวิชาภาษาต่างประเทศ (min 6)</option>
-                    <option value="ge-science" className="dark:bg-gray-900 font-bold">1.3 กลุ่มวิชาวิทยาศาสตร์ (min 3)</option>
-                    <option value="ge-math" className="dark:bg-gray-900 font-bold">1.4 กลุ่มวิชาคณิตศาสตร์ (min 3)</option>
-                    <option value="ge-social" className="dark:bg-gray-900 font-bold">1.5 กลุ่มวิชาสังคมศาสตร์ (min 3)</option>
-                    <option value="ge-human" className="dark:bg-gray-900 font-bold">1.6 กลุ่มวิชามนุษยศาสตร์ (min 3)</option>
-                  </optgroup>
-                  <optgroup label="⚙️ 2. กลุ่มวิชาแกน" className="dark:bg-gray-950 font-black text-xs text-[#b37feb]">
-                    <option value="core" className="dark:bg-gray-900 font-bold">กลุ่มวิชาแกน (27 นก.)</option>
-                  </optgroup>
-                  <optgroup label="🚀 3. กลุ่มวิชาเฉพาะ" className="dark:bg-gray-950 font-black text-xs text-[#f759ab]">
-                    <option value="major-required" className="dark:bg-gray-900 font-bold">กลุ่มวิชาชีพบังคับ (52 นก.)</option>
-                    <option value="major-elective" className="dark:bg-gray-900 font-bold">กลุ่มวิชาชีพเลือก (15 นก.)</option>
-                  </optgroup>
-                  <optgroup label="🎈 4. หมวดเลือกเสรี" className="dark:bg-gray-950 font-black text-xs text-[#36cfc9]">
-                    <option value="freeElective" className="dark:bg-gray-900 font-bold">หมวดเลือกเสรี (6 นก.)</option>
-                  </optgroup>
-                </select>
-              </div>
+              {/* Main Content */}
+              <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-8">
+                {/* Stats Dashboard */}
+                <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Card 1 */}
+                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">สะสมผลการเรียน (GPAX) ⭐</span>
+                      <div className="p-2 rounded-full bg-[#fff0f2] dark:bg-[#3d2732] text-[#ff6b8b]"><Icon name="trend" className="h-4 w-4" /></div>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-4xl font-black text-[#ff6b8b] dark:text-[#ff8ca3]">{stats.gpa}</span>
+                      <span className="text-xs font-bold text-[#bfa0ad]">/ 4.00</span>
+                    </div>
+                    <p className="text-[11px] mt-2 text-[#b0909f] dark:text-[#c0a2af] font-bold">คิดวิชาที่ได้เกรดทั้งหมดแล้วค่า 💕</p>
+                  </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                {/* ปีการศึกษา */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชั้นปีการศึกษา</label>
-                  <select
-                    value={formYear}
-                    onChange={(e) => setFormYear(Number(e.target.value))}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] text-[#5c3e4c]'
-                    }`}
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
-                      <option key={num} value={num} className="dark:bg-gray-900">ปีที่ {num} 🧸</option>
-                    ))}
-                  </select>
+                  {/* Card 2 */}
+                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">หน่วยกิตที่เก็บสำเร็จ 🎉</span>
+                      <div className="p-2 rounded-full bg-[#f6f0ff] dark:bg-[#30223d] text-[#b37feb]"><Icon name="book" className="h-4 w-4" /></div>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-4xl font-black text-[#b37feb] dark:text-[#c397f8]">{stats.totalCurriculumEarned}</span>
+                      <span className="text-xs font-bold text-[#bfa0ad]">/ 133 นก.</span>
+                    </div>
+                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-3 mt-3 overflow-hidden">
+                      <div className="bg-gradient-to-r from-[#ff8ca3] to-[#c397f8] h-3 rounded-full transition-all duration-1000" style={{ width: `${stats.progressPercent}%` }} />
+                    </div>
+                    <div className="flex justify-between text-[10px] mt-1.5 text-[#9d7889] dark:text-[#cfa4b7] font-black">
+                      <span>ผ่านแล้ว {stats.progressPercent}% 🍰</span>
+                      <span>เหลืออีก {stats.creditsRemaining} นก.</span>
+                    </div>
+                  </div>
+
+                  {/* Card 3 */}
+                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 relative overflow-hidden ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">พยากรณ์เกียรตินิยม 🦄</span>
+                      <div className="p-2 rounded-full bg-[#fef9c3] dark:bg-[#423a1a] text-[#ca8a04]"><Icon name="award" className="h-4 w-4" /></div>
+                    </div>
+                    <div className="mb-2">
+                      <span className="text-lg font-black text-[#ff6b8b] dark:text-[#ff9ebb] drop-shadow-sm">{stats.honors}</span>
+                    </div>
+                    <div className="space-y-1 mt-3 pt-2 border-t border-[#fcedf0] dark:border-[#382b34]">
+                      <div className="flex items-center justify-between text-[10px] font-extrabold">
+                        <span className="text-[#9d7889] dark:text-[#cfa4b7]">สถานะคุณสมบัติ:</span>
+                        <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-[#ff6b8b]'}>
+                          {stats.qualifiesHonors ? 'ผ่านเกณฑ์เริ่มต้น 🌸' : 'ไม่ผ่านเกณฑ์ 🥺'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 4 */}
+                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เช็กลิสต์เรียนจบ 🎓</span>
+                      <div className={`p-2 rounded-full ${stats.totalCurriculumEarned >= 133 ? 'bg-[#dcfce7] text-[#16a34a]' : 'bg-[#ffedd5] text-[#ea580c]'}`}><Icon name="check" className="h-4 w-4" /></div>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8]">
+                        {stats.totalCurriculumEarned >= 133 ? 'เก็บหลักสูตรครบถ้วน! ✨' : 'อยู่ในช่วงเก็บสะสม 🧁'}
+                      </span>
+                    </div>
+                    <p className="text-[10px] mt-2.5 text-[#9d7889] dark:text-[#cfa4b7] font-bold">
+                      {stats.totalCurriculumEarned >= 133 ? 'ยินดีด้วยนะค้า เก่งที่สุดในโลกเลย! 🎉' : `ต้องการอีก ${stats.creditsRemaining} หน่วยกิต เพื่อเรียนจบคะ สู้ๆนะ!`}
+                    </p>
+                  </div>
+                </section>
+
+                {/* Progress Grid */}
+                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div>
+                      <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                        <Icon name="heart" className="h-5 w-5 text-[#ff6b8b] fill-[#ff6b8b]" />
+                        ความคืบหน้ารายหมวดวิชา (Curriculum Progress)
+                      </h2>
+                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">มาเก็บสะสมดาวตามเงื่อนไขของหลักสูตรเพื่อการันตีความสำเร็จกันนะคะ ✿</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 bg-[#fff0f2] dark:bg-[#34242e] p-3 rounded-[1.5rem]">
+                      <div className="text-xs font-black text-[#ff6b8b] mr-1 flex items-center gap-1">
+                        <Icon name="star" className="h-3.5 w-3.5 fill-[#ff6b8b] text-[#ff6b8b]" />
+                        เงื่อนไขเกียรตินิยม:
+                      </div>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={hasNoF} onChange={(e) => setHasNoF(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>ไม่เคยติด F</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={graduatedOnTime} onChange={(e) => setGraduatedOnTime(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>จบตามเวลา (4ปี)</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={noRetakes} onChange={(e) => setNoRetakes(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>ไม่เคยเรียนซ้ำวิชา</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* GE */}
+                    <div className={`p-5 rounded-[2rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                      <div className="flex justify-between items-center mb-3">
+                        <h3 className="text-sm font-black text-[#ff6b8b] flex items-center gap-1">🌸 1. หมวดศึกษาทั่วไป (ต้องการอย่างน้อย 33 นก.)</h3>
+                        <span className="text-xs font-black bg-[#ffeef1] text-[#ff6b8b] dark:bg-[#3d1e27] dark:text-[#ff9ebb] px-3 py-1 rounded-full">{stats.categories.ge.earned} / 33 นก.</span>
+                      </div>
+                      <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-5">
+                        <div className="bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.ge.earned / 33) * 100)}%` }} />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {Object.entries(stats.categories.ge.sub).map(([key, data]) => {
+                          const subConfig = CURRICULUM.generalEducation.subgroups[key];
+                          const isCompleted = data.earned >= data.target;
+                          return (
+                            <div key={key} className="space-y-1">
+                              <div className="flex justify-between text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
+                                <span>{subConfig.title}</span>
+                                <span className={isCompleted ? 'text-emerald-500 font-extrabold' : 'text-[#ff6b8b]'}>{data.earned} / {data.target} นก.</span>
+                              </div>
+                              <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 overflow-hidden">
+                                <div className={`h-2 rounded-full transition-all ${isCompleted ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-gradient-to-r from-[#ff8ca3] to-[#ffb8c6]'}`} style={{ width: `${Math.min(100, (data.earned / data.target) * 100)}%` }} />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Others */}
+                    <div className="space-y-4">
+                      {/* Core */}
+                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2.5">
+                          <h3 className="text-sm font-black text-[#b37feb] dark:text-[#d3adf7] flex items-center gap-1">⚙️ 2. กลุ่มวิชาแกน (ต้องการ 27 นก.)</h3>
+                          <span className="text-xs font-black bg-[#f6f0ff] text-[#b37feb] dark:bg-[#2c1d3c] dark:text-[#d3adf7] px-3 py-1 rounded-full">{stats.categories.core.earned} / 27 นก.</span>
+                        </div>
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
+                          <div className="bg-gradient-to-r from-[#b37feb] to-[#d3adf7] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.core.earned / 27) * 100)}%` }} />
+                        </div>
+                      </div>
+
+                      {/* Major */}
+                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2.5">
+                          <h3 className="text-sm font-black text-[#f759ab] dark:text-[#ff9c6e] flex items-center gap-1">🚀 3. กลุ่มวิชาเฉพาะ (ต้องการ 67 นก.)</h3>
+                          <span className="text-xs font-black bg-[#fff0f6] text-[#f759ab] dark:bg-[#3d1a2f] dark:text-[#ff9c6e] px-3 py-1 rounded-full">{stats.categories.major.earned} / 67 นก.</span>
+                        </div>
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-3.5">
+                          <div className="bg-gradient-to-r from-[#f759ab] to-[#ff9c6e] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.major.earned / 67) * 100)}%` }} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
+                          <div>
+                            <div className="flex justify-between mb-1"><span>ชีพบังคับ (min 52) 📌</span><span className="font-extrabold">{stats.categories.major.sub.required.earned}/52 นก.</span></div>
+                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
+                              <div className="bg-gradient-to-r from-[#f759ab] to-[#ffadd2] h-2 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.required.earned / 52) * 100)}%` }} />
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between mb-1"><span>ชีพเลือก (min 15) 💡</span><span className="font-extrabold">{stats.categories.major.sub.elective.earned}/15 นก.</span></div>
+                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
+                              <div className="bg-gradient-to-r from-[#ff9c6e] to-[#ffe7ba] h-2 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.elective.earned / 15) * 100)}%` }} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Free */}
+                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2.5">
+                          <h3 className="text-sm font-black text-[#36cfc9] dark:text-[#5cdbd3] flex items-center gap-1">🎈 4. หมวดเลือกเสรี (ต้องการ 6 นก.)</h3>
+                          <span className="text-xs font-black bg-[#e6fffb] text-[#36cfc9] dark:bg-[#143c3f] dark:text-[#5cdbd3] px-3 py-1 rounded-full">{stats.categories.free.earned} / 6 นก.</span>
+                        </div>
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
+                          <div className="bg-gradient-to-r from-[#36cfc9] to-[#87e8de] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.free.earned / 6) * 100)}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* GPA Timeline Line Chart */}
+                {termPerformance.length > 0 && (
+                  <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                    <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2 mb-2">
+                      <Icon name="trend" className="h-5 w-5 text-[#ff6b8b]" />
+                      แผนภูมิเส้นแสดงคะแนนเฉลี่ยสะสมรายเทอม (GPA Timeline) 📈
+                    </h2>
+                    <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mb-6">กราฟเส้นน่ารักสดใสที่แสดงถึงกราฟความพยายามและพัฒนาการของน้องพายน์ค่ะ 💖</p>
+                    <div className="w-full overflow-x-auto pb-2">
+                      <div className="min-w-[600px] h-60 relative px-4">
+                        <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                          {[1.0, 2.0, 3.0, 4.0].map((level) => {
+                            const y = 200 - (level * 45);
+                            return (
+                              <g key={level}>
+                                <line x1="0" y1={y} x2="1000" y2={y} stroke={darkMode ? "#3d2c36" : "#fcd8df"} strokeDasharray="4 4" />
+                                <text x="5" y={y - 5} className="text-[10px] font-bold fill-[#9d7889]">{level.toFixed(1)}</text>
+                              </g>
+                            );
+                          })}
+                          {(() => {
+                            const count = termPerformance.length;
+                            const stepX = 1000 / (count > 1 ? count - 1 : 1);
+                            const points = termPerformance.map((t, idx) => {
+                              const x = count > 1 ? idx * stepX : 500;
+                              const y = 200 - (t.gpa * 45);
+                              return { x, y, label: t.name, gpa: t.gpa };
+                            });
+
+                            const dPath = points.reduce((path, p, idx) => {
+                              return idx === 0 ? `M ${p.x} ${p.y}` : `${path} L ${p.x} ${p.y}`;
+                            }, '');
+
+                            return (
+                              <g>
+                                {points.length > 1 && (
+                                  <path d={dPath} fill="none" stroke="url(#cute-gradient-stroke)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                                )}
+                                {points.length > 1 && (
+                                  <path d={`${dPath} L ${points[points.length - 1].x} 200 L ${points[0].x} 200 Z`} fill="url(#cute-gradient-fill)" opacity="0.18" />
+                                )}
+                                {points.map((p, idx) => (
+                                  <g key={idx}>
+                                    <circle cx={p.x} cy={p.y} r="7" className="fill-[#ff6b8b] dark:fill-[#ff8ca3] stroke-white dark:stroke-[#251b22]" strokeWidth="3" />
+                                    <rect x={p.x - 22} y={p.y - 30} width="44" height="20" rx="6" className="fill-[#fff0f2] dark:fill-[#38222d] stroke-[#ffd3dc] dark:stroke-[#5c2d45]" strokeWidth="1.5" />
+                                    <text x={p.x} y={p.y - 16} textAnchor="middle" className="text-[11px] font-black fill-[#ff6b8b] dark:fill-[#ff9ebb]">{p.gpa.toFixed(2)}</text>
+                                    <text x={p.x} y="195" textAnchor="middle" className="text-[10px] font-bold fill-[#9d7889] dark:text-[#cfa4b7]">{p.label}</text>
+                                  </g>
+                                ))}
+                                <defs>
+                                  <linearGradient id="cute-gradient-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stopColor="#ff6b8b" />
+                                    <stop offset="50%" stopColor="#b37feb" />
+                                    <stop offset="100%" stopColor="#ff9c6e" />
+                                  </linearGradient>
+                                  <linearGradient id="cute-gradient-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stopColor="#ff6b8b" />
+                                    <stop offset="100%" stopColor="#ff6b8b" stopOpacity="0" />
+                                  </linearGradient>
+                                </defs>
+                              </g>
+                            );
+                          })()}
+                        </svg>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* Course List & Manager */}
+                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+                    <div>
+                      <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                        <Icon name="sheet" className="h-5 w-5 text-[#ff6b8b]" />
+                        สมุดบันทึกรายวิชาเรียน (Course Tracker) 📝
+                      </h2>
+                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7]">น้องพายน์สามารถค้นหา เพิ่ม แก้ไข และลบวิชาต่าง ๆ เพื่อลองจำลองผลการเรียนได้เลยค่ะ</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="text"
+                        placeholder="🔍 ค้นหาวิชาแสนสนุก..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
+                      />
+                      <button
+                        onClick={handleResetSample}
+                        className={`px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#9d7889] flex items-center gap-1.5 ${darkMode ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff]'}`}
+                      >
+                        <Icon name="sync" className="h-4 w-4 animate-spin-slow" />
+                        รีเซ็ตค่าตัวอย่าง 🧁
+                      </button>
+                      <button
+                        onClick={handleClearAll}
+                        className="px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#ff6b8b] flex items-center gap-1.5 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
+                      >
+                        <Icon name="trash" className="h-4 w-4" />
+                        ล้างวิชาทั้งหมด 🧹
+                      </button>
+                      <button
+                        onClick={handleOpenAddModal}
+                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all"
+                      >
+                        <Icon name="plus" className="h-4 w-4 stroke-[3]" />
+                        เพิ่มวิชาแสนรัก ✿
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Filters */}
+                  <div className="space-y-3 mb-6">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1.5 select-none">
+                      <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกชั้นปี:</span>
+                      {['all', '1', '2', '3', '4', '5', '6', '7', '8'].map(yr => (
+                        <button
+                          key={yr}
+                          onClick={() => setSelectedYearTab(yr)}
+                          className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${selectedYearTab === yr ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]' : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'}`}
+                        >
+                          {yr === 'all' ? '🌈 ทุกชั้นปี' : `🧸 ปี ${yr}`}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
+                      <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกเทอม:</span>
+                      {['all', '1', '2', 'Summer'].map(t => (
+                        <button
+                          key={t}
+                          onClick={() => setSelectedTermTab(t)}
+                          className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${selectedTermTab === t ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]' : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'}`}
+                        >
+                          {t === 'all' ? '🍀 ทุกภาคเรียน' : t === 'Summer' ? '🍦 ภาคฤดูร้อน' : `🧁 เทอม ${t}`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Table */}
+                  {filteredCourses.length === 0 ? (
+                    <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                      <Icon name="help" className="h-10 w-10 text-[#ffb8c6] mx-auto mb-3" />
+                      <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                          <tr className="border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">
+                            <th className="py-3.5 px-4">รหัสวิชา 🎨</th>
+                            <th className="py-3.5 px-4">ชื่อวิชาเรียน 📚</th>
+                            <th className="py-3.5 px-4">ปีการศึกษา/เทอม ⏰</th>
+                            <th className="py-3.5 px-4 text-center">หน่วยกิต ⭐</th>
+                            <th className="py-3.5 px-4 text-center">เกรดที่ได้ 🍬</th>
+                            <th className="py-3.5 px-4">หมวดวิชาหลักสูตร 🏷️</th>
+                            <th className="py-3.5 px-4 text-right">การจัดการ ✿</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#fff0f2] dark:divide-[#3d2734] text-xs font-bold">
+                          {filteredCourses.map((course) => (
+                            <tr key={course.id} className="hover:bg-[#fff0f2]/40 dark:hover:bg-[#34202d]/20 transition-colors">
+                              <td className="py-4 px-4 font-mono font-black text-[#ff6b8b] dark:text-[#ff9ebb]">{course.code}</td>
+                              <td className="py-4 px-4 font-black text-[#5c3e4c] dark:text-[#fde2e8]">{course.name}</td>
+                              <td className="py-4 px-4 text-[#9d7889] dark:text-[#cfa4b7] font-extrabold">ปี {course.year} เทอม {course.term}</td>
+                              <td className="py-4 px-4 text-center text-[#ff6b8b] font-black text-sm">{course.credits}</td>
+                              <td className="py-4 px-4 text-center">
+                                <span className={`inline-block px-3 py-1 rounded-full text-xs font-black min-w-[38px] text-center ${course.grade === 'A' ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]' : course.grade === 'F' ? 'bg-[#ffe4e6] text-[#dc2626] dark:bg-[#4c1d24] dark:text-[#fecdd3] animate-bounce' : course.grade === 'W' ? 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-400' : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28] dark:text-[#ff9ebb]'}`}>
+                                  {course.grade}
+                                </span>
+                              </td>
+                              <td className="py-4 px-4">
+                                <span className={`px-3 py-1 rounded-full text-[10px] font-black ${getCategoryBadgeColor(course.category)}`}>{getCategoryLabel(course.category)}</span>
+                              </td>
+                              <td className="py-4 px-4 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <button onClick={() => handleOpenEditModal(course)} className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"><Icon name="edit" className="h-4.5 w-4.5" /></button>
+                                  <button onClick={() => handleDeleteCourse(course.id)} className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"><Icon name="trash" className="h-4.5 w-4.5" /></button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </main>
+
+              {/* GitHub Gist Sync Modal */}
+              {isGithubModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+                  <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                    <div className="flex items-center justify-between mb-4 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
+                      <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                        <Icon name="github" className="h-5 w-5 text-[#ff6b8b]" />
+                        เชื่อมต่อสำรองข้อมูลกับ GitHub 🐙✨
+                      </h3>
+                      <button onClick={() => setIsGithubModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" className="h-5 w-5" /></button>
+                    </div>
+
+                    <div className="space-y-4">
+                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold leading-relaxed">เซฟตารางเรียนและเกรดเฉลี่ยของน้องพายน์ไว้บนระบบ **GitHub Gist** ส่วนตัวอย่างปลอดภัย เพื่อย้ายเครื่องเล่นหรือดึงข้อมูลกลับมาได้ทุกเมื่อค่ะ! 🍧</p>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-black text-[#9d7889] dark:text-[#cfa4b7]">GitHub Personal Access Token (Classic)</label>
+                          <a href="https://github.com/settings/tokens" target="_blank" rel="noreferrer" className="text-[10px] text-[#ff6b8b] hover:underline font-extrabold">สร้าง Token กดตรงนี้ค่ะ ✿</a>
+                        </div>
+                        <input type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" value={githubToken} onChange={(e) => setGithubToken(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                        <p className="text-[10px] text-gray-400 font-bold">*ต้องการสิทธิ์ขอบเขต (Scope): <span className="text-rose-500">gist</span> เท่านั้นค่ะ</p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-black text-[#9d7889] dark:text-[#cfa4b7]">Gist ID (ปล่อยว่างไว้หากต้องการสร้างใหม่)</label>
+                        <input type="text" placeholder="เว้นว่างไว้เพื่อสร้างสล๊อตเซฟอันใหม่โดยอัตโนมัติ" value={gistId} onChange={(e) => setGistId(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                      </div>
+
+                      {syncStatus !== 'idle' && (
+                        <div className={`p-3 rounded-2xl text-xs font-black flex items-center gap-2 ${syncStatus === 'loading' ? 'bg-[#fffbeb] text-[#b45309]' : syncStatus === 'success' ? 'bg-[#ecfdf5] text-[#047857]' : 'bg-[#fef2f2] text-[#b91c1c]'}`}>
+                          <Icon name="cloud" className={`h-4 w-4 ${syncStatus === 'loading' && 'animate-bounce'}`} />
+                          <span>{syncMessage}</span>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-3 pt-2">
+                        <button onClick={handleLoadFromGithub} className="py-3 rounded-full bg-[#f6f0ff] hover:bg-[#e8daff] text-[#b37feb] font-black text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all"><Icon name="download" className="h-4 w-4" />ดึงข้อมูลเซฟล่าสุด 🍦</button>
+                        <button onClick={handleSaveToGithub} className="py-3 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all"><Icon name="save" className="h-4 w-4" />สำรองข้อมูลคลาวด์ ✨</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              )}
 
-                {/* เทอม */}
-                <div className="space-y-1">
-                  <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ภาคการศึกษา</label>
-                  <select
-                    value={formTerm}
-                    onChange={(e) => setFormTerm(e.target.value)}
-                    className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${
-                      darkMode 
-                        ? 'bg-[#251b22] text-[#fce8f1]' 
-                        : 'bg-[#fff5f6] text-[#5c3e4c]'
-                    }`}
-                  >
-                    <option value="1" className="dark:bg-gray-900">เทอม 1 🧁</option>
-                    <option value="2" className="dark:bg-gray-900">เทอม 2 🍒</option>
-                    <option value="Summer" className="dark:bg-gray-900">ภาคฤดูร้อน (Summer) 🍦</option>
-                  </select>
+              {/* Course Detail Modal */}
+              {isModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+                  <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                    <div className="flex items-center justify-between mb-5 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
+                      <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
+                        <Icon name="sparkles" className="h-5 w-5 text-[#ff6b8b]" />
+                        {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนเพิ่มวิชาใหม่ ✿'}
+                      </h3>
+                      <button onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" className="h-5 w-5" /></button>
+                    </div>
+
+                    <form onSubmit={handleSaveCourse} className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">รหัสวิชา</label>
+                          <input type="text" required placeholder="เช่น THAI101, ENG102" value={formCode} onChange={(e) => setFormCode(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชื่อวิชาเรียน</label>
+                          <input type="text" required placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁" value={formName} onChange={(e) => setFormName(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,inset_-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หน่วยกิต</label>
+                          <select value={formCredits} onChange={(e) => setFormCredits(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                            {[1, 2, 3, 4, 5, 6].map(num => (
+                              <option key={num} value={num} className="dark:bg-gray-950">{num} หน่วยกิต 🌟</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">เกรดที่ได้รับ</label>
+                          <select value={formGrade} onChange={(e) => setFormGrade(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                            {Object.keys(GRADE_VALUES).map(g => (
+                              <option key={g} value={g} className="dark:bg-gray-950">
+                                {g} {GRADE_VALUES[g] !== null ? `(คะแนน: ${GRADE_VALUES[g].toFixed(1)}) 🍬` : '(W - ถอนวิชา) 💨'}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หมวดวิชาหลักสูตร</label>
+                        <select value={formCategory} onChange={(e) => setFormCategory(e.target.value)} className={`w-full px-4 py-2.5 rounded-[1.25rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                          <optgroup label="🌸 1. หมวดศึกษาทั่วไป (GE)" className="dark:bg-gray-950 font-black text-xs text-[#ff6b8b]">
+                            <option value="ge-thai">1.1 กลุ่มวิชาภาษาไทย (min 3)</option>
+                            <option value="ge-foreign">1.2 กลุ่มวิชาภาษาต่างประเทศ (min 6)</option>
+                            <option value="ge-science">1.3 กลุ่มวิชาวิทยาศาสตร์ (min 3)</option>
+                            <option value="ge-math">1.4 กลุ่มวิชาคณิตศาสตร์ (min 3)</option>
+                            <option value="ge-social">1.5 กลุ่มวิชาสังคมศาสตร์ (min 3)</option>
+                            <option value="ge-human">1.6 กลุ่มวิชามนุษยศาสตร์ (min 3)</option>
+                          </optgroup>
+                          <optgroup label="⚙️ 2. กลุ่มวิชาแกน" className="dark:bg-gray-950 font-black text-xs text-[#b37feb]">
+                            <option value="core">กลุ่มวิชาแกน (27 นก.)</option>
+                          </optgroup>
+                          <optgroup label="🚀 3. กลุ่มวิชาเฉพาะ" className="dark:bg-gray-950 font-black text-xs text-[#f759ab]">
+                            <option value="major-required">กลุ่มวิชาชีพบังคับ (52 นก.)</option>
+                            <option value="major-elective">กลุ่มวิชาชีพเลือก (15 นก.)</option>
+                          </optgroup>
+                          <optgroup label="🎈 4. หมวดเลือกเสรี" className="dark:bg-gray-950 font-black text-xs text-[#36cfc9]">
+                            <option value="freeElective">หมวดเลือกเสรี (6 นก.)</option>
+                          </optgroup>
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชั้นปีการศึกษา</label>
+                          <select value={formYear} onChange={(e) => setFormYear(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                            {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
+                              <option key={num} value={num} className="dark:bg-gray-950">ปีที่ {num} 🧸</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ภาคการศึกษา</label>
+                          <select value={formTerm} onChange={(e) => setFormTerm(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                            <option value="1">เทอม 1 🧁</option>
+                            <option value="2">เทอม 2 🍒</option>
+                            <option value="Summer">ภาคฤดูร้อน (Summer) 🍦</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3 justify-end pt-4">
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-full text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/10">ยกเลิกไปก่อนนะ ✿</button>
+                        <button type="submit" className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all">{editingCourse ? 'บันทึกการแก้ไข ✨' : 'ลงทะเบียนวิชานี้เลย! 🎉'}</button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* บันทึกข้อมูลและปิดโมดอล */}
-              <div className="flex gap-3 justify-end pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-full text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/10 transition-colors"
-                >
-                  ยกเลิกไปก่อนนะ ✿
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all"
-                >
-                  {editingCourse ? 'บันทึกการเปลี่ยนแปลง ✨' : 'ลงทะเบียนวิชานี้เลย! 🎉'}
-                </button>
-              </div>
+              <footer className="text-center py-8 text-xs font-black text-[#bfa0ad]">
+                <p>✿ ทำด้วยความรักและพายสับปะรดนุ่มนิ่มเพื่อเด็กเรียนดีทุกคน ✿</p>
+                <p className="mt-1 text-[10px] text-[#cfb0be]">Grade Tracker & Planner • 2026</p>
+              </footer>
+            </div>
+          );
+        }
 
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* เครดิตพาสเทลแสนหวาน */}
-      <footer className="text-center py-8 text-xs font-black text-[#bfa0ad]">
-        <p>✿ ทำด้วยความรักและพายสับปะรดนุ่มนิ่มเพื่อเด็กเรียนดีทุกคน ✿</p>
-        <p className="mt-1 text-[10px] text-[#cfb0be]">Grade Tracker & Planner • 2026</p>
-      </footer>
-
-    </div>
-  );
-}
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
