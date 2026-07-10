@@ -590,6 +590,7 @@
           return (
             <div className={`min-h-screen pb-12 transition-colors duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
               {/* Header */}
+              {}
               <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between bg-opacity-85 backdrop-blur-md">
                 <div className="flex items-center gap-3">
                   <div className={`p-3 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[inset_4px_4px_6px_#181116,inset_-4px_-4px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[inset_4px_4px_6px_#f5dbe0,inset_-4px_-4px_6px_#ffffff]'}`}>
@@ -1185,7 +1186,6 @@
                 </div>
               )}
 
-              {}
               {/* Custom Confirm Modal */}
               {confirmModal.isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
