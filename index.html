@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pine's Diary Planner ✿</title>
     <!-- React & ReactDOM CDN -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
@@ -31,6 +31,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap');
         body {
             font-family: 'Anuphan', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* ลบสีเทาเวลาแตะบน iOS */
         }
         /* Custom Animation for Modal */
         @keyframes fadeIn {
@@ -40,12 +41,13 @@
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
-        /* AI Response Text Style Beautification */
+        /* AI Response Text Style Beautification - เพิ่มระยะห่างบรรทัดป้องกันสระทับกัน */
         .ai-content h1, .ai-content h2, .ai-content h3 {
             font-weight: 800;
             color: #ff6b8b;
             margin-top: 0.75rem;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.35rem;
+            line-height: 1.5;
         }
         .dark .ai-content h1, .dark .ai-content h2, .dark .ai-content h3 {
             color: #ff9ebb;
@@ -53,11 +55,19 @@
         .ai-content ul {
             list-style-type: disc;
             padding-left: 1.25rem;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.6rem;
         }
         .ai-content p {
             margin-bottom: 0.5rem;
-            line-height: 1.6;
+            line-height: 1.7; /* ขยายช่องว่างสำหรับภาษาไทย */
+        }
+        /* ซ่อน Scrollbar ของตารางสำหรับหน้าจอมือถือ */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
@@ -65,9 +75,9 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect, useMemo } = React;
+        const { useState, useEffect, useMemo, useRef } = React;
 
-        // โครงสร้างหลักสูตร 133 หน่วยกิต
+        // โครงสร้างหลักสูตร 133 หน่วยกิต (แบบ 4 ปี)
         const CURRICULUM = {
           generalEducation: {
             total: 33,
@@ -116,7 +126,7 @@
           { id: '15', code: 'FREE101', name: 'ศิลปะและการถ่ายภาพเชิงสร้างสรรค์', credits: 3, grade: 'A', category: 'freeElective', year: 2, term: '1' },
         ];
 
-        // --- ส่วนประมวลผลไอคอนโดยเปลี่ยนมาใช้ Font Awesome เพื่อความทนทาน 100% ---
+        // --- ส่วนประมวลผลไอคอน Font Awesome 100% ---
         const Icon = ({ name, className = "h-5 w-5" }) => {
             const icons = {
                 graduation: "fa-solid fa-graduation-cap",
@@ -137,16 +147,62 @@
                 heart: "fa-solid fa-heart",
                 sparkles: "fa-solid fa-wand-magic-sparkles",
                 star: "fa-solid fa-star",
-                coffee: "fa-solid fa-mug-hot"
+                coffee: "fa-solid fa-mug-hot",
+                volume: "fa-solid fa-volume-high",
+                volumeMute: "fa-solid fa-volume-xmark",
+                palette: "fa-solid fa-palette",
+                brain: "fa-solid fa-brain"
             };
             const faClass = icons[name] || "fa-solid fa-question";
-            return <i className={`${faClass} ${className} inline-flex items-center justify-center`} style={{ fontSize: '1.15rem' }} />;
+            return <i className={`${faClass} ${className} inline-flex items-center justify-center`} />;
         };
 
+        // --- STREAMING_CHUNK: Coding Audio converter functions for PCM to WAV ---
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+
+            const writeString = (view, offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(44 + i * 2, pcm16[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        // --- STREAMING_CHUNK: Initializing state variables for the main React application ---
         function App() {
           const [darkMode, setDarkMode] = useState(false);
           
-          // โหลดข้อมูลวิชาเรียนจาก LocalStorage ถ้าไม่มีให้ใช้ค่าเริ่มต้น
           const [courses, setCourses] = useState(() => {
             const savedCourses = localStorage.getItem('pine_diary_courses');
             return savedCourses ? JSON.parse(savedCourses) : INITIAL_COURSES;
@@ -171,7 +227,6 @@
           const [graduatedOnTime, setGraduatedOnTime] = useState(true);
           const [noRetakes, setNoRetakes] = useState(true);
 
-          // เพิ่ม State สำหรับยืนยันการทำรายการแบบ Custom (แก้ปัญหา confirm โดนบล็อก)
           const [confirmModal, setConfirmModal] = useState({ isOpen: false, text: '', action: null });
 
           const [user, setUser] = useState({
@@ -181,16 +236,39 @@
             faculty: 'วิศวกรรมศาสตร์ สาขาวิศวกรรมคอมพิวเตอร์ 💻'
           });
 
-          // --- State สำหรับคลินิกที่ปรึกษาเรียนดี AI Advisor (Gemini integration) ---
+          // --- State สำหรับระบบบริการคลาวด์และ Gemini Integration ---
+          const [geminiKey, setGeminiKey] = useState(() => localStorage.getItem('pine_gemini_key') || '');
           const [aiResponse, setAiResponse] = useState('');
           const [aiLoading, setAiLoading] = useState(false);
           const [aiError, setAiError] = useState('');
           const [aiInput, setAiInput] = useState('');
 
-          // บันทึกข้อมูลวิชาเรียนลงใน LocalStorage ทุกครั้งที่โครงสร้างวิชามีการเปลี่ยนแปลง
+          const [magicalTab, setMagicalTab] = useState('advisor'); 
+          
+          const [ttsLoading, setTtsLoading] = useState(false);
+          const [selectedVoice, setSelectedVoice] = useState('Zephyr'); 
+          const audioRef = useRef(null);
+
+          const [stickerPrompt, setStickerPrompt] = useState('');
+          const [stickerLoading, setStickerLoading] = useState(false);
+          const [stickerCollection, setStickerCollection] = useState(() => {
+            const savedStickers = localStorage.getItem('pine_stickers');
+            return savedStickers ? JSON.parse(savedStickers) : [];
+          });
+
+          const [quizCourseId, setQuizCourseId] = useState('');
+          const [quizLoading, setQuizLoading] = useState(false);
+          const [quizData, setQuizData] = useState(null); 
+          const [userAnswers, setUserAnswers] = useState({}); 
+          const [revealedFlashcards, setRevealedFlashcards] = useState({}); 
+
           useEffect(() => {
             localStorage.setItem('pine_diary_courses', JSON.stringify(courses));
           }, [courses]);
+
+          useEffect(() => {
+            localStorage.setItem('pine_stickers', JSON.stringify(stickerCollection));
+          }, [stickerCollection]);
 
           useEffect(() => {
             const hasF = courses.some(c => c.grade === 'F');
@@ -237,6 +315,7 @@
             setIsModalOpen(true);
           };
 
+          // --- STREAMING_CHUNK: Handlers for saving, resetting, and clearing courses ---
           const handleSaveCourse = (e) => {
             e.preventDefault();
             if (!formCode || !formName) return;
@@ -269,19 +348,10 @@
             resetForm();
           };
 
-          const handleDeleteCourse = (id, name) => {
-            setConfirmModal({
-              isOpen: true,
-              text: `🧁 ต้องการลบวิชา "${name}" ออกจากสมุดบันทึกใช่ไหมคะ?`,
-              action: () => setCourses(courses.filter(c => c.id !== id))
-            });
-          };
-
-          // ปรับเปลี่ยนมาใช้ Custom Confirm Modal ในการทำงาน
           const handleResetSample = () => {
             setConfirmModal({
               isOpen: true,
-              text: "🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างหลักสูตร 4 ปี ของน้องพายน์ไหมคะ?",
+              text: "🧁 ต้องการคืนค่าข้อมูลวิชาเรียนทั้งหมดกลับเป็นตัวอย่างน้องพายน์ไหมคะ?",
               action: () => setCourses(INITIAL_COURSES)
             });
           };
@@ -289,11 +359,12 @@
           const handleClearAll = () => {
             setConfirmModal({
               isOpen: true,
-              text: "🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มกรอกข้อมูลจริงของคุณใช่ไหมคะ?",
+              text: "🧹 ต้องการลบข้อมูลวิชาเรียนทั้งหมดเพื่อเริ่มวางแผนใหม่ใช่ไหมคะ?",
               action: () => setCourses([])
             });
           };
 
+          // --- STREAMING_CHUNK: Structuring statistics calculations ---
           const stats = useMemo(() => {
             let totalCreditsPlanned = 0;
             let totalCreditsEarned = 0;
@@ -464,50 +535,240 @@
             return map[cat] || cat;
           };
 
-          // --- ฟังก์ชันสื่อสารกับ Gemini API ---
-          const callGemini = async (promptText) => {
-            const apiKey = ""; // API key will be bound in production env
-            const modelName = "gemini-2.5-flash-preview-09-2025";
+          // --- STREAMING_CHUNK: Integrating Gemini API Call features ---
+          const callGeminiAPI = async (promptText, customModel = 'gemini-3-flash-preview', structuredConfig = null) => {
+            const apiKey = geminiKey.trim();
+            const finalUrl = `https://generativelanguage.googleapis.com/v1beta/models/${customModel}:generateContent?key=${apiKey}`;
             
-            const systemInstruction = `คุณคือ "พี่หมีพายน์ AI Academic Advisor" ที่ปรึกษาทางการเรียนแสนอบอุ่น น่ารัก และใจดีของนิสิตนักศึกษาไทย
-            หน้าที่ของคุณคือการวิเคราะห์ตารางวิชาเรียน โครงสร้างหลักสูตร (ต้องการสะสม 133 หน่วยกิต) และเกรดเฉลี่ยของนิสิต เพื่อให้คำแนะนำการเรียนที่อบอุ่น แม่นยำ และเป็นประโยชน์สูงสุด
-            แนวทางการบริการคำแนะนำ:
-            - ตอบคำถามเป็นภาษาไทยด้วยความน่ารัก สดใส สุภาพ เรียบร้อย อ่อนหวาน และเป็นกันเอง
-            - ใช้คำพูดลงท้ายหรือหางเสียงที่น่ารักน่าฟัง เช่น "คะ / ค่ะ / นะคะ / ตัวเอง / นะค๊า"
-            - ใช้และตกแต่งด้วยอิโมจิกุ๊กกิ๊กให้เข้ากับสมุดไดอารี่ เช่น 🌸, 🧸, ✨, 🧁, 🍒, 🎀, 📚, ⭐, 🎉
-            - จัดรูปแบบคำตอบด้วย Markdown (ใช้ตัวหนา, หัวข้อ, ข้อตกลงรายการ) เพื่อให้อ่านง่าย มีระเบียบสวยงามผ่าน Marked parser`;
+            const systemInstruction = `คุณคือ "พี่หมีพายน์ AI Academic Advisor" ที่ปรึกษาส่วนตัวแสนอ่อนโยน น่ารัก ใจดี
+            หน้าที่ของคุณคือช่วยวิเคราะห์รายวิชา เกรดเฉลี่ยสะสม โครงสร้างหลักสูตร 133 หน่วยกิต (แบบ 4 ปี) และจัดคอร์สเตรียมตัวสอบรวมถึงสร้างไดอารี่สติกเกอร์ที่น่ารัก
+            แนวทางการบริการ:
+            - ตอบเป็นภาษาไทยด้วยความน่ารัก อ่อนนุ่ม สุภาพ เป็นกันเอง มีความกระตือรือร้นในการช่วยเหลือนิสิต
+            - ใช้หางเสียง "นะคะ / ค๊า / ค่ะ / นะค๊า" และแทนตัวเองว่า "พี่หมีพายน์"
+            - ตกแต่งด้วยอิโมจิน่ารักๆ เช่น 🌸, 🧸, ✨, 🧁, 🍒, 🎀, 📚, ⭐, 🎉
+            - จัดรูปแบบคำตอบด้วย Markdown (มีหัวข้อ ตัวหนา และลิสต์รายการแยกแยะ) ให้อ่านง่ายเป็นระเบียบบนจอโทรศัพท์`;
 
             const payload = {
               contents: [{ parts: [{ text: promptText }] }],
               systemInstruction: { parts: [{ text: systemInstruction }] }
             };
 
-            const retryDelays = [1000, 2000, 4000, 8000, 16000];
-            for (let attempt = 0; attempt < retryDelays.length; attempt++) {
-              try {
-                const finalUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-                const response = await fetch(finalUrl, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(payload)
-                });
-                
-                if (!response.ok) {
-                  throw new Error(`การส่งข้อมูลล้มเหลว (สถานะเซิร์ฟเวอร์: ${response.status})`);
-                }
-                
-                const responseData = await response.json();
-                const aiResultText = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (aiResultText) return aiResultText;
-                
-                throw new Error("โครงสร้างคำตอบของ AI ไม่ถูกต้อง");
-              } catch (error) {
-                if (attempt === retryDelays.length - 1) {
-                  throw new Error("พี่หมีพายน์เกิดข้อขัดข้องในการเชื่อมต่อทางใจกับ AI Server ค่ะ กรุณาลองตรวจสอบ Token หรือลองอีกครั้งในภายหลังนะคะ 🥺");
-                }
-                await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
-              }
+            if (structuredConfig) {
+                payload.generationConfig = structuredConfig;
             }
+
+            const response = await fetch(finalUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            
+            if (!response.ok) {
+              throw new Error(`คีย์ API อาจจะไม่ถูกต้อง หรือสิทธิ์การเข้าถึงขัดข้องค่ะ (Status: ${response.status})`);
+            }
+            
+            const responseData = await response.json();
+            const aiText = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (aiText) return aiText;
+            throw new Error("โครงสร้างคำตอบของระบบ Gemini ไม่สมบูรณ์ค่ะ");
+          };
+
+          // --- STREAMING_CHUNK: Designing TTS Synthesizer with Gemini TTS ---
+          const handleSpeakResponse = async () => {
+            if (!aiResponse) return;
+            setTtsLoading(true);
+
+            const cleanText = aiResponse
+                .replace(/[#*`_]/g, '')
+                .replace(/🧸|🌸|✨|🧁|🍒|🎀|📚|⭐|🎉|🦄/g, '')
+                .slice(0, 400); 
+
+            const userPrompt = `Say cheerfully in Thai: ${cleanText}`;
+            const apiKey = geminiKey.trim();
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: selectedVoice }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`การสังเคราะห์เสียงผิดพลาด: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)?.[1] || "24000", 10);
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    if (audioRef.current) {
+                        audioRef.current.src = audioUrl;
+                        audioRef.current.play();
+                    }
+                } else {
+                    throw new Error("ไม่พบข้อมูลเสียง PCM ในผลลัพธ์จาก API ค่ะ");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("🥺 พี่หมีพายน์ส่งเสียงพูดไม่ได้ชั่วคราวค่ะ: " + err.message);
+            } finally {
+                setTtsLoading(false);
+            }
+          };
+
+          // --- STREAMING_CHUNK: Coding Imagen 4.0 Sticker Generator Feature ---
+          const handleGenerateSticker = async (e) => {
+            e.preventDefault();
+            if (!stickerPrompt.trim()) return;
+
+            setStickerLoading(true);
+            const apiKey = geminiKey.trim();
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+            const stickerEnhancedPrompt = `Cute magical pastel cartoon sticker, kawaii aesthetic, white outline, die cut sticker, vector graphic, isolated background, cozy sticker design for a planner: ${stickerPrompt}`;
+
+            const payload = { 
+                instances: { prompt: stickerEnhancedPrompt }, 
+                parameters: { "sampleCount": 1 } 
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`สร้างรูปสติกเกอร์ล้มเหลว (Status: ${response.status})`);
+                }
+
+                const result = await response.json();
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    const newSticker = {
+                        id: Date.now().toString(),
+                        prompt: stickerPrompt,
+                        url: imageUrl,
+                        createdAt: new Date().toLocaleDateString('th-TH')
+                    };
+                    setStickerCollection([newSticker, ...stickerCollection]);
+                    setStickerPrompt('');
+                } else {
+                    throw new Error("โครงสร้างคำตอบของ Imagen ไม่พบข้อมูลรูปภาพ");
+                }
+            } catch (err) {
+                alert("🎨 ไม่สามารถสร้างสติกเกอร์ได้ค่ะ: " + err.message);
+            } finally {
+                setStickerLoading(false);
+            }
+          };
+
+          // --- STREAMING_CHUNK: Coding Structured Interactive Exam & Quiz Generator ---
+          const handleGenerateQuiz = async () => {
+            if (!quizCourseId) return;
+            
+            const selectedCourse = courses.find(c => c.id === quizCourseId);
+            if (!selectedCourse) return;
+
+            setQuizLoading(true);
+            setUserAnswers({});
+            setRevealedFlashcards({});
+            setQuizData(null);
+
+            const prompt = `Please build a customized exam preparation plan, list of multiple choice quizzes, and active recall flashcards for this academic subject:
+            Course Code: ${selectedCourse.code}
+            Course Name: ${selectedCourse.name}
+            Category: ${getCategoryLabel(selectedCourse.category)}
+            
+            Format the output strictly according to the specified JSON schema.`;
+
+            const structuredSchema = {
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                        focusPlan: {
+                            type: "ARRAY",
+                            items: { type: "STRING" },
+                            description: "3-step actionable study roadmap tailored to master this course topic."
+                        },
+                        quizzes: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    question: { type: "STRING" },
+                                    options: {
+                                        type: "ARRAY",
+                                        items: { type: "STRING" }
+                                    },
+                                    correctIndex: { type: "INTEGER", description: "0-based index of the correct option" },
+                                    explanation: { type: "STRING", description: "Brief cute explanation of why this option is correct." }
+                                },
+                                required: ["question", "options", "correctIndex", "explanation"]
+                            }
+                        },
+                        flashcards: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    front: { type: "STRING", description: "Term, concept or question" },
+                                    back: { type: "STRING", description: "Simple definition or answer" }
+                                },
+                                required: ["front", "back"]
+                            }
+                        }
+                    },
+                    required: ["focusPlan", "quizzes", "flashcards"]
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(prompt, 'gemini-3-flash-preview', structuredSchema);
+                const parsedData = JSON.parse(result);
+                setQuizData(parsedData);
+            } catch (err) {
+                alert("📚 เกิดข้อขัดข้องในการสร้างควิซติวสอบค่ะ: " + err.message);
+            } finally {
+                setQuizLoading(false);
+            }
+          };
+
+          const getMockAnalysis = () => {
+            return `### บทวิเคราะห์ผลการเรียนจากพี่หมีพายน์ 🧸🌸
+            
+            สวัสดีค่ะตัวเอง! พี่หมีพายน์แอบเข้ามาดูสมุดบันทึกผลการเรียนแล้วนะคะ บอกเลยว่าเก่งมากๆ เลยค่ะ! ✨
+            
+            *   **จุดเด่นการเรียนปัจจุบัน:** ตัวเองทำเกรดเฉลี่ยสะสมได้ดีมากที่ **${stats.gpa}** คอยรักษาวินัยความน่ารักแบบนี้ต่อไปนะคะ! 🍒
+            *   **หน่วยกิตสะสม:** ผ่านการเรียนหลักสูตรไปแล้ว **${stats.totalCurriculumEarned} / 133 หน่วยกิต** ตัวเองยังขาดอีกแค่ **${stats.creditsRemaining} หน่วยกิต** ก็จะเรียนจบอย่างสวยงามแล้วค่ะ! 🎓
+            *   **วิเคราะห์หมวดวิชา:** 
+                *   *หมวดศึกษาทั่วไป (GE):* เก็บได้ **${stats.categories.ge.earned} / 33 นก.** พยายามเลือกเก็บกลุ่มที่ยังขาดอยู่ให้ครบนะค๊า ✿
+                *   *หมวดวิชาเฉพาะ:* ชีพบังคับทำไปได้ดีมาก เทอมถัดไปลองดูวิชาชีพเลือกที่ตัวเองสนใจเพิ่มเติมนะคะ 💡
+            
+            *   **คำแนะนำสู่เกียรตินิยม:** สถานะคาดการณ์ตอนนี้คือ **"${stats.honors}"** ซึ่งเก่งสุดๆ เลยค่ะ! พยายามอย่าให้มีเกรด F และรักษาวินัยในการสอบถัดไป พี่หมีพายน์คอยเป็นกำลังใจและส่งพลังรักให้อยู่ตรงนี้เสมอเลยนะคะ! สู้ๆ นะคะคนเก่ง! 🧁🎉🎀`;
           };
 
           const handleAnalyzeStudy = async () => {
@@ -515,30 +776,31 @@
             setAiError('');
             setAiResponse('');
 
-            const prompt = `ช่วยวิเคราะห์ผลการเรียนภาพรวมและวางแผนการศึกษาให้ฉันหน่อยค่ะ!
-            ข้อมูลผู้เรียน:
-            - คณะ/สาขา: ${user.faculty}
-            - GPAX ปัจจุบัน: ${stats.gpa} / 4.00
-            - หน่วยกิตสะสมที่ผ่านแล้ว: ${stats.totalCurriculumEarned} / 133 หน่วยกิต (ยังขาดอีก ${stats.creditsRemaining} หน่วยกิตจึงจะจบการศึกษา)
-            - หมวดศึกษาทั่วไปที่สะสมได้: ${stats.categories.ge.earned} / 33 หน่วยกิต
-            - กลุ่มวิชาแกนที่สะสมได้: ${stats.categories.core.earned} / 27 หน่วยกิต
-            - กลุ่มวิชาเฉพาะสะสมได้: ${stats.categories.major.earned} / 67 หน่วยกิต (ชีพบังคับ ${stats.categories.major.sub.required.earned}/52, ชีพเลือก ${stats.categories.major.sub.elective.earned}/15)
-            - หมวดเลือกเสรีสะสมได้: ${stats.categories.free.earned} / 6 หน่วยกิต
-            - Status: ${stats.honors}
+            localStorage.setItem('pine_gemini_key', geminiKey);
+
+            if (!geminiKey.trim()) {
+              setTimeout(() => {
+                setAiResponse(getMockAnalysis());
+                setAiLoading(false);
+              }, 1200);
+              return;
+            }
+
+            const prompt = `วิเคราะห์ประวัติการศึกษาของฉันหน่อยค่ะ:
+            - คณะ: ${user.faculty}
+            - GPAX: ${stats.gpa}
+            - หน่วยกิตผ่านแล้ว: ${stats.totalCurriculumEarned} / 133 หน่วยกิต (ต้องการอีก ${stats.creditsRemaining} หน่วยกิต)
+            - สถานะเกียรตินิยม: ${stats.honors}
+            - ตารางวิชาเรียนทั้งหมดสะสม:
+            ${courses.map(c => `- ${c.code}: ${c.name} (${c.credits} นก.) เกรด [${c.grade}] หมวด [${getCategoryLabel(c.category)}]`).join('\n')}
             
-            รายวิชาทั้งหมดที่ฉันลงทะเบียนเรียนแล้ว:
-            ${courses.map(c => `- รหัส ${c.code}: ${c.name} (${c.credits} หน่วยกิต) ได้เกรด [${c.grade}] หมวด [${getCategoryLabel(c.category)}]`).join('\n')}
-            
-            ช่วยวิเคราะห์ดังนี้:
-            1. สรุปจุดเด่นผลการเรียนของฉันในตอนนี้ และแนะนำวิชาที่ทำได้ยอดเยี่ยม
-            2. แนะนำหมวดวิชาเรียนที่ควรรีบเก็บสะสมเพิ่มเติม และแนวทางการวางแผนลงทะเบียนในเทอมหน้า
-            3. วิธีรักษาสิทธิ์หรือปรับปรุงตัวเพื่อให้ได้เกียรตินิยม (หรือการเรียนจบอย่างงดงาม) พร้อมคำอวยพรน่ารักๆ สไตล์พี่หมีพายน์ค่ะ`;
+            ช่วยวิเคราะห์ สรุปจุดเด่น แนะนำหมวดที่ควรเน้นในวิชาเรียน 4 ปี และอวยพรน่ารักๆ ด้วยค่ะ`;
 
             try {
-              const result = await callGemini(prompt);
+              const result = await callGeminiAPI(prompt);
               setAiResponse(result);
             } catch (err) {
-              setAiError(err.message || 'เกิดข้อผิดพลาดในการวิเคราะห์ค่ะ 🥺');
+              setAiError(err.message || 'เกิดข้อขัดข้องในการติดต่อ API ค่ะ 🥺');
             } finally {
               setAiLoading(false);
             }
@@ -554,21 +816,25 @@
             setAiError('');
             setAiResponse('');
 
-            const prompt = `ผู้เรียนส่งข้อความมาถาม: "${userQuestion}"
-            
-            บริบทปัจจุบันของผู้เรียน:
-            - คณะ/สาขา: ${user.faculty}
-            - GPAX: ${stats.gpa}
-            - หน่วยกิตสะสม: ${stats.totalCurriculumEarned} / 133 นก. (ขาดอีก ${stats.creditsRemaining} นก.)
-            - สถานะเกียรตินิยม: ${stats.honors}
-            
-            กรุณาให้คำแนะนำและตอบคำถามนี้ด้วยความใส่ใจ น่ารัก และเป็นประโยชน์มากที่สุดนะคะ 🌸`;
+            localStorage.setItem('pine_gemini_key', geminiKey);
+
+            if (!geminiKey.trim()) {
+              setTimeout(() => {
+                setAiResponse(`### คำตอบจากพี่หมีพายน์ 🧸🍰\n\nคำถาม: "${userQuestion}"\n\n*พี่หมีพายน์แวะมาบอกว่า เนื่องจากตัวเองยังไม่ได้กรอก **Gemini API Key** พี่หมีเลยทำได้แค่ส่งความรักและกำลังใจให้เฉยๆ นะค๊า! 🌸💖 พิมพ์กรอกคีย์ด้านบนเพื่อพูดคุยวิเคราะห์เจาะลึกได้จริงเลยนะคะคนเก่ง!*`);
+                setAiLoading(false);
+              }, 800);
+              return;
+            }
+
+            const prompt = `ผู้เรียนส่งคำถามมาปรึกษา: "${userQuestion}"
+            ข้อมูลภาพรวมผู้เรียน: GPAX ${stats.gpa}, ผ่านแล้ว ${stats.totalCurriculumEarned}/133 นก. ปัจจุบันเกียรตินิยม: ${stats.honors}
+            ช่วยตอบคำถามนี้และวางตัวเป็นที่ปรึกษาแสนดีด้วยนะคะ`;
 
             try {
-              const result = await callGemini(prompt);
+              const result = await callGeminiAPI(prompt);
               setAiResponse(result);
             } catch (err) {
-              setAiError(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อคลาวด์ค่ะ 🥺');
+              setAiError(err.message || 'เกิดปัญหาขัดข้องทางระบบอินเทอร์เน็ตค่ะ');
             } finally {
               setAiLoading(false);
             }
@@ -587,167 +853,155 @@
             return { __html: safeText };
           };
 
+          // --- STREAMING_CHUNK: Coding App layout rendering structure ---
           return (
-            <div className={`min-h-screen pb-12 transition-colors duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
-              {/* Header */}
-              {}
-              <header className="sticky top-0 z-30 px-6 py-4 flex items-center justify-between bg-opacity-85 backdrop-blur-md">
-                <div className="flex items-center gap-3">
-                  <div className={`p-3 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[inset_4px_4px_6px_#181116,inset_-4px_-4px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[inset_4px_4px_6px_#f5dbe0,inset_-4px_-4px_6px_#ffffff]'}`}>
-                    <Icon name="sparkles" className="h-6 w-6 text-[#ff6b8b] dark:text-[#ff9ebb] animate-pulse" />
+            <div className={`min-h-screen pb-10 transition-colors duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+              {/* Native Audio Element for TTS */}
+              <audio ref={audioRef} className="hidden" />
+
+              {/* Header Optimized for Mobile */}
+              <header className="sticky top-0 z-30 px-4 md:px-6 py-3.5 flex items-center justify-between bg-opacity-90 backdrop-blur-md">
+                <div className="flex items-center gap-2.5">
+                  <div className={`p-2.5 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[inset_3px_3px_5px_#181116,inset_-3px_-3px_5px_#32252e]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_5px_#f5dbe0,inset_-3px_-3px_5px_#ffffff]'}`}>
+                    <Icon name="sparkles" className="h-5.5 w-5.5 text-[#ff6b8b] dark:text-[#ff9ebb] animate-pulse" />
                   </div>
                   <div>
-                    <h1 className="text-xl md:text-2xl font-black tracking-wide">
+                    <h1 className="text-lg md:text-2xl font-black tracking-wide">
                       <span className="bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] bg-clip-text text-transparent">Pine's Diary Planner ✿</span>
                     </h1>
-                    <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold">บันทึกและคาดการณ์ผลการเรียนหลักสูตร 133 หน่วยกิตแสนหวาน ✨</p>
+                    <p className="text-[10px] md:text-xs text-[#9d7889] dark:text-[#cfa4b7] font-bold">หลักสูตร 133 หน่วยกิตแสนหวาน ✨</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setDarkMode(!darkMode)}
-                    className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e] text-[#ffde7d]' : 'bg-[#fff5f6] shadow-[5px_5px_10px_#f5dbe0,-5px_-5px_10px_#ffffff] text-[#ff6b8b]'}`}
+                    className={`p-3 rounded-full transition-all duration-300 active:scale-95 ${darkMode ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[4px_4px_8px_#f5dbe0,-4px_-4px_8px_#ffffff] text-[#ff6b8b]'}`}
+                    style={{ minWidth: '44px', minHeight: '44px' }}
                   >
                     {darkMode ? <Icon name="sun" className="h-5 w-5" /> : <Icon name="moon" className="h-5 w-5" />}
                   </button>
-
-                  <div className={`hidden md:flex items-center gap-3.5 py-1.5 px-4 rounded-full ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[4px_4px_8px_#f5dbe0,-4px_-4px_8px_#ffffff]'}`}>
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6b8b] to-[#b37feb] flex items-center justify-center text-white text-xs font-bold shadow-md">🧁</div>
-                    <div className="text-left">
-                      <p className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8]">{user.name}</p>
-                      <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">ID: {user.studentId}</p>
-                    </div>
-                  </div>
                 </div>
               </header>
 
-              {/* Main Content */}
-              <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-8">
+              {/* Main Container */}
+              <main className="max-w-7xl mx-auto px-4 md:px-6 space-y-6">
+                
                 {/* Stats Dashboard */}
-                <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {/* Card 1 */}
-                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">สะสมผลการเรียน (GPAX) ⭐</span>
-                      <div className="p-2 rounded-full bg-[#fff0f2] dark:bg-[#3d2732] text-[#ff6b8b]"><Icon name="trend" className="h-4 w-4" /></div>
+                <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+                  {/* Card 1: GPAX */}
+                  <div className={`p-4 rounded-[1.75rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] md:text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">GPAX ⭐</span>
+                      <div className="p-1.5 rounded-full bg-[#fff0f2] dark:bg-[#3d2732] text-[#ff6b8b]"><Icon name="trend" className="h-3.5 w-3.5" /></div>
                     </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-black text-[#ff6b8b] dark:text-[#ff8ca3]">{stats.gpa}</span>
-                      <span className="text-xs font-bold text-[#bfa0ad]">/ 4.00</span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl md:text-4xl font-black text-[#ff6b8b] dark:text-[#ff8ca3]">{stats.gpa}</span>
+                      <span className="text-[10px] font-bold text-[#bfa0ad]">/ 4.00</span>
                     </div>
-                    <p className="text-[11px] mt-2 text-[#b0909f] dark:text-[#c0a2af] font-bold">คิดวิชาที่ได้เกรดทั้งหมดแล้วค่า 💕</p>
+                    <p className="text-[9px] mt-1 text-[#b0909f] dark:text-[#c0a2af] font-semibold">คิดจากวิชาสะสมแล้วค่า 💕</p>
                   </div>
 
-                  {/* Card 2 */}
-                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">หน่วยกิตที่เก็บสำเร็จ 🎉</span>
-                      <div className="p-2 rounded-full bg-[#f6f0ff] dark:bg-[#30223d] text-[#b37feb]"><Icon name="book" className="h-4 w-4" /></div>
+                  {/* Card 2: Credits Earned */}
+                  <div className={`p-4 rounded-[1.75rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] md:text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">ผ่านแล้ว 🎉</span>
+                      <div className="p-1.5 rounded-full bg-[#f6f0ff] dark:bg-[#30223d] text-[#b37feb]"><Icon name="book" className="h-3.5 w-3.5" /></div>
                     </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-black text-[#b37feb] dark:text-[#c397f8]">{stats.totalCurriculumEarned}</span>
-                      <span className="text-xs font-bold text-[#bfa0ad]">/ 133 นก.</span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl md:text-4xl font-black text-[#b37feb] dark:text-[#c397f8]">{stats.totalCurriculumEarned}</span>
+                      <span className="text-[10px] font-bold text-[#bfa0ad]">/ 133 นก.</span>
                     </div>
-                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-3 mt-3 overflow-hidden">
-                      <div className="bg-gradient-to-r from-[#ff8ca3] to-[#c397f8] h-3 rounded-full transition-all duration-1000" style={{ width: `${stats.progressPercent}%` }} />
-                    </div>
-                    <div className="flex justify-between text-[10px] mt-1.5 text-[#9d7889] dark:text-[#cfa4b7] font-black">
-                      <span>ผ่านแล้ว {stats.progressPercent}% 🍰</span>
-                      <span>เหลืออีก {stats.creditsRemaining} นก.</span>
+                    <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 mt-2 overflow-hidden">
+                      <div className="bg-gradient-to-r from-[#ff8ca3] to-[#c397f8] h-2 rounded-full transition-all duration-1000" style={{ width: `${stats.progressPercent}%` }} />
                     </div>
                   </div>
 
-                  {/* Card 3 */}
-                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 relative overflow-hidden ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">พยากรณ์เกียรตินิยม 🦄</span>
-                      <div className="p-2 rounded-full bg-[#fef9c3] dark:bg-[#423a1a] text-[#ca8a04]"><Icon name="award" className="h-4 w-4" /></div>
+                  {/* Card 3: Honors Forecast */}
+                  <div className={`p-4 rounded-[1.75rem] transition-all duration-300 relative overflow-hidden ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] md:text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เกียรตินิยม 🦄</span>
+                      <div className="p-1.5 rounded-full bg-[#fef9c3] dark:bg-[#423a1a] text-[#ca8a04]"><Icon name="award" className="h-3.5 w-3.5" /></div>
                     </div>
-                    <div className="mb-2">
-                      <span className="text-lg font-black text-[#ff6b8b] dark:text-[#ff9ebb] drop-shadow-sm">{stats.honors}</span>
+                    <div className="truncate">
+                      <span className="text-xs md:text-lg font-black text-[#ff6b8b] dark:text-[#ff9ebb] drop-shadow-sm">{stats.honors}</span>
                     </div>
-                    <div className="space-y-1 mt-3 pt-2 border-t border-[#fcedf0] dark:border-[#382b34]">
-                      <div className="flex items-center justify-between text-[10px] font-extrabold">
-                        <span className="text-[#9d7889] dark:text-[#cfa4b7]">สถานะคุณสมบัติ:</span>
-                        <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-[#ff6b8b]'}>
-                          {stats.qualifiesHonors ? 'ผ่านเกณฑ์เริ่มต้น 🌸' : 'ไม่ผ่านเกณฑ์ 🥺'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card 4 */}
-                  <div className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เช็กลิสต์เรียนจบ 🎓</span>
-                      <div className={`p-2 rounded-full ${stats.totalCurriculumEarned >= 133 ? 'bg-[#dcfce7] text-[#16a34a]' : 'bg-[#ffedd5] text-[#ea580c]'}`}><Icon name="check" className="h-4 w-4" /></div>
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8]">
-                        {stats.totalCurriculumEarned >= 133 ? 'เก็บหลักสูตรครบถ้วน! ✨' : 'อยู่ในช่วงเก็บสะสม 🧁'}
+                    <div className="flex justify-between text-[9px] mt-2.5 pt-1.5 border-t border-[#fcedf0] dark:border-[#382b34] font-extrabold">
+                      <span className="text-[#9d7889] dark:text-[#cfa4b7]">ประเมิน:</span>
+                      <span className={stats.qualifiesHonors ? 'text-emerald-500' : 'text-[#ff6b8b]'}>
+                        {stats.qualifiesHonors ? 'ผ่านเกณฑ์ 🌸' : 'ไม่ผ่านเกณฑ์ 🥺'}
                       </span>
                     </div>
-                    <p className="text-[10px] mt-2.5 text-[#9d7889] dark:text-[#cfa4b7] font-bold">
-                      {stats.totalCurriculumEarned >= 133 ? 'ยินดีด้วยนะค้า เก่งที่สุดในโลกเลย! 🎉' : `ต้องการอีก ${stats.creditsRemaining} หน่วยกิต เพื่อเรียนจบคะ สู้ๆนะ!`}
-                    </p>
+                  </div>
+
+                  {/* Card 4: Grad Checklist */}
+                  <div className={`p-4 rounded-[1.75rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] md:text-xs font-extrabold text-[#9d7889] dark:text-[#cfa4b7] uppercase tracking-wider">เรียนจบ 🎓</span>
+                      <div className={`p-1.5 rounded-full ${stats.totalCurriculumEarned >= 133 ? 'bg-[#dcfce7] text-[#16a34a]' : 'bg-[#ffedd5] text-[#ea580c]'}`}><Icon name="check" className="h-3.5 w-3.5" /></div>
+                    </div>
+                    <div className="truncate">
+                      <span className="text-xs md:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8]">
+                        {stats.totalCurriculumEarned >= 133 ? 'ครบถ้วน! 🎉' : `ขาดอีก ${stats.creditsRemaining} นก.`}
+                      </span>
+                    </div>
+                    <p className="text-[9px] mt-2 text-[#9d7889] dark:text-[#cfa4b7] font-bold">สู้ต่อไปนะค๊า! ✿</p>
                   </div>
                 </section>
 
-                {}
                 {/* Progress Grid */}
-                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <section className={`p-4 md:p-6 rounded-[2rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
                     <div>
-                      <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="heart" className="text-rose-500" />
-                        ความคืบหน้ารายหมวดวิชา (Curriculum Progress)
+                      <h2 className="text-sm md:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-1.5">
+                        <Icon name="heart" className="text-rose-500 h-4.5 w-4.5" />
+                        ความคืบหน้ารายหมวดวิชา
                       </h2>
-                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">มาเก็บสะสมดาวตามเงื่อนไขของหลักสูตรเพื่อการันตีความสำเร็จกันนะคะ ✿</p>
+                      <p className="text-[10px] md:text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-0.5">สะสมหน่วยกิตให้สำเร็จตามหลักสูตรนะคะ ✿</p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 bg-[#fff0f2] dark:bg-[#34242e] p-3 rounded-[1.5rem]">
-                      <div className="text-xs font-black text-[#ff6b8b] mr-1 flex items-center gap-1">
-                        <Icon name="star" className="text-amber-400" />
-                        เงื่อนไขเกียรตินิยม:
+                    <div className="flex flex-wrap items-center gap-2 bg-[#fff0f2] dark:bg-[#34242e] p-2.5 rounded-[1.25rem]">
+                      <div className="text-[10px] font-black text-[#ff6b8b] mr-0.5 flex items-center gap-1">
+                        <Icon name="star" className="text-amber-400 h-3 w-3" />
+                        เกียรตินิยม:
                       </div>
-                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                        <input type="checkbox" checked={hasNoF} onChange={(e) => setHasNoF(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
-                        <span>ไม่เคยติด F</span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={hasNoF} onChange={(e) => setHasNoF(e.target.checked)} className="rounded-full w-3 h-3 border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>ไม่ติด F</span>
                       </label>
-                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                        <input type="checkbox" checked={graduatedOnTime} onChange={(e) => setGraduatedOnTime(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
-                        <span>จบตามเวลา (4ปี)</span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={graduatedOnTime} onChange={(e) => setGraduatedOnTime(e.target.checked)} className="rounded-full w-3 h-3 border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>จบใน 4ปี</span>
                       </label>
-                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
-                        <input type="checkbox" checked={noRetakes} onChange={(e) => setNoRetakes(e.target.checked)} className="rounded-full border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
-                        <span>ไม่เคยเรียนซ้ำวิชา</span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[10px] font-bold select-none text-[#5c3e4c] dark:text-[#fde2e8]">
+                        <input type="checkbox" checked={noRetakes} onChange={(e) => setNoRetakes(e.target.checked)} className="rounded-full w-3 h-3 border-[#fca5a5] text-[#ff6b8b] focus:ring-[#ff6b8b] dark:bg-[#1a1217]" />
+                        <span>ไม่ซ้ำวิชา</span>
                       </label>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* GE */}
-                    <div className={`p-5 rounded-[2rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
-                      <div className="flex justify-between items-center mb-3">
-                        <h3 className="text-sm font-black text-[#ff6b8b] flex items-center gap-1">🌸 1. หมวดศึกษาทั่วไป (ต้องการอย่างน้อย 33 นก.)</h3>
-                        <span className="text-xs font-black bg-[#ffeef1] text-[#ff6b8b] dark:bg-[#3d1e27] dark:text-[#ff9ebb] px-3 py-1 rounded-full">{stats.categories.ge.earned} / 33 นก.</span>
+                    <div className={`p-4 rounded-[1.5rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                      <div className="flex justify-between items-center mb-2">
+                        <h3 className="text-xs font-black text-[#ff6b8b] flex items-center gap-1">🌸 1. หมวดศึกษาทั่วไป (GE)</h3>
+                        <span className="text-[10px] font-black bg-[#ffeef1] text-[#ff6b8b] dark:bg-[#3d1e27] dark:text-[#ff9ebb] px-2 py-0.5 rounded-full">{stats.categories.ge.earned} / 33 นก.</span>
                       </div>
-                      <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-5">
-                        <div className="bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.ge.earned / 33) * 100)}%` }} />
+                      <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 mb-3">
+                        <div className="bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] h-2 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.ge.earned / 33) * 100)}%` }} />
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-1.5 text-[10px]">
                         {Object.entries(stats.categories.ge.sub).map(([key, data]) => {
                           const subConfig = CURRICULUM.generalEducation.subgroups[key];
                           const isCompleted = data.earned >= data.target;
                           return (
-                            <div key={key} className="space-y-1">
-                              <div className="flex justify-between text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
-                                <span>{subConfig.title}</span>
+                            <div key={key} className="space-y-0.5">
+                              <div className="flex justify-between font-bold text-[#7c586a] dark:text-[#cfa4b7]">
+                                <span className="truncate max-w-[200px]">{subConfig.title}</span>
                                 <span className={isCompleted ? 'text-emerald-500 font-extrabold' : 'text-[#ff6b8b]'}>{data.earned} / {data.target} นก.</span>
                               </div>
-                              <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 overflow-hidden">
-                                <div className={`h-2 rounded-full transition-all ${isCompleted ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-gradient-to-r from-[#ff8ca3] to-[#ffb8c6]'}`} style={{ width: `${Math.min(100, (data.earned / data.target) * 100)}%` }} />
+                              <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-1.5 overflow-hidden">
+                                <div className={`h-1.5 rounded-full transition-all ${isCompleted ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-gradient-to-r from-[#ff8ca3] to-[#ffb8c6]'}`} style={{ width: `${Math.min(100, (data.earned / data.target) * 100)}%` }} />
                               </div>
                             </div>
                           );
@@ -756,68 +1010,67 @@
                     </div>
 
                     {/* Others */}
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {/* Core */}
-                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
-                        <div className="flex justify-between items-center mb-2.5">
-                          <h3 className="text-sm font-black text-[#b37feb] dark:text-[#d3adf7] flex items-center gap-1">⚙️ 2. กลุ่มวิชาแกน (ต้องการ 27 นก.)</h3>
-                          <span className="text-xs font-black bg-[#f6f0ff] text-[#b37feb] dark:bg-[#2c1d3c] dark:text-[#d3adf7] px-3 py-1 rounded-full">{stats.categories.core.earned} / 27 นก.</span>
+                      <div className={`p-3.5 rounded-[1.25rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <h3 className="text-xs font-black text-[#b37feb] dark:text-[#d3adf7] flex items-center gap-1">⚙️ 2. กลุ่มวิชาแกน (27 นก.)</h3>
+                          <span className="text-[10px] font-black bg-[#f6f0ff] text-[#b37feb] dark:bg-[#2c1d3c] dark:text-[#d3adf7] px-2 py-0.5 rounded-full">{stats.categories.core.earned} / 27 นก.</span>
                         </div>
-                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
-                          <div className="bg-gradient-to-r from-[#b37feb] to-[#d3adf7] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.core.earned / 27) * 100)}%` }} />
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
+                          <div className="bg-gradient-to-r from-[#b37feb] to-[#d3adf7] h-2 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.core.earned / 27) * 100)}%` }} />
                         </div>
                       </div>
 
                       {/* Major */}
-                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
-                        <div className="flex justify-between items-center mb-2.5">
-                          <h3 className="text-sm font-black text-[#f759ab] dark:text-[#ff9c6e] flex items-center gap-1">🚀 3. กลุ่มวิชาเฉพาะ (ต้องการ 67 นก.)</h3>
-                          <span className="text-xs font-black bg-[#fff0f6] text-[#f759ab] dark:bg-[#3d1a2f] dark:text-[#ff9c6e] px-3 py-1 rounded-full">{stats.categories.major.earned} / 67 นก.</span>
+                      <div className={`p-3.5 rounded-[1.25rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <h3 className="text-xs font-black text-[#f759ab] dark:text-[#ff9c6e] flex items-center gap-1">🚀 3. กลุ่มวิชาเฉพาะ (67 นก.)</h3>
+                          <span className="text-[10px] font-black bg-[#fff0f6] text-[#f759ab] dark:bg-[#3d1a2f] dark:text-[#ff9c6e] px-2 py-0.5 rounded-full">{stats.categories.major.earned} / 67 นก.</span>
                         </div>
-                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5 mb-3.5">
-                          <div className="bg-gradient-to-r from-[#f759ab] to-[#ff9c6e] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.major.earned / 67) * 100)}%` }} />
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2 mb-2">
+                          <div className="bg-gradient-to-r from-[#f759ab] to-[#ff9c6e] h-2 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.major.earned / 67) * 100)}%` }} />
                         </div>
-                        <div className="grid grid-cols-2 gap-4 text-[11px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
+                        <div className="grid grid-cols-2 gap-2 text-[9px] font-bold text-[#7c586a] dark:text-[#cfa4b7]">
                           <div>
-                            <div className="flex justify-between mb-1"><span>ชีพบังคับ (min 52) 📌</span><span className="font-extrabold">{stats.categories.major.sub.required.earned}/52 นก.</span></div>
-                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
-                              <div className="bg-gradient-to-r from-[#f759ab] to-[#ffadd2] h-2 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.required.earned / 52) * 100)}%` }} />
+                            <div className="flex justify-between mb-0.5"><span>ชีพบังคับ (52)</span><span>{stats.categories.major.sub.required.earned}/52</span></div>
+                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-1.5">
+                              <div className="bg-gradient-to-r from-[#f759ab] to-[#ffadd2] h-1.5 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.required.earned / 52) * 100)}%` }} />
                             </div>
                           </div>
                           <div>
-                            <div className="flex justify-between mb-1"><span>ชีพเลือก (min 15) 💡</span><span className="font-extrabold">{stats.categories.major.sub.elective.earned}/15 นก.</span></div>
-                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
-                              <div className="bg-gradient-to-r from-[#ff9c6e] to-[#ffe7ba] h-2 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.elective.earned / 15) * 100)}%` }} />
+                            <div className="flex justify-between mb-0.5"><span>ชีพเลือก (15)</span><span>{stats.categories.major.sub.elective.earned}/15</span></div>
+                            <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-1.5">
+                              <div className="bg-gradient-to-r from-[#ff9c6e] to-[#fed7aa] h-1.5 rounded-full" style={{ width: `${Math.min(100, (stats.categories.major.sub.elective.earned / 15) * 100)}%` }} />
                             </div>
                           </div>
                         </div>
                       </div>
 
                       {/* Free */}
-                      <div className={`p-4.5 rounded-[1.75rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
-                        <div className="flex justify-between items-center mb-2.5">
-                          <h3 className="text-sm font-black text-[#36cfc9] dark:text-[#5cdbd3] flex items-center gap-1">🎈 4. หมวดเลือกเสรี (ต้องการ 6 นก.)</h3>
-                          <span className="text-xs font-black bg-[#e6fffb] text-[#36cfc9] dark:bg-[#143c3f] dark:text-[#5cdbd3] px-3 py-1 rounded-full">{stats.categories.free.earned} / 6 นก.</span>
+                      <div className={`p-3.5 rounded-[1.25rem] border transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                        <div className="flex justify-between items-center mb-2">
+                          <h3 className="text-xs font-black text-[#36cfc9] dark:text-[#5cdbd3] flex items-center gap-1">🎈 4. หมวดเลือกเสรี (6 นก.)</h3>
+                          <span className="text-[10px] font-black bg-[#e6fffb] text-[#36cfc9] dark:bg-[#143c3f] dark:text-[#5cdbd3] px-2 py-0.5 rounded-full">{stats.categories.free.earned} / 6 นก.</span>
                         </div>
-                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2.5">
-                          <div className="bg-gradient-to-r from-[#36cfc9] to-[#87e8de] h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.free.earned / 6) * 100)}%` }} />
+                        <div className="w-full bg-[#f5e4e7] dark:bg-[#3d2c36] rounded-full h-2">
+                          <div className="bg-gradient-to-r from-[#36cfc9] to-[#87e8de] h-2 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (stats.categories.free.earned / 6) * 100)}%` }} />
                         </div>
                       </div>
                     </div>
                   </div>
                 </section>
 
-                {}
                 {/* GPA Timeline Line Chart */}
                 {termPerformance.length > 0 && (
-                  <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                    <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2 mb-2">
-                      <Icon name="trend" className="text-[#ff6b8b]" />
-                      แผนภูมิเส้นแสดงคะแนนเฉลี่ยสะสมรายเทอม (GPA Timeline) 📈
+                  <section className={`p-4 md:p-6 rounded-[2rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                    <h2 className="text-sm md:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-1.5 mb-1">
+                      <Icon name="trend" className="text-[#ff6b8b] h-4.5 w-4.5" />
+                      แผนภูมิเส้นรายเทอม (GPA Timeline) 📈
                     </h2>
-                    <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mb-6">กราฟเส้นน่ารักสดใสที่แสดงถึงกราฟความพยายามและพัฒนาการของน้องพายน์ค่ะ 💖</p>
-                    <div className="w-full overflow-x-auto pb-2">
-                      <div className="min-w-[600px] h-60 relative px-4">
+                    <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] mb-4">กราฟแสดงการพัฒนาการเรียนของตัวเองค่ะ 💖</p>
+                    <div className="w-full overflow-x-auto no-scrollbar pb-1">
+                      <div className="min-w-[480px] h-48 relative px-2">
                         <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 200" preserveAspectRatio="none">
                           {[1.0, 2.0, 3.0, 4.0].map((level) => {
                             const y = 200 - (level * 45);
@@ -853,8 +1106,8 @@
                                   <g key={idx}>
                                     <circle cx={p.x} cy={p.y} r="7" className="fill-[#ff6b8b] dark:fill-[#ff8ca3] stroke-white dark:stroke-[#251b22]" strokeWidth="3" />
                                     <rect x={p.x - 22} y={p.y - 30} width="44" height="20" rx="6" className="fill-[#fff0f2] dark:fill-[#38222d] stroke-[#ffd3dc] dark:stroke-[#5c2d45]" strokeWidth="1.5" />
-                                    <text x={p.x} y={p.y - 16} textAnchor="middle" className="text-[11px] font-black fill-[#ff6b8b] dark:fill-[#ff9ebb]">{p.gpa.toFixed(2)}</text>
-                                    <text x={p.x} y="195" textAnchor="middle" className="text-[10px] font-bold fill-[#9d7889] dark:text-[#cfa4b7]">{p.label}</text>
+                                    <text x={p.x} y={p.y - 16} textAnchor="middle" className="text-[10px] font-black fill-[#ff6b8b] dark:fill-[#ff9ebb]">{p.gpa.toFixed(2)}</text>
+                                    <text x={p.x} y="195" textAnchor="middle" className="text-[9px] font-bold fill-[#9d7889] dark:text-[#cfa4b7]">{p.label}</text>
                                   </g>
                                 ))}
                                 <defs>
@@ -877,175 +1130,523 @@
                   </section>
                 )}
 
-                {}
-                {/* ================= SECTION 5: AI ACADEMIC ADVISOR ================= */}
-                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* ฝั่งซ้าย: แผงควบคุมบริการคำปรึกษา AI */}
-                    <div className="lg:col-span-5 space-y-4">
-                      <div>
-                        <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                          <Icon name="sparkles" className="text-rose-400 animate-bounce" />
-                          คลินิกเรียนดีกับพี่หมีพายน์ AI Advisor ✨
-                        </h2>
-                        <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7] mt-1">ให้ AI ที่ชาญฉลาดช่วยคุณวางแผนก้าวไปสู่เกียรตินิยมและความสำเร็จนะคะ 🧁🧸</p>
-                      </div>
+                {/* ================= SECTION 5: MAGICAL GEMINI CORNER ================= */}
+                <section className={`p-4 md:p-6 rounded-[2rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                  <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-[#fcedf0] dark:border-[#3d2c36] pb-3 mb-4 gap-2">
+                    <div>
+                      <h2 className="text-sm md:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-1.5">
+                        <Icon name="sparkles" className="text-[#ff6b8b] animate-bounce h-4.5 w-4.5" />
+                        ดินแดนมหัศจรรย์ Gemini API ✿
+                      </h2>
+                      <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7]">ฟีเจอร์ AI แบบโต้ตอบด้วยเสียงพูด, สร้างภาพวาดสติกเกอร์ และแบบฝึกหัดแสนสนุก 💖</p>
+                    </div>
 
-                      {/* ปุ่ม Auto-Analyze */}
-                      <button
-                        onClick={handleAnalyzeStudy}
-                        disabled={aiLoading}
-                        className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] hover:opacity-90 text-white font-black text-sm flex items-center justify-center gap-2.5 shadow-lg active:scale-95 transition-all disabled:opacity-50"
-                      >
-                        <Icon name="trend" />
-                        ✨ วิเคราะห์หลักสูตรและผลเกรดแบบอัตโนมัติ
-                      </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <input
+                        type="password"
+                        value={geminiKey}
+                        onChange={(e) => {
+                          setGeminiKey(e.target.value);
+                          localStorage.setItem('pine_gemini_key', e.target.value);
+                        }}
+                        placeholder="🔑 ใส่คีย์ Gemini (ไร้คีย์ระบบจะใช้อัตโนมัติ)"
+                        className="px-3 py-1.5 rounded-full text-[12px] font-bold outline-none focus:ring-1 focus:ring-[#ff6b8b] text-[#5c3e4c] bg-white dark:bg-zinc-950 dark:text-zinc-100 placeholder-[#d6b4c1] w-48 sm:w-64 border border-[#ffd3dc] dark:border-[#5c2d45]"
+                      />
+                    </div>
+                  </div>
 
-                      {/* ฟอร์มสอบถามพี่หมีเพิ่มเติม */}
-                      <form onSubmit={handleChatAdvisor} className="space-y-3 pt-2">
-                        <div className="space-y-1">
-                          <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">พิมพ์ปรึกษาการเรียนเรื่องอื่นๆ หรือความกังวลของคุณ:</label>
+                  {/* Magical Tabs Selection */}
+                  <div className="flex border-b border-[#fcedf0] dark:border-[#3d2c36] mb-5 select-none gap-2">
+                    <button
+                      onClick={() => setMagicalTab('advisor')}
+                      className={`pb-2.5 px-4 font-black text-xs transition-all relative ${magicalTab === 'advisor' ? 'text-[#ff6b8b] dark:text-[#ff9ebb]' : 'text-[#bfa0ad]'}`}
+                    >
+                      🧸 พี่หมี Advisor + เสียงพูด (TTS)
+                      {magicalTab === 'advisor' && <span className="absolute bottom-0 left-0 right-0 h-1 bg-[#ff6b8b] dark:bg-[#ff9ebb] rounded-t-full" />}
+                    </button>
+                    <button
+                      onClick={() => setMagicalTab('stickers')}
+                      className={`pb-2.5 px-4 font-black text-xs transition-all relative ${magicalTab === 'stickers' ? 'text-[#ff6b8b] dark:text-[#ff9ebb]' : 'text-[#bfa0ad]'}`}
+                    >
+                      🎨 เครื่องวาดสติกเกอร์ (Imagen)
+                      {magicalTab === 'stickers' && <span className="absolute bottom-0 left-0 right-0 h-1 bg-[#ff6b8b] dark:bg-[#ff9ebb] rounded-t-full" />}
+                    </button>
+                    <button
+                      onClick={() => setMagicalTab('quizzes')}
+                      className={`pb-2.5 px-4 font-black text-xs transition-all relative ${magicalTab === 'quizzes' ? 'text-[#ff6b8b] dark:text-[#ff9ebb]' : 'text-[#bfa0ad]'}`}
+                    >
+                      📚 ควิซ & การ์ดติวสอบด่วน
+                      {magicalTab === 'quizzes' && <span className="absolute bottom-0 left-0 right-0 h-1 bg-[#ff6b8b] dark:bg-[#ff9ebb] rounded-t-full" />}
+                    </button>
+                  </div>
+
+                  {/* TAB CONTENT: 1. ADVISOR & TTS */}
+                  {magicalTab === 'advisor' && (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div className="lg:col-span-5 space-y-3.5">
+                        <div className="p-3.5 rounded-2xl bg-[#fff0f2]/60 dark:bg-[#341e2a]/40 border border-[#fca5a5]/30 space-y-2">
+                          <label className="text-[11px] font-black text-[#ff6b8b] flex items-center gap-1">
+                            <Icon name="volume" className="h-3.5 w-3.5" /> ตั้งค่าเสียงของพี่หมีพายน์:
+                          </label>
+                          <select
+                            value={selectedVoice}
+                            onChange={(e) => setSelectedVoice(e.target.value)}
+                            className={`w-full px-4 py-2 rounded-full text-xs font-bold ${darkMode ? 'bg-zinc-900 text-white' : 'bg-white text-[#5c3e4c]'}`}
+                          >
+                            <option value="Zephyr">Zephyr (Bright/Cheerful) ☀️</option>
+                            <option value="Puck">Puck (Upbeat/Lively) 🍭</option>
+                            <option value="Autonoe">Autonoe (Clear/Bright) 🍃</option>
+                            <option value="Sadachbia">Sadachbia (Lively/Friendly) 🎈</option>
+                          </select>
+                        </div>
+
+                        <button
+                          onClick={handleAnalyzeStudy}
+                          disabled={aiLoading}
+                          className="w-full py-3 px-5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#b37feb] hover:opacity-90 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all disabled:opacity-50"
+                          style={{ minHeight: '44px' }}
+                        >
+                          <Icon name="trend" className="h-4 w-4" />
+                          วิเคราะห์หลักสูตรแถมเกรดสะสม 🧁
+                        </button>
+
+                        <form onSubmit={handleChatAdvisor} className="space-y-2 pt-1">
                           <textarea
                             value={aiInput}
                             onChange={(e) => setAiInput(e.target.value)}
-                            placeholder="เช่น: เทอมหน้าอยากได้เกียรตินิยมอันดับ 1 ต้องลงวิชาเรียนอย่างไรดีคะ? / เกรดเฉลี่ยประมาณนี้ควรอ่านหนังสือปรับจุดไหนดี..."
-                            rows="3"
-                            className={`w-full px-4.5 py-3 rounded-[1.5rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
+                            placeholder="พิมพ์คำถามที่ปรึกษาเพิ่มเติมที่นี่เลยค่ะ..."
+                            rows="2"
+                            className={`w-full px-4 py-2.5 rounded-[1.25rem] text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_4px_#181116,inset_-2px_-2px_4px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff] text-[#5c3e4c]'}`}
                           />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={aiLoading || !aiInput.trim()}
-                          className="w-full py-2.5 px-5 rounded-full bg-[#f6f0ff] hover:bg-[#e8daff] text-[#b37feb] dark:bg-[#341d3d] dark:text-[#d3adf7] font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
-                        >
-                          <Icon name="sparkles" />
-                          ✨ ส่งคำถามให้พี่หมี AI Advisor ช่วยตอบ
-                        </button>
-                      </form>
-                    </div>
+                          <button
+                            type="submit"
+                            disabled={aiLoading || !aiInput.trim()}
+                            className="w-full py-2.5 px-4 rounded-full bg-[#f6f0ff] hover:bg-[#e8daff] text-[#b37feb] dark:bg-[#341d3d] dark:text-[#d3adf7] font-black text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition-all disabled:opacity-50"
+                            style={{ minHeight: '44px' }}
+                          >
+                            <Icon name="sparkles" className="h-3.5 w-3.5" />
+                            ถามพี่หมีพายน์
+                          </button>
+                        </form>
+                      </div>
 
-                    {/* ฝั่งขวา: แสดงคำตอบจากพี่หมี AI */}
-                    <div className="lg:col-span-7 flex flex-col">
-                      <div className={`flex-1 p-5 rounded-[2rem] border min-h-[250px] relative transition-all ${
-                        darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'
-                      }`}>
-                        <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-[#ffeef1] dark:bg-[#3d1e27] text-[#ff6b8b] text-[10px] font-black px-2.5 py-1 rounded-full">
-                          <Icon name="heart" className="text-rose-500" />
-                           Pine's Coach
-                        </div>
+                      <div className="lg:col-span-7 flex flex-col">
+                        <div className={`flex-1 p-4 rounded-[1.5rem] border min-h-[180px] relative transition-all ${darkMode ? 'bg-[#1e151b]/40 border-[#32252e]' : 'bg-[#fffafd] border-[#fee8eb]'}`}>
+                          <div className="absolute top-3 right-3 flex items-center gap-1 bg-[#ffeef1] dark:bg-[#3d1e27] text-[#ff6b8b] text-[10px] font-black px-2 py-0.5 rounded-full">
+                            <Icon name="heart" className="text-rose-500 h-3 w-3" /> Pine's Coach
+                          </div>
 
-                        {/* หน้าจอแสดงผล AI */}
-                        {aiLoading ? (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <div className="relative">
-                              <div className="w-16 h-16 border-t-4 border-[#ff6b8b] border-solid rounded-full animate-spin"></div>
-                              <div className="absolute inset-0 flex items-center justify-center text-xl">🧸</div>
+                          {aiLoading ? (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                              <div className="w-11 h-11 border-t-4 border-[#ff6b8b] border-solid rounded-full animate-spin"></div>
+                              <p className="text-[10px] text-[#ff6b8b] font-black mt-3 animate-pulse">พี่หมีพายน์กำลังคิดใหอยู่นะค๊า... ✨</p>
                             </div>
-                            <p className="text-xs text-[#ff6b8b] font-black mt-4 animate-pulse">พี่หมีพายน์กำลังใช้สมองสุดน่ารักเพื่อประมวลผลให้อยู่นะค๊า... 🍨✨</p>
-                          </div>
-                        ) : aiError ? (
-                          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#ff6b8b]">
-                            <Icon name="alert" className="mb-2 animate-bounce" />
-                            <p className="text-sm font-black">{aiError}</p>
-                            <p className="text-xs text-[#bfa0ad] mt-1">อย่าเพิ่งท้อแท้ไปนะคะ ลองตรวจสอบความถูกต้องและส่งอีกครั้งนะค๊า ✿</p>
-                          </div>
-                        ) : aiResponse ? (
-                          <div className="ai-content text-xs text-[#5c3e4c] dark:text-[#fde2e8] overflow-y-auto max-h-[350px] pr-2 pt-4">
-                            <div dangerouslySetInnerHTML={renderMarkdown(aiResponse)} />
+                          ) : aiError ? (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-3 text-[#ff6b8b]">
+                              <Icon name="alert" className="mb-1.5 h-6 w-6 animate-bounce" />
+                              <p className="text-xs font-black">{aiError}</p>
+                            </div>
+                          ) : aiResponse ? (
+                            <div className="space-y-3 pt-4">
+                              <div className="ai-content text-[11px] md:text-xs text-[#5c3e4c] dark:text-[#fde2e8] overflow-y-auto max-h-[200px] pr-1">
+                                <div dangerouslySetInnerHTML={renderMarkdown(aiResponse)} />
+                              </div>
+                              <div className="flex justify-end pt-2 border-t border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                                <button
+                                  onClick={handleSpeakResponse}
+                                  disabled={ttsLoading}
+                                  className="py-1.5 px-4 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 text-white font-extrabold text-[10px] flex items-center gap-1.5 hover:opacity-95 shadow active:scale-95 transition-all disabled:opacity-50"
+                                >
+                                  {ttsLoading ? (
+                                    <>
+                                      <i className="fa-solid fa-spinner animate-spin"></i>
+                                      กำลังสังเคราะห์เสียงพูด...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Icon name="volume" className="h-3.5 w-3.5" />
+                                      🎙️ กดฟังเสียงอวยพรของพี่หมีพายน์!
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-3 text-[#bfa0ad]">
+                              <Icon name="sparkles" className="text-pink-300 animate-pulse h-8 w-8 mb-2" />
+                              <p className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ยังไม่มีบทวิเคราะห์ค่ะ 🧸🌸</p>
+                              <p className="text-[9px] mt-0.5">กดปุ่มสีชมพูด้านซ้ายเพื่อเริ่มทำการวิเคราะห์และส่งเสียงพูดได้เลยค่ะ</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* TAB CONTENT: 2. STICKER MAKER (IMAGEN) */}
+                  {magicalTab === 'stickers' && (
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-2xl bg-[#fff0f2]/60 dark:bg-[#341e2a]/40 border border-[#fca5a5]/30">
+                        <form onSubmit={handleGenerateSticker} className="flex flex-col sm:flex-row gap-2.5">
+                          <input
+                            type="text"
+                            value={stickerPrompt}
+                            onChange={(e) => setStickerPrompt(e.target.value)}
+                            placeholder="พิมพ์คำอธิบายสติกเกอร์ของคุณ (เช่น: น้องกระต่ายกินเค้กถือเกรดเอ, ลูกหมีนอนหลับมีกาแฟ)..."
+                            className={`flex-grow px-4 py-3 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-zinc-900 text-[#fce8f1]' : 'bg-white text-[#5c3e4c]'}`}
+                          />
+                          <button
+                            type="submit"
+                            disabled={stickerLoading || !stickerPrompt.trim()}
+                            className="py-3 px-6 rounded-full bg-gradient-to-r from-pink-400 to-[#b37feb] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition-all disabled:opacity-50"
+                          >
+                            {stickerLoading ? (
+                              <>
+                                <i className="fa-solid fa-spinner animate-spin"></i>
+                                กำลังระบายสีสติกเกอร์...
+                              </>
+                            ) : (
+                              <>
+                                <Icon name="palette" className="h-3.5 w-3.5" />
+                                วาดภาพสติกเกอร์ไดอารี่ 🎨
+                              </>
+                            )}
+                          </button>
+                        </form>
+                      </div>
+
+                      {/* Display Sticker Album */}
+                      <div>
+                        <h3 className="text-xs font-black text-[#ff6b8b] mb-2">🎈 อัลบั้มสะสมสติกเกอร์ไดอารี่ของคุณ ({stickerCollection.length} ชิ้น):</h3>
+                        {stickerCollection.length === 0 ? (
+                          <div className="text-center py-10 rounded-2xl border border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                            <p className="text-xs font-bold text-[#bfa0ad]">ยังไม่มีสติกเกอร์เลยค่ะ พิมพ์ไอเดียด้านบนเพื่อวาดสติกเกอร์ชิ้นแรกได้เลยค๊า! 🧁</p>
                           </div>
                         ) : (
-                          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#bfa0ad]">
-                            <Icon name="sparkles" className="text-pink-300 animate-pulse" />
-                            <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ยังไม่มีบทวิเคราะห์จากพี่หมีพายน์ค่ะ 🧸🌸</p>
-                            <p className="text-xs mt-1">กดปุ่ม "วิเคราะห์หลักสูตรแถมเกรดอัตโนมัติ" หรือพิมพ์แชตฝั่งซ้ายเพื่อรับคำแนะนำการเรียนสุดพิเศษเลยนะคะ</p>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                            {stickerCollection.map((st) => (
+                              <div key={st.id} className="group relative p-2.5 rounded-2xl bg-white dark:bg-zinc-900 shadow-sm border border-[#fcedf0] dark:border-[#382b34] text-center flex flex-col items-center justify-between">
+                                <button
+                                  onClick={() => setStickerCollection(stickerCollection.filter(x => x.id !== st.id))}
+                                  className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-100 text-rose-500 hover:bg-rose-200 flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                  <Icon name="close" className="h-2.5 w-2.5" />
+                                </button>
+                                <img
+                                  src={st.url}
+                                  alt={st.prompt}
+                                  className="w-24 h-24 object-contain rounded-xl hover:scale-105 transition-transform drop-shadow-[2px_3px_5px_rgba(0,0,0,0.15)] bg-slate-50 dark:bg-zinc-950 p-1"
+                                />
+                                <div className="mt-2 w-full">
+                                  <p className="text-[10px] font-black truncate text-[#5c3e4c] dark:text-[#fde2e8] px-1" title={st.prompt}>{st.prompt}</p>
+                                  <p className="text-[8px] font-bold text-[#bfa0ad]">{st.createdAt}</p>
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
                     </div>
-                  </div>
+                  )}
+
+                  {/* TAB CONTENT: 3. EXAM QUIZ & FLASHCARDS */}
+                  {magicalTab === 'quizzes' && (
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-2xl bg-[#fff0f2]/60 dark:bg-[#341e2a]/40 border border-[#fca5a5]/30">
+                        <div className="flex flex-col sm:flex-row gap-2.5 items-end sm:items-center">
+                          <div className="flex-grow w-full">
+                            <label className="block text-[10px] font-black text-[#ff6b8b] mb-1">📚 เลือกรายวิชาที่จะทำแนวสอบติวเข้ม:</label>
+                            <select
+                              value={quizCourseId}
+                              onChange={(e) => setQuizCourseId(e.target.value)}
+                              className={`w-full px-4 py-2.5 rounded-full text-xs font-bold ${darkMode ? 'bg-zinc-900 text-white' : 'bg-white text-[#5c3e4c]'}`}
+                            >
+                              <option value="">-- กรุณาเลือกรายวิชาเรียนของคุณ --</option>
+                              {courses.map(c => (
+                                <option key={c.id} value={c.id}>[{c.code}] {c.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <button
+                            onClick={handleGenerateQuiz}
+                            disabled={quizLoading || !quizCourseId}
+                            className="py-2.5 px-6 rounded-full bg-gradient-to-r from-pink-400 to-[#b37feb] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition-all disabled:opacity-50 w-full sm:w-auto shrink-0 h-[40px]"
+                          >
+                            {quizLoading ? (
+                              <>
+                                <i className="fa-solid fa-spinner animate-spin"></i>
+                                ติวเตอร์กำลังเก็งข้อสอบ...
+                              </>
+                            ) : (
+                              <>
+                                <Icon name="brain" className="h-3.5 w-3.5" />
+                                สร้างตารางเตรียมสอบ & ควิซสอบด่วน 🧠
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Display Generated Plan, Quiz, and Active Recall */}
+                      {quizData && (
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+                          
+                          {/* Part A: Focus Study Plan */}
+                          <div className="lg:col-span-4 p-4 rounded-2xl bg-pink-50/50 dark:bg-pink-950/10 border border-pink-200/40 space-y-3">
+                            <h3 className="text-xs font-black text-[#ff6b8b] flex items-center gap-1">
+                              <i className="fa-solid fa-list-check"></i> 🌟 3 สเต็ปเตรียมสอบให้ผ่านฉลุย:
+                            </h3>
+                            <div className="space-y-2">
+                              {quizData.focusPlan.map((step, idx) => (
+                                <div key={idx} className="flex gap-2 text-[10px] font-bold">
+                                  <span className="w-5 h-5 rounded-full bg-[#ff8ca3] text-white flex items-center justify-center shrink-0 text-[9px] font-extrabold">{idx+1}</span>
+                                  <p className="leading-relaxed pt-0.5 text-[#5c3e4c] dark:text-[#fde2e8]">{step}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Part B: Interactive Multiple Choice Quizzes */}
+                          <div className="lg:col-span-5 space-y-4">
+                            <h3 className="text-xs font-black text-[#ff6b8b] flex items-center gap-1">
+                              <i className="fa-solid fa-circle-question"></i> 📝 ควิซทดสอบเก็บคะแนน:
+                            </h3>
+                            {quizData.quizzes.map((quiz, quizIdx) => {
+                              const selectedAnswer = userAnswers[quizIdx];
+                              const isAnswered = selectedAnswer !== undefined;
+                              return (
+                                <div key={quizIdx} className={`p-4 rounded-2xl border ${darkMode ? 'bg-zinc-900 border-[#32252e]' : 'bg-white border-[#fee8eb]'} space-y-2.5`}>
+                                  <h4 className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8]">Q{quizIdx+1}: {quiz.question}</h4>
+                                  <div className="grid grid-cols-1 gap-1.5">
+                                    {quiz.options.map((opt, optIdx) => {
+                                      const isCorrectOpt = optIdx === quiz.correctIndex;
+                                      const isUserChoice = optIdx === selectedAnswer;
+                                      
+                                      let btnStyle = "border-pink-100 hover:bg-pink-50/50 text-[#7c586a] dark:text-zinc-200";
+                                      if (isAnswered) {
+                                        if (isCorrectOpt) {
+                                            btnStyle = "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/20 dark:text-emerald-300 dark:border-emerald-800";
+                                        } else if (isUserChoice) {
+                                            btnStyle = "bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/20 dark:text-rose-300 dark:border-rose-800";
+                                        } else {
+                                            btnStyle = "opacity-55";
+                                        }
+                                      }
+
+                                      return (
+                                        <button
+                                          key={optIdx}
+                                          disabled={isAnswered}
+                                          onClick={() => setUserAnswers({ ...userAnswers, [quizIdx]: optIdx })}
+                                          className={`w-full py-2 px-3 text-left rounded-xl border text-[10px] font-bold transition-all flex items-center gap-1.5 ${btnStyle}`}
+                                        >
+                                          <span className="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[9px] shrink-0 font-extrabold">{optIdx === 0 ? 'A' : optIdx === 1 ? 'B' : optIdx === 2 ? 'C' : 'D'}</span>
+                                          <span className="leading-relaxed">{opt}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                  {isAnswered && (
+                                    <div className="p-2.5 rounded-xl bg-pink-50/30 dark:bg-[#341e2a]/30 text-[9px] font-bold text-[#9d7889] dark:text-[#cfa4b7] leading-relaxed border-t border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                                        🧁 {quiz.explanation}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Part C: Active Recall Flashcards */}
+                          <div className="lg:col-span-3 space-y-3">
+                            <h3 className="text-xs font-black text-[#ff6b8b] flex items-center gap-1">
+                              <i className="fa-solid fa-layer-group"></i> 🦄 การ์ดจำศัพท์จำประเด็นสำคัญ (Click to Flip):
+                            </h3>
+                            <div className="space-y-3">
+                              {quizData.flashcards.map((card, cardIdx) => {
+                                const isRevealed = revealedFlashcards[cardIdx];
+                                return (
+                                  <div
+                                    key={cardIdx}
+                                    onClick={() => setRevealedFlashcards({ ...revealedFlashcards, [cardIdx]: !isRevealed })}
+                                    className={`p-4 h-28 rounded-2xl border border-dashed text-center flex flex-col items-center justify-center cursor-pointer transition-all duration-300 select-none ${isRevealed ? 'bg-[#f6f0ff] border-purple-300 dark:bg-[#20152b] dark:border-purple-800' : 'bg-white border-[#ffd3dc] dark:bg-zinc-900 dark:border-[#5c2d45] hover:scale-102 shadow-sm'}`}
+                                  >
+                                    {isRevealed ? (
+                                      <div className="space-y-1">
+                                        <p className="text-[8px] font-bold text-purple-400 dark:text-purple-300 uppercase tracking-wider">คำตอบ / ความหมาย 🍦</p>
+                                        <p className="text-[10px] font-extrabold text-[#5c3e4c] dark:text-purple-200 leading-relaxed">{card.back}</p>
+                                      </div>
+                                    ) : (
+                                      <div className="space-y-1">
+                                        <p className="text-[8px] font-bold text-[#ff8ca3] uppercase tracking-wider">คำถาม / คำศัพท์ 🧸</p>
+                                        <p className="text-[10px] font-extrabold text-[#5c3e4c] dark:text-zinc-100 leading-relaxed">{card.front}</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                        </div>
+                      )}
+
+                      {!quizData && !quizLoading && (
+                        <div className="text-center py-10 rounded-2xl border border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                          <p className="text-xs font-bold text-[#bfa0ad]">โปรดเลือกรายวิชาเรียนของคุณด้านบน แล้วกดสร้างติวสอบเพื่อจำลองแนวคำถามสุดติวเข้มได้ทันทีค๊า! 🧠📚</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                 </section>
 
-                {}
                 {/* Course List & Manager */}
-                <section className={`p-6 rounded-[2.5rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[6px_6px_12px_#181116,-6px_-6px_12px_#32252e]' : 'bg-[#fff5f6] shadow-[9px_9px_16px_#f5dbe0,-9px_-9px_16px_#ffffff]'}`}>
-                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+                <section className={`p-4 md:p-6 rounded-[2rem] transition-all duration-300 ${darkMode ? 'bg-[#251b22] shadow-[4px_4px_8px_#181116,-4px_-4px_8px_#32252e]' : 'bg-[#fff5f6] shadow-[6px_6px_12px_#f5dbe0,-6px_-6px_12px_#ffffff]'}`}>
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 mb-5">
                     <div>
-                      <h2 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="sheet" className="text-[#ff6b8b]" />
-                        สมุดบันทึกรายวิชาเรียน (Course Tracker) 📝
+                      <h2 className="text-sm md:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-1.5">
+                        <Icon name="sheet" className="text-[#ff6b8b] h-4.5 w-4.5" />
+                        สมุดบันทึกวิชาเรียน 📝
                       </h2>
-                      <p className="text-xs text-[#9d7889] dark:text-[#cfa4b7]">น้องพายน์สามารถค้นหา เพิ่ม แก้ไข และลบวิชาต่าง ๆ เพื่อลองจำลองผลการเรียนได้เลยค่ะ</p>
+                      <p className="text-[10px] md:text-xs text-[#9d7889] dark:text-[#cfa4b7]">ลองลบวิชาเดิมออก แล้วกรอกแผนเรียนวิชาจริงของคุณได้เลยค่ะ</p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-col sm:flex-row gap-2 w-full xl:w-auto">
                       <input
                         type="text"
-                        placeholder="🔍 ค้นหาวิชาแสนสนุก..."
+                        placeholder="🔍 ค้นหาวิชา..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className={`px-4.5 py-2 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
+                        className={`px-4 py-2 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] w-full ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_4px_#181116,inset_-2px_-2px_4px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`}
                       />
-                      <button
-                        onClick={handleResetSample}
-                        className={`px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#9d7889] flex items-center gap-1.5 ${darkMode ? 'bg-[#251b22] shadow-[3px_3px_6px_#181116,-3px_-3px_6px_#32252e]' : 'bg-[#fff5f6] shadow-[3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff]'}`}
-                      >
-                        <Icon name="sync" className="animate-spin-slow text-amber-500" />
-                        รีเซ็ตค่าตัวอย่าง 🧁
-                      </button>
-                      <button
-                        onClick={handleClearAll}
-                        className="px-4 py-2.5 rounded-full transition-all active:scale-95 text-xs font-black text-[#ff6b8b] flex items-center gap-1.5 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
-                      >
-                        <Icon name="trash" className="text-rose-450" />
-                        ล้างวิชาทั้งหมด 🧹
-                      </button>
-                      <button
-                        onClick={handleOpenAddModal}
-                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all"
-                      >
-                        <Icon name="plus" />
-                        เพิ่มวิชาแสนรัก ✿
-                      </button>
+                      
+                      <div className="grid grid-cols-3 sm:flex gap-1.5">
+                        <button
+                          onClick={handleResetSample}
+                          className={`py-2 px-3.5 rounded-full transition-all active:scale-95 text-[10px] font-black text-[#9d7889] flex items-center justify-center gap-1 ${darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e]' : 'bg-[#fff5f6] shadow-[2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff]'}`}
+                          style={{ minHeight: '44px' }}
+                        >
+                          <Icon name="sync" className="animate-spin-slow text-amber-500 h-3 w-3" />
+                          รีเซ็ต 🧁
+                        </button>
+                        
+                        <button
+                          onClick={handleClearAll}
+                          className="py-2 px-3.5 rounded-full transition-all active:scale-95 text-[10px] font-black text-[#ff6b8b] flex items-center justify-center gap-1 hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24]"
+                          style={{ minHeight: '44px' }}
+                        >
+                          <Icon name="trash" className="text-rose-450 h-3 w-3" />
+                          ล้างตาราง 🧹
+                        </button>
+                        
+                        <button
+                          onClick={handleOpenAddModal}
+                          className="py-2 px-3.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-[10px] flex items-center justify-center gap-1 shadow-md active:scale-95 transition-all"
+                          style={{ minHeight: '44px' }}
+                        >
+                          <Icon name="plus" className="h-3.5 w-3.5" />
+                          เพิ่มวิชา ✿
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Filters */}
-                  <div className="space-y-3 mb-6">
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1.5 select-none">
-                      <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกชั้นปี:</span>
+                  {/* Filters for 4 Years */}
+                  <div className="space-y-2 mb-4 select-none">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
+                      <span className="text-[10px] font-black text-[#9d7889] whitespace-nowrap">ชั้นปี:</span>
                       {['all', '1', '2', '3', '4'].map(yr => (
                         <button
                           key={yr}
                           onClick={() => setSelectedYearTab(yr)}
-                          className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${selectedYearTab === yr ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]' : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'}`}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-black transition-all whitespace-nowrap ${selectedYearTab === yr ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-sm' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7]' : 'bg-[#fff5f6] shadow-[2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff] text-[#9d7889]'}`}
+                          style={{ minHeight: '44px' }}
                         >
                           {yr === 'all' ? '🌈 ทุกชั้นปี' : `🧸 ปี ${yr}`}
                         </button>
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 select-none">
-                      <span className="text-xs font-black text-[#9d7889] whitespace-nowrap">เลือกเทอม:</span>
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                      <span className="text-[10px] font-black text-[#9d7889] whitespace-nowrap">เทอม:</span>
                       {['all', '1', '2', 'Summer'].map(t => (
                         <button
                           key={t}
                           onClick={() => setSelectedTermTab(t)}
-                          className={`px-4 py-2 rounded-full text-xs font-black transition-all whitespace-nowrap ${selectedTermTab === t ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-md' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7] hover:text-[#fde2e8]' : 'bg-[#fff5f6] shadow-[3px_3px_5px_#f5dbe0,-3px_-3px_5px_#ffffff] text-[#9d7889] hover:text-[#ff6b8b]'}`}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-black transition-all whitespace-nowrap ${selectedTermTab === t ? 'bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] text-white shadow-sm' : darkMode ? 'bg-[#251b22] shadow-[2px_2px_4px_#181116,-2px_-2px_4px_#32252e] text-[#cfa4b7]' : 'bg-[#fff5f6] shadow-[2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff] text-[#9d7889]'}`}
+                          style={{ minHeight: '44px' }}
                         >
-                          {t === 'all' ? '🍀 ทุกภาคเรียน' : t === 'Summer' ? '🍦 ภาคฤดูร้อน' : `🧁 เทอม ${t}`}
+                          {t === 'all' ? '🍀 ทุกภาค' : t === 'Summer' ? '🍦 ซัมเมอร์' : `🧁 เทอม ${t}`}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Table */}
-                  {filteredCourses.length === 0 ? (
-                    <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
-                      <Icon name="help" className="text-amber-350 mx-auto mb-3" />
-                      <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto">
+                  {/* Responsive Course Layout */}
+                  <div className="block md:hidden space-y-2.5">
+                    {filteredCourses.length === 0 ? (
+                      <div className="text-center py-10 px-4 rounded-[1.5rem] border-2 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                        <Icon name="help" className="text-amber-350 mx-auto mb-2 h-8 w-8" />
+                        <p className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบวิชาที่เลือกเลยค่ะ 🥺</p>
+                      </div>
+                    ) : (
+                      filteredCourses.map((course) => (
+                        <div 
+                          key={course.id} 
+                          className={`p-3.5 rounded-[1.5rem] border flex flex-col justify-between transition-all ${darkMode ? 'bg-[#1e151b] border-[#32252e]' : 'bg-[#fffdfd] border-[#fee8eb]'}`}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="max-w-[70%]">
+                              <span className="text-[10px] font-mono font-black text-[#ff6b8b] dark:text-[#ff9ebb] mr-1.5">[{course.code}]</span>
+                              <span className="text-xs font-black text-[#5c3e4c] dark:text-[#fde2e8] leading-relaxed break-words">{course.name}</span>
+                            </div>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${course.grade === 'A' ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d]' : course.grade === 'F' ? 'bg-[#ffe4e6] text-[#dc2626] animate-bounce' : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28]'}`}>
+                              เกรด: {course.grade}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 mb-3">
+                            <span className="text-[9px] font-extrabold text-[#9d7889] dark:text-[#cfa4b7]">ปี {course.year} เทอม {course.term} • {course.credits} หน่วยกิต</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[8px] font-black ${getCategoryBadgeColor(course.category)}`}>
+                              {getCategoryLabel(course.category)}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-end gap-1.5 pt-1.5 border-t border-dashed border-[#fee8eb] dark:border-[#3d2734]">
+                            <button 
+                              onClick={() => handleOpenEditModal(course)} 
+                              className="p-2 px-3 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] text-[10px] font-black flex items-center gap-1 bg-[#fff0f2]/50 dark:bg-[#321e2a]/50"
+                              style={{ minHeight: '36px' }}
+                            >
+                              <Icon name="edit" className="h-3 w-3" /> แก้ไข
+                            </button>
+                            <button 
+                              onClick={() => {
+                                setConfirmModal({
+                                  isOpen: true,
+                                  text: `🧁 ต้องการลบวิชา "${course.name}" ออกจากสมุดบันทึกใช่ไหมคะ?`,
+                                  action: () => setCourses(courses.filter(c => c.id !== course.id))
+                                });
+                              }} 
+                              className="p-2 px-3 rounded-full text-rose-500 hover:bg-[#ffebee] text-[10px] font-black flex items-center gap-1 bg-rose-50 dark:bg-[#4c1c24]"
+                              style={{ minHeight: '36px' }}
+                            >
+                              <Icon name="trash" className="h-3 w-3" /> ลบออก
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Standard Desktop Table Layout */}
+                  <div className="hidden md:block overflow-x-auto">
+                    {filteredCourses.length === 0 ? (
+                      <div className="text-center py-12 px-4 rounded-[2rem] border-4 border-dashed border-[#ffd3dc] dark:border-[#5c2d45]">
+                        <Icon name="help" className="text-amber-350 mx-auto mb-3 h-10 w-10" />
+                        <p className="text-sm font-black text-[#9d7889] dark:text-[#cfa4b7]">ไม่พบรายวิชาที่ค้นหาเลยค่ะออนนี่~ 🥺</p>
+                      </div>
+                    ) : (
                       <table className="w-full text-left border-collapse min-w-[700px]">
                         <thead>
                           <tr className="border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">
@@ -1066,7 +1667,7 @@
                               <td className="py-4 px-4 text-[#9d7889] dark:text-[#cfa4b7] font-extrabold">ปี {course.year} เทอม {course.term}</td>
                               <td className="py-4 px-4 text-center text-[#ff6b8b] font-black text-sm">{course.credits}</td>
                               <td className="py-4 px-4 text-center">
-                                <span className={`inline-block px-3 py-1 rounded-full text-xs font-black min-w-[38px] text-center ${course.grade === 'A' ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]' : course.grade === 'F' ? 'bg-[#ffe4e6] text-[#dc2626] dark:bg-[#4c1d24] dark:text-[#fecdd3] animate-bounce' : course.grade === 'W' ? 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-400' : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28] dark:text-[#ff9ebb]'}`}>
+                                <span className={`inline-block px-3 py-1 rounded-full text-xs font-black min-w-[38px] text-center ${course.grade === 'A' ? 'bg-[#dcfce7] text-[#15803d] dark:bg-[#14532d] dark:text-[#bbf7d0]' : course.grade === 'F' ? 'bg-[#ffe4e6] text-[#dc2626] dark:bg-[#4c1d24] dark:text-[#fecdd3] animate-bounce' : 'bg-[#fff0f2] text-[#ff6b8b] dark:bg-[#3d1a28]'}`}>
                                   {course.grade}
                                 </span>
                               </td>
@@ -1075,48 +1676,58 @@
                               </td>
                               <td className="py-4 px-4 text-right">
                                 <div className="flex items-center justify-end gap-1.5">
-                                  <button onClick={() => handleOpenEditModal(course)} className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"><Icon name="edit" /></button>
-                                  <button onClick={() => handleDeleteCourse(course.id, course.name)} className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"><Icon name="trash" /></button>
+                                  <button onClick={() => handleOpenEditModal(course)} className="p-2 rounded-full text-[#ff6b8b] hover:bg-[#fff0f2] dark:hover:bg-[#3d1a24] transition-all active:scale-90"><Icon name="edit" className="h-4.5 w-4.5" /></button>
+                                  <button 
+                                    onClick={() => {
+                                        setConfirmModal({
+                                            isOpen: true,
+                                            text: `🧁 ต้องการลบวิชา "${course.name}" ออกจากสมุดบันทึกใช่ไหมคะ?`,
+                                            action: () => setCourses(courses.filter(c => c.id !== course.id))
+                                        });
+                                    }} 
+                                    className="p-2 rounded-full text-rose-500 hover:bg-[#ffebee] dark:hover:bg-[#4c1c24] transition-all active:scale-90"
+                                  >
+                                    <Icon name="trash" className="h-4.5 w-4.5" />
+                                  </button>
                                 </div>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </section>
               </main>
 
-              {}
-              {/* Course Detail Modal */}
+              {/* Course Detail Form Modal */}
               {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-                  <div className={`w-full max-w-lg p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
-                    <div className="flex items-center justify-between mb-5 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-3">
-                      <h3 className="text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-2">
-                        <Icon name="sparkles" className="text-pink-400" />
-                        {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนเพิ่มวิชาใหม่ ✿'}
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+                  <div className={`w-full sm:max-w-lg p-5 sm:p-6 rounded-t-[2.25rem] sm:rounded-[2.5rem] shadow-2xl transition-all duration-300 max-h-[90vh] overflow-y-auto ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                    <div className="flex items-center justify-between mb-4 border-b-2 border-[#ffd3dc] dark:border-[#5c2d45] pb-2.5">
+                      <h3 className="text-base sm:text-lg font-black text-[#5c3e4c] dark:text-[#fde2e8] flex items-center gap-1.5">
+                        <Icon name="sparkles" className="text-pink-400 h-4 w-4" />
+                        {editingCourse ? 'แก้ไขข้อมูลวิชาแสนรัก ✿' : 'ลงทะเบียนวิชาใหม่ ✿'}
                       </h3>
-                      <button onClick={() => setIsModalOpen(false)} className="p-1.5 rounded-full hover:bg-[#fca5a5]/20"><Icon name="close" /></button>
+                      <button onClick={() => setIsModalOpen(false)} className="p-2 rounded-full hover:bg-[#fca5a5]/20" style={{ minWidth: '44px', minHeight: '44px' }}><Icon name="close" className="h-5 w-5" /></button>
                     </div>
 
-                    <form onSubmit={handleSaveCourse} className="space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <form onSubmit={handleSaveCourse} className="space-y-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">รหัสวิชา</label>
-                          <input type="text" required placeholder="เช่น THAI101, ENG102" value={formCode} onChange={(e) => setFormCode(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                          <input type="text" required placeholder="เช่น THAI101" value={formCode} onChange={(e) => setFormCode(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_4px_#181116,inset_-2px_-2px_4px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff] text-[#5c3e4c]'}`} />
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชื่อวิชาเรียน</label>
-                          <input type="text" required placeholder="เช่น ภาษาอังกฤษพื้นฐาน 🧁" value={formName} onChange={(e) => setFormName(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_5px_#181116,inset_-2px_-2px_5px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_3px_3px_6px_#f5dbe0,-3px_-3px_6px_#ffffff] text-[#5c3e4c]'}`} />
+                          <input type="text" required placeholder="เช่น ภาษาไทยขั้นพื้นฐาน 🧁" value={formName} onChange={(e) => setFormName(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] shadow-[inset_2px_2px_4px_#181116,inset_-2px_-2px_4px_#32252e] text-[#fce8f1]' : 'bg-[#fff5f6] shadow-[inset_2px_2px_4px_#f5dbe0,-2px_-2px_4px_#ffffff] text-[#5c3e4c]'}`} />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 gap-3.5">
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หน่วยกิต</label>
-                          <select value={formCredits} onChange={(e) => setFormCredits(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                          <select value={formCredits} onChange={(e) => setFormCredits(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`} style={{ minHeight: '44px' }}>
                             {[1, 2, 3, 4, 5, 6].map(num => (
                               <option key={num} value={num} className="dark:bg-gray-950">{num} หน่วยกิต 🌟</option>
                             ))}
@@ -1124,10 +1735,10 @@
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">เกรดที่ได้รับ</label>
-                          <select value={formGrade} onChange={(e) => setFormGrade(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                          <select value={formGrade} onChange={(e) => setFormGrade(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`} style={{ minHeight: '44px' }}>
                             {Object.keys(GRADE_VALUES).map(g => (
                               <option key={g} value={g} className="dark:bg-gray-950">
-                                {g} {GRADE_VALUES[g] !== null ? `(คะแนน: ${GRADE_VALUES[g].toFixed(1)}) 🍬` : '(W - ถอนวิชา) 💨'}
+                                {g} {GRADE_VALUES[g] !== null ? `(${GRADE_VALUES[g].toFixed(1)}) 🍬` : '(W) 💨'}
                               </option>
                             ))}
                           </select>
@@ -1136,7 +1747,7 @@
 
                       <div className="space-y-1">
                         <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">หมวดวิชาหลักสูตร</label>
-                        <select value={formCategory} onChange={(e) => setFormCategory(e.target.value)} className={`w-full px-4 py-2.5 rounded-[1.25rem] text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                        <select value={formCategory} onChange={(e) => setFormCategory(e.target.value)} className={`w-full px-4 py-2.5 rounded-[1.25rem] text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`} style={{ minHeight: '44px' }}>
                           <optgroup label="🌸 1. หมวดศึกษาทั่วไป (GE)" className="dark:bg-gray-950 font-black text-xs text-[#ff6b8b]">
                             <option value="ge-thai">1.1 กลุ่มวิชาภาษาไทย (min 3)</option>
                             <option value="ge-foreign">1.2 กลุ่มวิชาภาษาต่างประเทศ (min 6)</option>
@@ -1158,10 +1769,10 @@
                         </select>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 gap-3.5">
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ชั้นปีการศึกษา</label>
-                          <select value={formYear} onChange={(e) => setFormYear(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                          <select value={formYear} onChange={(e) => setFormYear(Number(e.target.value))} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`} style={{ minHeight: '44px' }}>
                             {[1, 2, 3, 4].map(num => (
                               <option key={num} value={num} className="dark:bg-gray-950">ปีที่ {num} 🧸</option>
                             ))}
@@ -1169,42 +1780,43 @@
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-black text-[#9d7889] dark:text-[#cfa4b7]">ภาคการศึกษา</label>
-                          <select value={formTerm} onChange={(e) => setFormTerm(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                          <select value={formTerm} onChange={(e) => setFormTerm(e.target.value)} className={`w-full px-4 py-2.5 rounded-full text-[16px] md:text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-[#ff6b8b] ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`} style={{ minHeight: '44px' }}>
                             <option value="1">เทอม 1 🧁</option>
                             <option value="2">เทอม 2 🍒</option>
-                            <option value="Summer">ภาคฤดูร้อน (Summer) 🍦</option>
+                            <option value="Summer">ซัมเมอร์ 🍦</option>
                           </select>
                         </div>
                       </div>
 
-                      <div className="flex gap-3 justify-end pt-4">
-                        <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-full text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/10">ยกเลิกไปก่อนนะ ✿</button>
-                        <button type="submit" className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all">{editingCourse ? 'บันทึกการแก้ไข ✨' : 'ลงทะเบียนวิชานี้เลย! 🎉'}</button>
+                      <div className="flex gap-2.5 justify-end pt-3">
+                        <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-full text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/10" style={{ minHeight: '44px' }}>ยกเลิก ✿</button>
+                        <button type="submit" className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-90 text-white font-black text-xs shadow-md active:scale-95 transition-all" style={{ minHeight: '44px' }}>{editingCourse ? 'บันทึกแก้ไข ✨' : 'ลงทะเบียนวิชา 🎉'}</button>
                       </div>
                     </form>
                   </div>
                 </div>
               )}
 
-              {/* Custom Confirm Modal */}
+              {/* Custom Confirm Dialog Modal */}
               {confirmModal.isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                  <div className={`w-full max-w-sm p-6 rounded-[2.5rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
-                    <div className="text-center space-y-4">
-                      <div className="w-12 h-12 bg-rose-100 dark:bg-rose-950/50 rounded-full flex items-center justify-center text-xl mx-auto">
+                  <div className={`w-full max-w-sm p-5 rounded-[2rem] shadow-2xl transition-all duration-300 ${darkMode ? 'bg-[#251b22] text-[#fce8f1]' : 'bg-[#fff5f6] text-[#5c3e4c]'}`}>
+                    <div className="text-center space-y-3.5">
+                      <div className="w-11 h-11 bg-rose-100 dark:bg-rose-950/50 rounded-full flex items-center justify-center text-lg mx-auto">
                         🧸
                       </div>
-                      <h3 className="text-sm font-black text-[#5c3e4c] dark:text-[#fde2e8] leading-relaxed">
+                      <h3 className="text-xs sm:text-sm font-black text-[#5c3e4c] dark:text-[#fde2e8] leading-relaxed px-1">
                         {confirmModal.text}
                       </h3>
-                      <p className="text-[10px] text-[#9d7889] dark:text-[#cfa4b7] font-bold">
-                        *หากตอบตกลง รายการนี้จะเริ่มทำงานและเซฟข้อมูลทันทีค่ะ
+                      <p className="text-[9px] text-[#9d7889] dark:text-[#cfa4b7] font-semibold">
+                        *หากตอบตกลง รายการนี้จะทำงานทันทีค่า
                       </p>
-                      <div className="flex gap-3 justify-center pt-2">
+                      <div className="flex gap-2 justify-center pt-1.5 select-none">
                         <button
                           type="button"
                           onClick={() => setConfirmModal({ isOpen: false, text: '', action: null })}
-                          className="px-5 py-2 text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/15 rounded-full transition-all"
+                          className="px-5 py-2.5 text-xs font-black text-[#9d7889] hover:bg-[#ffb8c6]/15 rounded-full transition-all"
+                          style={{ minWidth: '80px', minHeight: '44px' }}
                         >
                           ยกเลิกนะ ✿
                         </button>
@@ -1214,7 +1826,8 @@
                             if (confirmModal.action) confirmModal.action();
                             setConfirmModal({ isOpen: false, text: '', action: null });
                           }}
-                          className="px-6 py-2 bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-95 text-white font-black text-xs rounded-full shadow-md active:scale-95 transition-all"
+                          className="px-6 py-2.5 bg-gradient-to-r from-[#ff6b8b] to-[#ff97b5] hover:opacity-95 text-white font-black text-xs rounded-full shadow-sm active:scale-95 transition-all"
+                          style={{ minWidth: '90px', minHeight: '44px' }}
                         >
                           ตกลงค่ะ 🎉
                         </button>
@@ -1224,9 +1837,9 @@
                 </div>
               )}
 
-              <footer className="text-center py-8 text-xs font-black text-[#bfa0ad]">
-                <p>✿ ทำด้วยความรักและพายสับปะรดนุ่มนิ่มเพื่อเด็กเรียนดีทุกคน ✿</p>
-                <p className="mt-1 text-[10px] text-[#cfb0be]">Grade Tracker & Planner • 2026</p>
+              <footer className="text-center py-6 text-[10px] font-black text-[#bfa0ad]">
+                <p>✿ ทำด้วยความรักนุ่มนิ่มสไตล์ iPhone 15 Pro ✿</p>
+                <p className="mt-0.5 text-[9px] text-[#cfb0be]">Grade Tracker & Planner • 2026</p>
               </footer>
             </div>
           );
