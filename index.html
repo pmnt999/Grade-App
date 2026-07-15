@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GradTrack - Cute Trimester Edition (4 Years Max)</title>
+    <title>GradTrack - Cute Trimester Blue Edition (4 Years Max)</title>
     
     <!-- Google Fonts: Inter (from design system) & Fredoka & Sarabun for cute aesthetic -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fredoka:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,15 +36,15 @@
             --neo-shadow-in: inset 4px 4px 12px #DCE3F0, inset -4px -4px 12px #ffffff;
             --neo-shadow-out-sm: 4px 4px 10px #E1E8F5, -4px -4px 10px #ffffff;
             --neo-bg: #F2F6FC;
-            --theme-primary: #0052FF; /* Royal Blue from Design System */
-            --theme-secondary: #E0EBFF;
+            --theme-primary: #0052FF; /* Royal Blue from Screenshot 2026-07-16 000318_3.png Design System */
+            --theme-secondary: #E0EBFF; /* Premium Light Blue */
             --theme-accent: #0043D0;
             --theme-border: #CCDFFF;
-            --theme-text: #2D3748;
+            --theme-text: #1E293B;
         }
 
-        /* 7 Cute Pastels Theme presets with Weather Blue as default */
-        .theme-strawberry {
+        /* Weather Blue Theme presets as default */
+        .theme-weather_blue {
             --neo-bg: #F2F6FC;
             --theme-primary: #0052FF;
             --theme-secondary: #E0EBFF;
@@ -53,11 +53,12 @@
             --neo-shadow-out: 8px 8px 20px #DCE3F0, -8px -8px 20px #ffffff;
             --neo-shadow-in: inset 4px 4px 12px #DCE3F0, inset -4px -4px 12px #ffffff;
             --neo-shadow-out-sm: 4px 4px 10px #E1E8F5, -4px -4px 10px #ffffff;
-            --theme-text: #2D3748;
+            --theme-text: #1E293B;
         }
 
+        /* Soft Peach Theme */
         .theme-peach {
-            --neo-bg: #FFF5EE;
+            --neo-bg: #FFF8F5;
             --theme-primary: #0052FF;
             --theme-secondary: #FFDAB9;
             --theme-accent: #FF7F50;
@@ -65,8 +66,10 @@
             --neo-shadow-out: 8px 8px 20px #FAD6C5, -8px -8px 20px #ffffff;
             --neo-shadow-in: inset 4px 4px 12px #FAD6C5, inset -4px -4px 12px #ffffff;
             --neo-shadow-out-sm: 4px 4px 10px #FAD6C5, -4px -4px 10px #ffffff;
+            --theme-text: #2D3748;
         }
 
+        /* Honey theme */
         .theme-honey {
             --neo-bg: #FFFDF0;
             --theme-primary: #0052FF;
@@ -76,8 +79,10 @@
             --neo-shadow-out: 8px 8px 20px #F3E4B8, -8px -8px 20px #ffffff;
             --neo-shadow-in: inset 4px 4px 12px #F3E4B8, inset -4px -4px 12px #ffffff;
             --neo-shadow-out-sm: 4px 4px 10px #F3E4B8, -4px -4px 10px #ffffff;
+            --theme-text: #2D3748;
         }
 
+        /* Cozy Matcha */
         .theme-matcha {
             --neo-bg: #F4FAF1;
             --theme-primary: #0052FF;
@@ -87,48 +92,28 @@
             --neo-shadow-out: 8px 8px 20px #D8EAD0, -8px -8px 20px #ffffff;
             --neo-shadow-in: inset 4px 4px 12px #D8EAD0, inset -4px -4px 12px #ffffff;
             --neo-shadow-out-sm: 4px 4px 10px #D8EAD0, -4px -4px 10px #ffffff;
+            --theme-text: #2D3748;
         }
 
-        .theme-cotton {
-            --neo-bg: #F0F8FF;
-            --theme-primary: #0052FF;
-            --theme-secondary: #ADE8F4;
-            --theme-accent: #0096C7;
-            --theme-border: #E0F7FA;
-            --neo-shadow-out: 8px 8px 20px #CEE5F6, -8px -8px 20px #ffffff;
-            --neo-shadow-in: inset 4px 4px 12px #CEE5F6, inset -4px -4px 12px #ffffff;
-            --neo-shadow-out-sm: 4px 4px 10px #CEE5F6, -4px -4px 10px #ffffff;
-        }
-
-        .theme-lavender {
-            --neo-bg: #F9F5FF;
-            --theme-primary: #0052FF;
-            --theme-secondary: #E9D5FF;
-            --theme-accent: #7E22CE;
-            --theme-border: #F3E8FF;
-            --neo-shadow-out: 8px 8px 20px #E5D5FA, -8px -8px 20px #ffffff;
-            --neo-shadow-in: inset 4px 4px 12px #E5D5FA, inset -4px -4px 12px #ffffff;
-            --neo-shadow-out-sm: 4px 4px 10px #E5D5FA, -4px -4px 10px #ffffff;
-        }
-
+        /* Dark Marshmallow */
         .theme-dark_marshmallow {
-            --neo-bg: #1E1B29;
-            --theme-primary: #BB86FC;
-            --theme-secondary: #4D446F;
+            --neo-bg: #14121F;
+            --theme-primary: #3B82F6;
+            --theme-secondary: #2C2445;
             --theme-accent: #0052FF;
-            --theme-border: #322d46;
-            --neo-shadow-out: 8px 8px 24px #09080c, -8px -8px 24px #2b273b;
-            --neo-shadow-in: inset 4px 4px 12px #09080c, inset -4px -4px 12px #2b273b;
-            --neo-shadow-out-sm: 4px 4px 10px #09080c, -4px -4px 10px #2b273b;
-            --theme-text: #e1dced;
+            --theme-border: #2C283D;
+            --neo-shadow-out: 8px 8px 24px #09080c, -8px -8px 24px #231f34;
+            --neo-shadow-in: inset 4px 4px 12px #09080c, inset -4px -4px 12px #231f34;
+            --neo-shadow-out-sm: 4px 4px 10px #09080c, -4px -4px 10px #231f34;
+            --theme-text: #E2E8F0;
         }
 
-        /* Bubble Card Styles with Soft Neumorphism */
+        /* Bubble Card Styles with Soft Neumorphism from Design System */
         .neo-card {
             background-color: var(--neo-bg);
             border: 4px solid var(--theme-border);
             box-shadow: var(--neo-shadow-out);
-            border-radius: 16px; /* Match Radius System 16-Pill from standard */
+            border-radius: 16px; /* Match Radius System 16-Pill from Screenshot 2026-07-16 000318_3.png */
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
@@ -186,7 +171,7 @@
         /* Navigation elements active style */
         .tab-active {
             box-shadow: var(--neo-shadow-in);
-            color: var(--theme-accent) !important;
+            color: var(--theme-primary) !important;
             font-weight: 800;
         }
 
@@ -201,7 +186,7 @@
 
         /* Rainbow design inspired by 10 Data Visualization of Screenshot 2026-07-16 000318_3.png */
         .rainbow-border {
-            background: linear-gradient(to right, #0052FF, #48CAE4, #72B043, #FDB813, #FF69B4, #A855F7);
+            background: linear-gradient(to right, #0052FF, #48CAE4, #72B043, #FDB813, #0052FF);
             padding: 3px;
             border-radius: 18px;
         }
@@ -212,32 +197,32 @@
         }
     </style>
 </head>
-<body class="theme-strawberry min-h-screen text-slate-700 dark:text-purple-200 pb-28" id="bodyRoot" style="background-color: var(--neo-bg);">
+<body class="theme-weather_blue min-h-screen text-slate-800 dark:text-slate-200 pb-28" id="bodyRoot" style="background-color: var(--neo-bg);">
 
     <!-- HEADER BAR -->
     <header class="sticky top-0 z-30 px-4 py-3 border-b-4 border-[var(--theme-border)] backdrop-blur-md bg-opacity-90 flex justify-between items-center max-w-md mx-auto" style="background-color: var(--neo-bg);">
         <div class="flex items-center space-x-2.5">
             <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-600 via-sky-400 to-amber-200 flex items-center justify-center text-white shadow-md cute-float">
-                <!-- Weather App Sun & Cloud icon representation -->
+                <!-- Weather App Sun & Cloud icon representation from Screenshot 2026-07-16 000318_3.png -->
                 <svg class="w-6 h-6 fill-white stroke-none" viewBox="0 0 24 24">
                     <path d="M19.36 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.64-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
                     <circle cx="12" cy="6" r="1.5" fill="none" />
                 </svg>
             </div>
             <div>
-                <h1 class="text-base font-black tracking-wide text-blue-600 dark:text-purple-300" style="font-family: 'Fredoka';">
+                <h1 class="text-base font-black tracking-wide text-[#0052FF] dark:text-blue-400" style="font-family: 'Fredoka';">
                     GradTrack Trimester 🌤️
-                    <span class="px-2 py-0.5 text-[9px] bg-blue-50 dark:bg-purple-950 text-blue-600 dark:text-purple-300 rounded-full font-bold">4 ปี 3 เทอม</span>
+                    <span class="px-2 py-0.5 text-[9px] bg-blue-100 dark:bg-blue-950 text-[#0052FF] dark:text-blue-300 rounded-full font-bold">4 ปี 3 เทอม</span>
                 </h1>
                 <p class="text-[10px] opacity-70">แอปพยากรณ์โครงสร้างเกรด สีกระชับฟ้าสากล</p>
             </div>
         </div>
 
         <!-- Quick Settings Palette Cycle Switcher -->
-        <button id="themeToggleBtn" onclick="cycleThemeStyle()" class="p-2.5 neo-btn text-blue-500 hover:text-blue-600 flex items-center justify-center">
+        <button id="themeToggleBtn" onclick="cycleThemeStyle()" class="p-2.5 neo-btn text-[#0052FF] hover:text-[#0043D0] flex items-center justify-center">
             <!-- Sparkles SVG icon -->
-            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
             </svg>
         </button>
     </header>
@@ -249,13 +234,13 @@
         <section class="neo-card p-4 bg-white/60 dark:bg-black/20">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-300 to-amber-300 text-white flex items-center justify-center font-bold text-lg cute-float">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-sky-300 text-white flex items-center justify-center font-bold text-lg cute-float">
                         🐱
                     </div>
                     <div>
                         <!-- Display Student State -->
                         <div id="studentDisplayArea">
-                            <h2 id="dispStudentName" class="text-sm font-black text-blue-600 dark:text-purple-300">สมชาย ใจดี 🧸</h2>
+                            <h2 id="dispStudentName" class="text-sm font-black text-[#0052FF] dark:text-blue-300">สมชาย ใจดี 🧸</h2>
                             <p id="dispStudentId" class="text-[10px] opacity-60 font-mono tracking-wider">รหัสประจำตัว: 660910901</p>
                         </div>
                         <!-- Editing Student State -->
@@ -265,7 +250,7 @@
                         </div>
                     </div>
                 </div>
-                <button id="editStudentBtn" onclick="toggleEditStudent()" class="px-3 py-2 neo-btn text-[10px] font-bold text-slate-600 dark:text-purple-300 flex items-center space-x-1">
+                <button id="editStudentBtn" onclick="toggleEditStudent()" class="px-3 py-2 neo-btn text-[10px] font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
                     <span id="editBtnText">แก้ไขประวัติ</span>
                 </button>
             </div>
@@ -275,53 +260,53 @@
         <div id="view-dashboard" class="space-y-4 tab-view">
             <!-- CUMULATIVE GPA & ACADEMIC EVALUATIONS (With rainbow gradient border) -->
             <div class="rainbow-border shadow-lg">
-                <div class="neo-card p-6 text-center relative overflow-hidden bg-gradient-to-br from-white via-blue-50/10 to-amber-50/10 dark:from-[#1E1B29] dark:via-[#1E1B29]/80 !border-0">
-                    <p class="text-[11px] uppercase font-extrabold text-blue-500 tracking-wider flex items-center justify-center gap-1">
+                <div class="neo-card p-6 text-center relative overflow-hidden bg-gradient-to-br from-white via-blue-50/10 to-amber-50/10 dark:from-[#14121F] dark:via-[#14121F]/80 !border-0">
+                    <p class="text-[11px] uppercase font-extrabold text-[#0052FF] tracking-wider flex items-center justify-center gap-1">
                         <span>🌤️ คะแนนรวมสะสมปัจจุบัน (GPA)</span>
                     </p>
-                    <div class="text-[32px] font-black text-blue-600 dark:text-purple-300 tracking-tight my-2.5 flex items-baseline justify-center" style="font-family: 'Inter';">
+                    <div class="text-[32px] font-black text-[#0052FF] dark:text-blue-300 tracking-tight my-2.5 flex items-baseline justify-center" style="font-family: 'Inter';">
                         <span id="cumGPA">0.00</span>
                         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 ml-1.5">/ 4.00</span>
                     </div>
 
                     <!-- Needle Temperature-Style Range Indicator matching '10 Data Visualization' in design system screenshot -->
                     <div class="w-full max-w-[200px] mx-auto mb-4">
-                        <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-red-400 via-amber-300 via-green-300 to-blue-500 relative">
+                        <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-red-400 via-amber-300 via-green-300 to-[#0052FF] relative">
                             <!-- Needle pointer indicator -->
-                            <div id="gpaNeedlePointer" class="w-4 h-4 rounded-full bg-white border-3 border-blue-600 absolute -top-1 shadow-md -ml-2 transition-all duration-500" style="left: 0%"></div>
+                            <div id="gpaNeedlePointer" class="w-4 h-4 rounded-full bg-white border-3 border-[#0052FF] absolute -top-1 shadow-md -ml-2 transition-all duration-500" style="left: 0%"></div>
                         </div>
                     </div>
 
                     <!-- Academic Status Badge and Honors Badge -->
                     <div class="flex flex-col gap-2 items-center mt-3">
-                        <span id="statusBadge" class="px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-blue-100/50 text-blue-600 dark:bg-purple-950 dark:text-purple-300 border border-blue-200/50">
+                        <span id="statusBadge" class="px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0052FF] dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/50">
                             สถานภาพ: กำลังวิเคราะห์ข้อมูล... 🌱
                         </span>
-                        <span id="honorsBadge" class="px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-amber-100/50 text-amber-600 dark:bg-purple-950/40 dark:text-amber-300 border border-amber-200/50">
+                        <span id="honorsBadge" class="px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0052FF] dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200/50">
                             สิทธิ์พยากรณ์เกียรตินิยม: -
                         </span>
                     </div>
 
                     <!-- Overall GPA detail matrix -->
-                    <div class="grid grid-cols-2 gap-3 mt-6 pt-5 border-t-2 border-blue-100/40 dark:border-purple-900/60">
+                    <div class="grid grid-cols-2 gap-3 mt-6 pt-5 border-t-2 border-blue-100/40 dark:border-blue-900/40">
                         <div class="text-center">
                             <p class="text-[10px] opacity-70">🎒 เก็บสะสมน้อนกิตได้แล้ว</p>
-                            <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100" id="statTotalCredits">0 / 133</p>
+                            <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100 font-mono" id="statTotalCredits">0 / 133</p>
                         </div>
-                        <div class="text-center border-l-2 border-blue-100/40 dark:border-purple-900/60">
+                        <div class="text-center border-l-2 border-blue-100/40 dark:border-blue-900/40">
                             <p class="text-[10px] opacity-70">🧁 น้อนกิตที่ต้องตามหาเพิ่ม</p>
-                            <p class="text-sm font-extrabold text-blue-500" id="statRemainingCredits">133</p>
+                            <p class="text-sm font-extrabold text-[#0052FF] dark:text-blue-400 font-mono" id="statRemainingCredits">133</p>
                         </div>
                     </div>
 
                     <!-- Complete Program Bar -->
                     <div class="mt-5 text-left">
                         <div class="flex justify-between text-[11px] font-bold mb-1.5">
-                            <span class="text-slate-600 dark:text-purple-300">🪄 แถบพลังงานความสำเร็จหลักสูตร 4 ปี</span>
-                            <span class="text-blue-500 font-bold" id="statProgressPercent">0%</span>
+                            <span class="text-slate-600 dark:text-slate-300">🪄 แถบพลังงานความสำเร็จหลักสูตร 4 ปี</span>
+                            <span class="text-[#0052FF] font-bold font-mono" id="statProgressPercent">0%</span>
                         </div>
                         <div class="h-4.5 neo-progress-track p-1 overflow-hidden">
-                            <div id="statProgressBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-300 to-amber-300 transition-all duration-500" style="width: 0%"></div>
+                            <div id="statProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#0052FF] via-sky-400 to-amber-300 transition-all duration-500" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
@@ -329,25 +314,25 @@
 
             <!-- HONORS CHECKLIST CARD -->
             <div class="neo-card p-5 space-y-4">
-                <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider flex items-center justify-between">
+                <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider flex items-center justify-between">
                     <span>🌸 เช็กเกณฑ์รางวัลเกียรตินิยม 🌸</span>
-                    <span class="text-blue-400">♥</span>
+                    <span class="text-[#0052FF]">♥</span>
                 </h3>
                 <div class="space-y-2.5 text-xs">
                     <div class="flex items-center justify-between p-2.5 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-purple-300">1. เกรดเฉลี่ยตรงตามเกณฑ์ (≥ 3.25)</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">1. เกรดเฉลี่ยตรงตามเกณฑ์ (≥ 3.25)</span>
                         <span id="honorGpaCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2.5 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-purple-300">2. ไม่เคยติดน้อนเกรด F</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">2. ไม่เคยติดน้อนเกรด F</span>
                         <span id="honorNoFCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2.5 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-purple-300">3. จบการศึกษาภายในเวลา 4 ปี</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">3. จบการศึกษาภายในเวลา 4 ปี</span>
                         <span id="honorTimeCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2.5 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-purple-300">4. ไม่มีประวัติลงทะเบียนเรียนซ้ำ (เพื่อแก้เกรด)</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">4. ไม่มีประวัติลงทะเบียนเรียนซ้ำ (เพื่อแก้เกรด)</span>
                         <span id="honorNoRepeatCheck" class="font-bold">-</span>
                     </div>
                 </div>
@@ -356,19 +341,19 @@
             <!-- CURRICULUM CHECKLIST MINI CARD -->
             <div class="neo-card p-5 space-y-4">
                 <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider">แผนที่น้อนกิตรายหมวดพาสเทล</h3>
-                    <button onclick="switchTab('curriculum')" class="text-[10px] font-black text-blue-500 flex items-center">ดูย่อยกระจุ๋มกระจิ๋ม &rarr;</button>
+                    <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider">แผนที่น้อนกิตรายหมวดพาสเทล</h3>
+                    <button onclick="switchTab('curriculum')" class="text-[10px] font-black text-[#0052FF] dark:text-blue-300 flex items-center">ดูย่อยกระจุ๋มกระจิ๋ม &rarr;</button>
                 </div>
                 
-                <div class="space-y-3.5 text-xs font-bold text-slate-600 dark:text-purple-300">
+                <div class="space-y-3.5 text-xs font-bold text-slate-600 dark:text-slate-300">
                     <!-- Gen Ed Bar -->
                     <div>
                         <div class="flex justify-between mb-1">
                             <span>🌸 หมวดศึกษาทั่วไปสุดสนุก (Gen Ed)</span>
-                            <span id="genEdMiniText" class="opacity-80">0 / 33 นก.</span>
+                            <span id="genEdMiniText" class="opacity-80 font-mono">0 / 33 นก.</span>
                         </div>
                         <div class="h-3 neo-progress-track overflow-hidden p-0.5">
-                            <div id="genEdMiniBar" class="h-full rounded-full bg-blue-500" style="width: 0%"></div>
+                            <div id="genEdMiniBar" class="h-full rounded-full bg-[#0052FF]" style="width: 0%"></div>
                         </div>
                     </div>
 
@@ -376,7 +361,7 @@
                     <div>
                         <div class="flex justify-between mb-1">
                             <span>🧸 กลุ่มวิชาแกนหลักอบอุ่น (Core Courses)</span>
-                            <span id="coreMiniText" class="opacity-80">0 / 27 นก.</span>
+                            <span id="coreMiniText" class="opacity-80 font-mono">0 / 27 นก.</span>
                         </div>
                         <div class="h-3 neo-progress-track overflow-hidden p-0.5">
                             <div id="coreMiniBar" class="h-full rounded-full bg-amber-400" style="width: 0%"></div>
@@ -387,7 +372,7 @@
                     <div>
                         <div class="flex justify-between mb-1">
                             <span>🪐 กลุ่มวิชาเฉพาะทางสุดแกร่ง (Major)</span>
-                            <span id="majorMiniText" class="opacity-80">0 / 67 นก.</span>
+                            <span id="majorMiniText" class="opacity-80 font-mono">0 / 67 นก.</span>
                         </div>
                         <div class="h-3 neo-progress-track overflow-hidden p-0.5">
                             <div id="majorMiniBar" class="h-full rounded-full bg-sky-400" style="width: 0%"></div>
@@ -398,7 +383,7 @@
                     <div>
                         <div class="flex justify-between mb-1">
                             <span>🍦 หมวดวิชาเลือกเสรีพัฟเฟิล (Free Elective)</span>
-                            <span id="freeMiniText" class="opacity-80">0 / 6 นก.</span>
+                            <span id="freeMiniText" class="opacity-80 font-mono">0 / 6 นก.</span>
                         </div>
                         <div class="h-3 neo-progress-track overflow-hidden p-0.5">
                             <div id="freeMiniBar" class="h-full rounded-full bg-purple-400" style="width: 0%"></div>
@@ -413,7 +398,7 @@
             <!-- Planner filter controllers -->
             <div class="neo-card p-4 space-y-4">
                 <div>
-                    <label class="text-[11px] font-black block mb-2 text-blue-500 dark:text-purple-300 uppercase tracking-wide">🐰 เลเลือกระดับชั้นปีการศึกษา (ล็อกสูงสุดแค่ 4 ปี)</label>
+                    <label class="text-[11px] font-black block mb-2 text-[#0052FF] dark:text-blue-300 uppercase tracking-wide">🐰 เลเลือกระดับชั้นปีการศึกษา (ล็อกสูงสุดแค่ 4 ปี)</label>
                     <div class="grid grid-cols-4 gap-2">
                         <button onclick="setFilterYear(1)" id="yBtn-1" class="py-2.5 text-xs font-bold rounded-2xl neo-btn">ปี 1 🧸</button>
                         <button onclick="setFilterYear(2)" id="yBtn-2" class="py-2.5 text-xs font-bold rounded-2xl neo-btn">ปี 2 🧸</button>
@@ -423,7 +408,7 @@
                 </div>
 
                 <div>
-                    <label class="text-[11px] font-black block mb-2 text-blue-500 dark:text-purple-300 uppercase tracking-wide">🌸 เลือกภาคเรียน (3 เทอมหลัก)</label>
+                    <label class="text-[11px] font-black block mb-2 text-[#0052FF] dark:text-blue-300 uppercase tracking-wide">🌸 เลือกภาคเรียน (3 เทอมหลัก)</label>
                     <div class="grid grid-cols-3 gap-2">
                         <button onclick="setFilterSemester('1')" id="sBtn-1" class="py-2.5 text-xs font-bold rounded-2xl neo-btn">เทอม 1 🍂</button>
                         <button onclick="setFilterSemester('2')" id="sBtn-2" class="py-2.5 text-xs font-bold rounded-2xl neo-btn">เทอม 2 🌸</button>
@@ -435,22 +420,22 @@
             <!-- Specific Semester Stats Card -->
             <div class="neo-card p-4 bg-gradient-to-tr from-blue-400/15 to-amber-400/15 border-2 border-blue-200/50 flex items-center justify-between">
                 <div>
-                    <h3 class="font-extrabold text-xs text-blue-600 dark:text-purple-300" id="semStatsTitle">ชั้นปีที่ 1 เทอม 1</h3>
+                    <h3 class="font-extrabold text-xs text-[#0052FF] dark:text-blue-300" id="semStatsTitle">ชั้นปีที่ 1 เทอม 1</h3>
                     <p class="text-[10px] opacity-70 mt-0.5">รวมวิชาแสนพยายามประจำเทอมนี้</p>
                 </div>
                 <div class="text-right">
-                    <p class="text-[9px] uppercase opacity-50 font-bold">GPA เทอมนี้</p>
-                    <p class="text-2xl font-black text-blue-500 dark:text-pink-300" id="semStatsGPA" style="font-family: 'Fredoka';">0.00</p>
+                    <p class="text-[9px] uppercase opacity-50 font-bold font-mono">GPA เทอมนี้</p>
+                    <p class="text-2xl font-black text-[#0052FF] dark:text-blue-400 font-mono" id="semStatsGPA" style="font-family: 'Fredoka';">0.00</p>
                 </div>
             </div>
 
             <!-- Add course trigger button -->
             <div class="flex items-center justify-between py-1">
                 <h4 class="text-xs font-black uppercase tracking-wider opacity-60">รายวิชาในกระเป๋าเป้</h4>
-                <button onclick="openCourseModal()" class="px-3.5 py-2 bg-gradient-to-r from-blue-500 via-sky-400 to-amber-400 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 shadow-md active:scale-95">
+                <button onclick="openCourseModal()" class="px-3.5 py-2 bg-gradient-to-r from-[#0052FF] via-sky-400 to-blue-400 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 shadow-md active:scale-95">
                     <!-- Plus Icon -->
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>เพิ่มวิชาเทอมนี้ 🎒</span>
                 </button>
@@ -465,86 +450,86 @@
         <!-- VIEW: 3. CURRICULUM AUTOMATIC CHECKLIST -->
         <div id="view-curriculum" class="space-y-4 tab-view hidden">
             <div class="neo-card p-4">
-                <h3 class="text-xs font-extrabold text-blue-500 dark:text-purple-300">ตรวจสอบโครงสร้างวิชาสะสมละเอียด 🗂️</h3>
+                <h3 class="text-xs font-extrabold text-[#0052FF] dark:text-blue-300">ตรวจสอบโครงสร้างวิชาสะสมละเอียด 🗂️</h3>
                 <p class="text-[11px] opacity-70">ระบบอัจฉริยะจะช่วยตรวจสอบสัดส่วนตามเกณฑ์สำเร็จการศึกษา 133 หน่วยกิตนะฮับ</p>
             </div>
 
             <!-- หมวดศึกษาทั่วไป -->
             <div class="neo-card p-5 space-y-4">
-                <h4 class="text-xs font-black uppercase tracking-wider text-blue-500 flex justify-between items-center">
+                <h4 class="text-xs font-black uppercase tracking-wider text-[#0052FF] dark:text-blue-300 flex justify-between items-center">
                     <span>🌸 หมวดศึกษาทั่วไป (ต้องการ 33 นก.)</span>
                     <span id="genEdStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 
                 <div class="space-y-3 text-[11px] font-bold">
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.1 กลุ่มวิชาภาษาไทย (ต้องการ 3 นก.)</span>
-                            <span id="sub-gen_ed_thai" class="font-bold">0 / 3 นก.</span>
+                            <span id="sub-gen_ed_thai" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_thai" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_thai" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.2 กลุ่มต่างประเทศสุดอินเตอร์ (ต้องการ 6 นก.)</span>
-                            <span id="sub-gen_ed_foreign" class="font-bold">0 / 6 นก.</span>
+                            <span id="sub-gen_ed_foreign" class="font-bold font-mono">0 / 6 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_foreign" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_foreign" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.3 กลุ่มวิทย์น่ารู้และนวัตกรรม (ต้องการ 3 นก.)</span>
-                            <span id="sub-gen_ed_sci" class="font-bold">0 / 3 นก.</span>
+                            <span id="sub-gen_ed_sci" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_sci" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_sci" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.4 กลุ่มเลขวิเศษพาสเทล (ต้องการ 3 นก.)</span>
-                            <span id="sub-gen_ed_math" class="font-bold">0 / 3 นก.</span>
+                            <span id="sub-gen_ed_math" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_math" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_math" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.5 กลุ่มสังคมและรอยยิ้มคนเก่ง (ต้องการ 3 นก.)</span>
-                            <span id="sub-gen_ed_social" class="font-bold">0 / 3 นก.</span>
+                            <span id="sub-gen_ed_social" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_social" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_social" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
                             <span>1.6 กลุ่มมนุษยศาสตร์แสนอ่อนโยน (ต้องการ 3 นก.)</span>
-                            <span id="sub-gen_ed_humanities" class="font-bold">0 / 3 นก.</span>
+                            <span id="sub-gen_ed_humanities" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_humanities" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_humanities" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset bg-blue-500/5">
-                        <div class="flex justify-between font-semibold mb-1 text-blue-700 dark:text-purple-300">
+                        <div class="flex justify-between font-semibold mb-1 text-blue-700 dark:text-blue-300">
                             <span>1.7 ส่วนเลือกสะสมเพิ่มเติมให้ครบเกณฑ์ (12 นก.)</span>
-                            <span id="sub-gen_ed_other" class="font-bold">0 / 12 นก.</span>
+                            <span id="sub-gen_ed_other" class="font-bold font-mono">0 / 12 นก.</span>
                         </div>
                         <p class="text-[9px] opacity-65 mb-1.5 font-normal">หากน้อนเกรดผ่านวิชาศึกษาทั่วไปส่วนเกินจะไหลมารวมสะสมตรงนี้อัตโนมัตินะหมี</p>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div id="bar-gen_ed_other" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+                            <div id="bar-gen_ed_other" class="h-full bg-[#0052FF] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
@@ -552,15 +537,15 @@
 
             <!-- กลุ่มวิชาแกน -->
             <div class="neo-card p-5 space-y-4">
-                <h4 class="text-xs font-black uppercase tracking-wider text-blue-500 flex justify-between items-center">
+                <h4 class="text-xs font-black uppercase tracking-wider text-[#0052FF] dark:text-blue-300 flex justify-between items-center">
                     <span>🧸 กลุ่มวิชาแกนหลักอบอุ่น (ต้องการ 27 นก.)</span>
                     <span id="coreStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3.5 text-xs font-bold">
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
                             <span>วิชาแกนหลักบังคับสาขา</span>
-                            <span id="sub-core" class="font-bold">0 / 27 นก.</span>
+                            <span id="sub-core" class="font-bold font-mono">0 / 27 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div id="bar-core" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
@@ -571,15 +556,15 @@
 
             <!-- กลุ่มวิชาเฉพาะ -->
             <div class="neo-card p-5 space-y-4">
-                <h4 class="text-xs font-black uppercase tracking-wider text-blue-500 flex justify-between items-center">
+                <h4 class="text-xs font-black uppercase tracking-wider text-[#0052FF] dark:text-blue-300 flex justify-between items-center">
                     <span>🪐 หมวดวิชาเฉพาะสุดแกร่ง (ต้องการ 67 นก.)</span>
                     <span id="majorStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3 text-xs font-bold">
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
                             <span>กลุ่มวิชาชีพบังคับฮีโร่ตัวน้อย (ต้องการ 52 นก.)</span>
-                            <span id="sub-major_compulsory" class="font-bold">0 / 52 นก.</span>
+                            <span id="sub-major_compulsory" class="font-bold font-mono">0 / 52 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div id="bar-major_compulsory" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
@@ -587,9 +572,9 @@
                     </div>
 
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
                             <span>กลุ่มวิชาชีพเลือกเปิดโลกกว้าง (ต้องการ 15 นก.)</span>
-                            <span id="sub-major_elective" class="font-bold">0 / 15 นก.</span>
+                            <span id="sub-major_elective" class="font-bold font-mono">0 / 15 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div id="bar-major_elective" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
@@ -600,15 +585,15 @@
 
             <!-- หมวดเลือกเสรี -->
             <div class="neo-card p-5 space-y-4">
-                <h4 class="text-xs font-black uppercase tracking-wider text-blue-500 flex justify-between items-center">
+                <h4 class="text-xs font-black uppercase tracking-wider text-[#0052FF] dark:text-blue-300 flex justify-between items-center">
                     <span>🍦 เลือกเสรีพัฟเฟิล (ต้องการ 6 นก.)</span>
                     <span id="freeStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3.5 text-xs font-bold">
                     <div class="p-3 rounded-2xl neo-btn-inset">
-                        <div class="flex justify-between mb-1 text-slate-600 dark:text-purple-300">
+                        <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
                             <span>วิชาเลือกเสรีสะสมอิสระ</span>
-                            <span id="sub-free_elective" class="font-bold">0 / 6 นก.</span>
+                            <span id="sub-free_elective" class="font-bold font-mono">0 / 6 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div id="bar-free_elective" class="h-full bg-purple-400 transition-all duration-300" style="width: 0%"></div>
@@ -622,11 +607,11 @@
         <div id="view-tracker" class="space-y-4 tab-view hidden">
             <!-- GPA SVG LINE CHART -->
             <div class="neo-card p-5">
-                <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider mb-4 flex items-center">
-                    <svg class="w-4.5 h-4.5 mr-1.5 text-blue-500 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider mb-4 flex items-center">
+                    <svg class="w-4.5 h-4.5 mr-1.5 text-[#0052FF] animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
                     </svg>
-                    กราฟแนวโน้มเกรดสีสันสายรุ้ง (สูงสุด 4 ปี) 🌈
+                    กราฟแนวโน้มเกรดสีน้ำเงินพาสเทล (สูงสุด 4 ปี) 🌤️
                 </h3>
 
                 <!-- SVG Draw -->
@@ -639,7 +624,7 @@
 
             <!-- SEMESTER MATRIX LIST -->
             <div class="neo-card p-5 space-y-3">
-                <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider">ตารางวิเคราะห์ผลการเรียนรายภาคการเรียน</h3>
+                <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider">ตารางวิเคราะห์ผลการเรียนรายภาคการเรียน</h3>
                 <div id="semesterSummaryBreakdown" class="space-y-2 text-xs">
                     <!-- Injected dynamically -->
                 </div>
@@ -650,40 +635,32 @@
         <div id="view-settings" class="space-y-4 tab-view hidden">
             <!-- Themes Panel -->
             <div class="neo-card p-5 space-y-4">
-                <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider flex items-center">
-                    <svg class="w-4.5 h-4.5 mr-1.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider flex items-center">
+                    <svg class="w-4.5 h-4.5 mr-1.5 text-[#0052FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                     </svg>
                     ตู้เสื้อผ้าธีมสียอดฮิตพาสเทล 🎀
                 </h3>
 
                 <div class="space-y-3">
-                    <button onclick="setThemeStyle('strawberry')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">บลูสกายพยากรณ์ 🌤️ (เริ่มต้น)</span>
+                    <button onclick="setThemeStyle('weather_blue')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">บลูสกายพยากรณ์ 🌤️ (เริ่มต้น)</span>
                         <span class="w-5 h-5 rounded-full border-2 border-white bg-[#0052FF]"></span>
                     </button>
                     <button onclick="setThemeStyle('peach')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">พีชครีมพาสเทล 🍑✨</span>
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">พีชครีมพาสเทล 🍑✨</span>
                         <span class="w-5 h-5 rounded-full border-2 border-white bg-[#FFA07A]"></span>
                     </button>
                     <button onclick="setThemeStyle('honey')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">ฮันนี่แบร์แสนหวาน 🧸💛</span>
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">ฮันนี่แบร์แสนหวาน 🧸💛</span>
                         <span class="w-5 h-5 rounded-full border-2 border-white bg-[#FDB813]"></span>
                     </button>
                     <button onclick="setThemeStyle('matcha')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">มัทฉะโมจิเคี้ยวหนึบ 🍡💚</span>
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">มัทฉะโมจิเคี้ยวหนึบ 🍡💚</span>
                         <span class="w-5 h-5 rounded-full border-2 border-white bg-[#72B043]"></span>
                     </button>
-                    <button onclick="setThemeStyle('cotton')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">บลูคอตตอนแคนดี้ ☁️💙</span>
-                        <span class="w-5 h-5 rounded-full border-2 border-white bg-[#48CAE4]"></span>
-                    </button>
-                    <button onclick="setThemeStyle('lavender')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">ลาเวนเดอร์ชวนฝัน 🔮💜</span>
-                        <span class="w-5 h-5 rounded-full border-2 border-white bg-[#A855F7]"></span>
-                    </button>
                     <button onclick="setThemeStyle('dark_marshmallow')" class="w-full p-3 rounded-2xl flex items-center justify-between neo-btn">
-                        <span class="text-xs font-extrabold text-slate-700 dark:text-purple-300">มาร์ชแมลโลว์ราตรี 🌌🖤</span>
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">มาร์ชแมลโลว์ราตรี 🌌🖤</span>
                         <span class="w-5 h-5 rounded-full border-2 border-white bg-[#BB86FC]"></span>
                     </button>
                 </div>
@@ -691,13 +668,13 @@
 
             <!-- SIMULATED CONTROLS -->
             <div class="neo-card p-5 space-y-4">
-                <h3 class="text-xs font-black text-blue-500 dark:text-purple-300 uppercase tracking-wider">กล่องความทรงจำน้อนหมีโพลา 🧸</h3>
+                <h3 class="text-xs font-black text-[#0052FF] dark:text-blue-300 uppercase tracking-wider">กล่องความทรงจำน้อนหมีโพลา 🧸</h3>
                 <p class="text-[11px] opacity-70 leading-relaxed">
                     จัดการล้างประวัติการเรียนทั้งหมดเพื่อจัดแผนใหม่ หรือดึงตัวอย่างรายวิชากลับคืนสู่ตาราง 4 ปีการศึกษาได้ทันทีครับ
                 </p>
 
                 <div class="space-y-2">
-                    <button onclick="restoreInitialMockData()" class="w-full py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-2xl text-xs font-bold border-2 border-blue-200 shadow-sm">
+                    <button onclick="restoreInitialMockData()" class="w-full py-2.5 bg-blue-100 dark:bg-blue-950/40 hover:bg-blue-200 text-[#0052FF] rounded-2xl text-xs font-bold border-2 border-blue-200 dark:border-blue-900/60 shadow-sm">
                         ดึงวิชาสะสม 4 ปี 3 เทอมจำลองกลับมา
                     </button>
                     <button onclick="confirmWipeAllData()" class="w-full py-2.5 bg-red-100 hover:bg-red-200 text-red-600 rounded-2xl text-xs font-bold border-2 border-red-200 shadow-sm">
@@ -713,15 +690,15 @@
     <div id="courseModal" class="fixed inset-0 bg-black/40 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-sm neo-card p-6 overflow-y-auto max-h-[90vh]">
             <div class="flex justify-between items-center mb-4">
-                <h3 id="modalTitle" class="font-black text-sm text-blue-500">บรรจุวิชาเรียนใหม่ 🎒</h3>
+                <h3 id="modalTitle" class="font-black text-sm text-[#0052FF]">บรรจุวิชาเรียนใหม่ 🎒</h3>
                 <button onclick="closeCourseModal()" class="p-1.5 rounded-full neo-btn text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
-            <form id="courseForm" onsubmit="saveCourse(event)" class="space-y-4 text-xs font-bold text-slate-600 dark:text-purple-300">
+            <form id="courseForm" onsubmit="saveCourse(event)" class="space-y-4 text-xs font-bold text-slate-600 dark:text-slate-300">
                 <input type="hidden" id="formCourseId">
                 
                 <div>
@@ -749,7 +726,7 @@
 
                     <div>
                         <label class="block mb-1 opacity-80">น้อนเกรดที่ได้รับ 🍰</label>
-                        <select id="formCourseGrade" class="w-full p-2.5 neo-input font-bold text-blue-500">
+                        <select id="formCourseGrade" class="w-full p-2.5 neo-input font-bold text-[#0052FF]">
                             <option value="A">A</option>
                             <option value="B+">B+</option>
                             <option value="B">B</option>
@@ -822,7 +799,7 @@
 
                 <div class="pt-2 flex space-x-2">
                     <button type="button" onclick="closeCourseModal()" class="flex-1 py-2.5 neo-btn text-slate-500 font-bold">ยกเลิกงับ</button>
-                    <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-blue-500 to-sky-400 text-white rounded-xl font-bold shadow-md">จดข้อมูลวิชา 🎒</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-[#0052FF] to-sky-400 text-white rounded-xl font-bold shadow-md">จดข้อมูลวิชา 🎒</button>
                 </div>
             </form>
         </div>
@@ -831,15 +808,15 @@
     <!-- CUSTOM DIALOG ALERT MODAL (100% compliant, replaces standard alert) -->
     <div id="noticeModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-xs neo-card p-5 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-blue-100 dark:bg-purple-950 text-blue-500 animate-bounce">
+            <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-blue-100 dark:bg-blue-950 text-[#0052FF] animate-bounce">
                 <!-- Smile icon -->
                 <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
-            <h4 class="font-extrabold text-blue-500 text-sm">กล่องจดหมายของน้อนหมี 🐾</h4>
-            <p id="noticeModalMessage" class="text-xs text-slate-700 dark:text-purple-300 leading-relaxed font-semibold">เรียบร้อยแล้ว</p>
-            <button onclick="closeNoticeModal()" class="w-full py-2.5 bg-gradient-to-r from-blue-500 to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">รับทราบแล้วฮะ! ✨</button>
+            <h4 class="font-extrabold text-[#0052FF] text-sm">กล่องจดหมายของน้อนหมี 🐾</h4>
+            <p id="noticeModalMessage" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-semibold">เรียบร้อยแล้ว</p>
+            <button onclick="closeNoticeModal()" class="w-full py-2.5 bg-gradient-to-r from-[#0052FF] to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">รับทราบแล้วฮะ! ✨</button>
         </div>
     </div>
 
@@ -848,15 +825,15 @@
         <div class="w-full max-w-xs neo-card p-5 text-center space-y-4">
             <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-amber-100 dark:bg-amber-950 text-amber-500 animate-pulse">
                 <!-- Help icon -->
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
             <h4 class="font-extrabold text-amber-500 text-sm">น้อนหมีขอถามหน่อยน้า.. 💭</h4>
-            <p id="confirmModalMessage" class="text-xs text-slate-700 dark:text-purple-300 leading-relaxed font-semibold">คุณหมีต้องการลบวิชานี้จริงหรืองับ?</p>
+            <p id="confirmModalMessage" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-semibold">คุณหมีต้องการลบวิชานี้จริงหรืองับ?</p>
             <div class="flex space-x-2">
                 <button onclick="closeConfirmModal(false)" class="flex-1 py-2.5 neo-btn text-slate-500 font-bold text-xs">ยกเลิกก่อนนะ</button>
-                <button onclick="closeConfirmModal(true)" class="flex-1 py-2.5 bg-gradient-to-r from-blue-500 to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">ตกลงฮับ! 👍</button>
+                <button onclick="closeConfirmModal(true)" class="flex-1 py-2.5 bg-gradient-to-r from-[#0052FF] to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">ตกลงฮับ! 👍</button>
             </div>
         </div>
     </div>
@@ -867,42 +844,42 @@
             
             <button onclick="switchTab('dashboard')" id="tabBtn-dashboard" class="flex flex-col items-center justify-center space-y-1">
                 <!-- Pie chart icon -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
                 </svg>
                 <span>ภาพรวม 🍭</span>
             </button>
 
             <button onclick="switchTab('planner')" id="tabBtn-planner" class="flex flex-col items-center justify-center space-y-1">
                 <!-- Calendar icon -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
                 <span>จัดวิชาเรียน 🪄</span>
             </button>
 
             <button onclick="switchTab('curriculum')" id="tabBtn-curriculum" class="flex flex-col items-center justify-center space-y-1">
                 <!-- Book open icon -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                 </svg>
                 <span>ตำราสะสม 🧸</span>
             </button>
 
             <button onclick="switchTab('tracker')" id="tabBtn-tracker" class="flex flex-col items-center justify-center space-y-1">
                 <!-- Trending up icon -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
                 <span>แนวโน้มเกรด 🌸</span>
             </button>
 
             <button onclick="switchTab('settings')" id="tabBtn-settings" class="flex flex-col items-center justify-center space-y-1">
                 <!-- Settings/Palette icon -->
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
                 <span>ตู้เสื้อผ้าสี 🎀</span>
             </button>
@@ -925,14 +902,14 @@
                     osc.type = 'sine';
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.frequency.setValueAtTime(220, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
-                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(260, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
                     osc.start();
-                    osc.stop(ctx.currentTime + 0.1);
+                    osc.stop(ctx.currentTime + 0.08);
                 } else if (type === 'sparkle') {
-                    const notes = [800, 1100, 1400];
+                    const notes = [880, 1200, 1400];
                     notes.forEach((freq, i) => {
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
@@ -940,13 +917,13 @@
                         osc.connect(gain);
                         gain.connect(ctx.destination);
                         osc.frequency.setValueAtTime(freq, ctx.currentTime + (i * 0.04));
-                        gain.gain.setValueAtTime(0.08, ctx.currentTime + (i * 0.04));
+                        gain.gain.setValueAtTime(0.06, ctx.currentTime + (i * 0.04));
                         gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (i * 0.04) + 0.08);
                         osc.start(ctx.currentTime + (i * 0.04));
                         osc.stop(ctx.currentTime + (i * 0.04) + 0.08);
                     });
                 } else if (type === 'success') {
-                    const notes = [330, 440, 550, 660, 880];
+                    const notes = [350, 440, 550, 660, 880];
                     notes.forEach((freq, idx) => {
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
@@ -954,10 +931,10 @@
                         osc.connect(gain);
                         gain.connect(ctx.destination);
                         osc.frequency.setValueAtTime(freq, ctx.currentTime + (idx * 0.05));
-                        gain.gain.setValueAtTime(0.08, ctx.currentTime + (idx * 0.05));
-                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx * 0.05) + 0.3);
+                        gain.gain.setValueAtTime(0.06, ctx.currentTime + (idx * 0.05));
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx * 0.05) + 0.28);
                         osc.start(ctx.currentTime + (idx * 0.05));
-                        osc.stop(ctx.currentTime + (idx * 0.05) + 0.35);
+                        osc.stop(ctx.currentTime + (idx * 0.05) + 0.3);
                     });
                 } else if (type === 'trash') {
                     const osc = ctx.createOscillator();
@@ -965,12 +942,12 @@
                     osc.type = 'sawtooth';
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.frequency.setValueAtTime(350, ctx.currentTime);
-                    osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.15);
-                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                    osc.frequency.setValueAtTime(320, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(90, ctx.currentTime + 0.14);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
                     osc.start();
-                    osc.stop(ctx.currentTime + 0.15);
+                    osc.stop(ctx.currentTime + 0.14);
                 }
             } catch (e) {
                 console.log("Cute Sound Player Loaded.");
@@ -1002,7 +979,7 @@
 
         // System state variables
         let courses = [];
-        let studentInfo = { name: "น้อนสมชาย รักดี 🧸", studentId: "660910901", theme: "strawberry" };
+        let studentInfo = { name: "น้อนสมชาย รักดี 🧸", studentId: "660910901", theme: "weather_blue" };
         let activeTab = "dashboard";
         let filterYear = 1;
         let filterSemester = "1";
@@ -1044,7 +1021,7 @@
         }
 
         function cycleThemeStyle() {
-            const themes = ['strawberry', 'peach', 'honey', 'matcha', 'cotton', 'lavender', 'dark_marshmallow'];
+            const themes = ['weather_blue', 'peach', 'honey', 'matcha', 'dark_marshmallow'];
             let currentIdx = themes.indexOf(studentInfo.theme);
             let nextIdx = (currentIdx + 1) % themes.length;
             setThemeStyle(themes[nextIdx]);
@@ -1235,7 +1212,7 @@
 
             // Student Academic Status Evaluator (Probation / Normal / Dismissed)
             let statusText = "ปกติแสนตั้งใจสุดๆ 🌱";
-            let statusClass = "bg-green-500/10 text-green-600 dark:text-green-300 border border-green-500/20";
+            let statusClass = "bg-blue-100 dark:bg-blue-950/40 text-[#0052FF] dark:text-blue-300 border border-blue-200/50";
             
             if (totalGpaCredits > 0) {
                 if (gpa < 1.50) {
@@ -1258,7 +1235,7 @@
             if (isHonorsEligible) {
                 if (gpa >= 3.75) {
                     honorsText = "เกียรตินิยมอันดับ 1 สุดอัจฉริยะยูนิคอร์น 🦄✨";
-                    honorsBadgeClass = "bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30";
+                    honorsBadgeClass = "bg-blue-100 dark:bg-blue-950 text-[#0052FF] dark:text-blue-300 border border-blue-200/50";
                 } else {
                     honorsText = "เกียรตินิยมอันดับ 2 หัวใจพาสเทล 🌸";
                     honorsBadgeClass = "bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30";
@@ -1366,11 +1343,11 @@
             if (termCourses.length === 0) {
                 container.innerHTML = `
                     <div class="neo-card p-8 text-center text-xs opacity-60 leading-relaxed bg-white/40 dark:bg-black/10">
-                        <svg class="w-10 h-10 mx-auto mb-2 text-blue-300 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        <svg class="w-10 h-10 mx-auto mb-2 text-blue-300 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
                         กระเป๋าเทอมนี้ว่างเปล่าจ้า!<br>
-                        กดปุ่ม <strong class="text-blue-500 font-extrabold">"เพิ่มวิชาเทอมนี้"</strong> เพื่อจดโน้ตรายวิชากันฮะ
+                        กดปุ่ม <strong class="text-[#0052FF] font-extrabold">"เพิ่มวิชาเทอมนี้"</strong> เพื่อจดโน้ตรายวิชากันฮะ
                     </div>
                 `;
                 return;
@@ -1380,7 +1357,7 @@
                 const card = document.createElement('div');
                 card.className = "neo-card-sm p-3.5 flex items-center justify-between relative overflow-hidden";
                 
-                let gradeColor = "text-blue-500";
+                let gradeColor = "text-[#0052FF]";
                 if (c.grade === 'A') gradeColor = "text-green-500";
                 if (c.grade === 'F') gradeColor = "text-red-500 animate-pulse";
 
@@ -1391,27 +1368,27 @@
                 card.innerHTML = `
                     <div class="flex-1 min-w-0 pr-4 text-xs">
                         <div class="flex items-center space-x-1.5 mb-1">
-                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-blue-50 dark:bg-purple-950 text-blue-600 dark:text-purple-300 font-mono">${c.code}</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#0052FF] dark:text-blue-300 font-mono">${c.code}</span>
                             <span class="text-[10px] opacity-60 font-bold">(${c.credits} น้อนกิต 🎒)</span>
                         </div>
-                        <h4 class="font-extrabold text-slate-800 dark:text-purple-200 truncate">${c.name}</h4>
-                        <span class="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-purple-950/40 opacity-90 inline-block mt-1 border border-blue-100 dark:border-purple-900/40 text-blue-500 dark:text-purple-300">${categoryLabel}</span>
+                        <h4 class="font-extrabold text-slate-800 dark:text-slate-100 truncate">${c.name}</h4>
+                        <span class="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 opacity-90 inline-block mt-1 border border-blue-100 dark:border-blue-900/40 text-[#0052FF] dark:text-blue-300">${categoryLabel}</span>
                     </div>
                     <div class="flex items-center space-x-2 shrink-0">
                         <div class="text-center mr-2.5">
-                            <p class="text-[8px] uppercase opacity-50 font-bold">เกรด</p>
+                            <p class="text-[8px] uppercase opacity-50 font-bold font-mono">เกรด</p>
                             <span class="text-base font-black ${gradeColor}" style="font-family: 'Fredoka';">${c.grade}</span>
                         </div>
-                        <button onclick="openCourseModal('${c.id}')" class="p-1.5 neo-btn text-slate-500 hover:text-blue-500 border border-slate-200/50">
+                        <button onclick="openCourseModal('${c.id}')" class="p-1.5 neo-btn text-slate-500 hover:text-[#0052FF] border border-slate-200/50">
                             <!-- Edit Pen Icon -->
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                             </svg>
                         </button>
                         <button onclick="deleteCourse('${c.id}')" class="p-1.5 neo-btn text-slate-500 hover:text-rose-500 border border-slate-200/50">
                             <!-- Trash Bin Icon -->
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
                         </button>
                     </div>
@@ -1446,7 +1423,7 @@
             if (current >= required) {
                 elem.innerHTML = `<span class="text-green-500 font-bold flex items-center bg-green-500/10 px-2.5 py-0.5 rounded-full text-[10px]">ครบแล้วนะฮะ ✓ (${current}/${required} นก.)</span>`;
             } else {
-                elem.innerHTML = `<span class="text-blue-500 font-bold bg-blue-500/10 px-2.5 py-0.5 rounded-full text-[10px]">ขาดอีก ${required - current} นก.</span>`;
+                elem.innerHTML = `<span class="text-[#0052FF] font-bold bg-blue-100 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full text-[10px]">ขาดอีก ${required - current} นก.</span>`;
             }
         }
 
@@ -1457,7 +1434,7 @@
             if (textElem) {
                 textElem.innerHTML = current >= required ? 
                     `<span class="text-green-500 font-bold">${current} / ${required} นก. ✓</span>` : 
-                    `<span class="text-slate-500 dark:text-purple-400 font-bold">${current} / ${required} นก.</span>`;
+                    `<span class="text-slate-500 dark:text-slate-300 font-bold">${current} / ${required} นก.</span>`;
             }
             if (barElem) {
                 barElem.style.width = `${Math.min(100, (current / required) * 100)}%`;
@@ -1505,15 +1482,15 @@
 
             // Draw guidelines and scale labels
             svg.innerHTML += `
-                <line x1="20" y1="10" x2="380" y2="10" stroke="#FFE5EE" stroke-dasharray="3" class="opacity-50 dark:stroke-purple-950" />
-                <line x1="20" y1="50" x2="380" y2="50" stroke="#FFE5EE" stroke-dasharray="3" class="opacity-50 dark:stroke-purple-950" />
-                <line x1="20" y1="90" x2="380" y2="90" stroke="#FFE5EE" stroke-dasharray="3" class="opacity-50 dark:stroke-purple-950" />
-                <line x1="20" y1="130" x2="380" y2="130" stroke="#FFE5EE" stroke-dasharray="3" class="opacity-50 dark:stroke-purple-950" />
+                <line x1="20" y1="10" x2="380" y2="10" stroke="#CCDFFF" stroke-dasharray="3" class="opacity-50 dark:stroke-slate-800" />
+                <line x1="20" y1="50" x2="380" y2="50" stroke="#CCDFFF" stroke-dasharray="3" class="opacity-50 dark:stroke-slate-800" />
+                <line x1="20" y1="90" x2="380" y2="90" stroke="#CCDFFF" stroke-dasharray="3" class="opacity-50 dark:stroke-slate-800" />
+                <line x1="20" y1="130" x2="380" y2="130" stroke="#CCDFFF" stroke-dasharray="3" class="opacity-50 dark:stroke-slate-800" />
                 
-                <text x="5" y="14" class="text-[8px] font-bold fill-blue-300">4.0</text>
-                <text x="5" y="54" class="text-[8px] font-bold fill-blue-300">3.0</text>
-                <text x="5" y="94" class="text-[8px] font-bold fill-blue-300">2.0</text>
-                <text x="5" y="134" class="text-[8px] font-bold fill-blue-300">1.0</text>
+                <text x="5" y="14" class="text-[8px] font-bold fill-blue-400 font-mono">4.0</text>
+                <text x="5" y="54" class="text-[8px] font-bold fill-blue-400 font-mono">3.0</text>
+                <text x="5" y="94" class="text-[8px] font-bold fill-blue-400 font-mono">2.0</text>
+                <text x="5" y="134" class="text-[8px] font-bold fill-blue-400 font-mono">1.0</text>
             `;
 
             // Calculate plotting coordinates
@@ -1526,7 +1503,7 @@
                 return { x, y, gpa: gpa.toFixed(2), label: d.label };
             });
 
-            // Draw line with rainbow gradient matching 10 Data Viz
+            // Draw line with blue/sky gradient matching the style system of Screenshot 2026-07-16 000318_3.png
             if (points.length > 1) {
                 let pathD = `M ${points[0].x} ${points[0].y}`;
                 for (let i = 1; i < points.length; i++) {
@@ -1535,15 +1512,13 @@
                 
                 svg.innerHTML += `
                     <defs>
-                        <linearGradient id="chartRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id="chartBlueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#0052FF" />
-                            <stop offset="30%" stop-color="#48CAE4" />
-                            <stop offset="60%" stop-color="#72B043" />
-                            <stop offset="85%" stop-color="#FDB813" />
-                            <stop offset="100%" stop-color="#FF69B4" />
+                            <stop offset="50%" stop-color="#48CAE4" />
+                            <stop offset="100%" stop-color="#0052FF" />
                         </linearGradient>
                     </defs>
-                    <path d="${pathD}" fill="none" stroke="url(#chartRainbowGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="${pathD}" fill="none" stroke="url(#chartBlueGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
                 `;
             }
 
@@ -1551,7 +1526,7 @@
             points.forEach(p => {
                 svg.innerHTML += `
                     <circle cx="${p.x}" cy="${p.y}" r="6.5" fill="var(--neo-bg)" stroke="#0052FF" stroke-width="3" />
-                    <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" class="text-[10px] font-black fill-blue-600 dark:fill-purple-300" style="font-family: 'Fredoka';">${p.gpa}</text>
+                    <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" class="text-[10px] font-black fill-[#0052FF] dark:fill-blue-300 font-mono" style="font-family: 'Fredoka';">${p.gpa}</text>
                     <text x="${p.x}" y="165" text-anchor="middle" class="text-[8px] font-bold fill-slate-500">${p.label.replace('ปี ', 'Y').replace('เทอม ', 'T')}</text>
                 `;
             });
@@ -1566,12 +1541,12 @@
                 wrapper.className = "p-3.5 rounded-xl neo-btn-inset flex justify-between items-center";
                 wrapper.innerHTML = `
                     <div>
-                        <p class="font-extrabold text-slate-700 dark:text-purple-200">${item.label}</p>
-                        <p class="text-[10px] opacity-60">หน่วยกิตเทอมนี้: ${item.totalCredits} นก.</p>
+                        <p class="font-extrabold text-slate-700 dark:text-slate-200">${item.label}</p>
+                        <p class="text-[10px] opacity-65 font-mono">หน่วยกิตเทอมนี้: ${item.totalCredits} นก.</p>
                     </div>
                     <div class="text-right">
-                        <p class="text-[9px] uppercase opacity-50 font-bold">GPA ภาคเรียน</p>
-                        <p class="text-base font-black text-blue-500 dark:text-pink-300" style="font-family: 'Fredoka';">${termGPA}</p>
+                        <p class="text-[9px] uppercase opacity-50 font-bold font-mono">GPA ภาคเรียน</p>
+                        <p class="text-base font-black text-[#0052FF] dark:text-blue-300 font-mono" style="font-family: 'Fredoka';">${termGPA}</p>
                     </div>
                 `;
                 semesterBreakdownContainer.appendChild(wrapper);
@@ -1698,7 +1673,7 @@
         function confirmWipeAllData() {
             showConfirmModal("คุณต้องการล้างกระเป๋าวิชาเรียนทั้งหมดในระบบใช่หรือไม่งับ? 🐾", function() {
                 courses = [];
-                studentInfo = { name: "คุณหมีพาร์เฟ่ต์ 🧸", studentId: "660910901", theme: "strawberry" };
+                studentInfo = { name: "คุณหมีพาร์เฟ่ต์ 🧸", studentId: "660910901", theme: "weather_blue" };
                 saveData();
                 updateStudentUI();
                 evaluateAll();
@@ -1711,7 +1686,7 @@
         function restoreInitialMockData() {
             showConfirmModal("ต้องการเรียกคืนกลุ่มวิชาตัวอย่าง 4 ปี 3 เทอมจำลองใช่ไหมงับ? 🍭", function() {
                 courses = [...defaultCourses];
-                studentInfo = { name: "น้อนสมชาย ใจดี 🧸", studentId: "660910901", theme: "strawberry" };
+                studentInfo = { name: "น้อนสมชาย ใจดี 🧸", studentId: "660910901", theme: "weather_blue" };
                 saveData();
                 updateStudentUI();
                 evaluateAll();
