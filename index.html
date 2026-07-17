@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GradTrack - Weather Blue Design System Edition (4 Years Max)</title>
+    <title>GradTrack 🌤️</title>
     
     <!-- Google Fonts: Inter, Fredoka & Sarabun for the ultimate clean yet cute look -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fredoka:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -143,7 +143,7 @@
             animation: softFloat 4s ease-in-out infinite;
         }
 
-        /* Rainbow line decoration for high priority charts and GPA status cards */
+        /* Rainbow line decoration for GPA status cards */
         .rainbow-border {
             background: linear-gradient(to right, #0052FF, #48CAE4, #72B043, #FDB813, #0052FF);
             padding: 3px;
@@ -157,17 +157,17 @@
     <header class="sticky top-0 z-30 px-4 py-3 border-b-4 border-[var(--theme-border)] backdrop-blur-md bg-opacity-90 flex justify-between items-center max-w-md mx-auto" style="background-color: var(--neo-bg);">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 via-sky-400 to-indigo-100 flex items-center justify-center text-white shadow-md cute-float">
-                <!-- Sun & Cloud Weather App style icon as prescribed in Screenshot 03 Icon System -->
+                <!-- Clean minimalist icon as prescribed in Screenshot 03 Icon System -->
                 <svg class="w-5.5 h-5.5 fill-white stroke-none" viewBox="0 0 24 24">
-                    <path d="M19.36 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.64-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
+                    <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.13 19.58 10.53 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-sm font-black tracking-wide text-brand-blue dark:text-blue-400" style="font-family: 'Fredoka';">
-                    GradTrack Weather Blue 🌤️
-                    <span class="px-2 py-0.5 text-[9px] bg-brand-lightBlue text-brand-blue rounded-full font-bold">4 ปี 3 เทอม</span>
+                <h1 class="text-base font-black tracking-wide text-brand-blue dark:text-blue-400" style="font-family: 'Fredoka';">
+                    GradTrack 🌤️
+                    <span class="px-2 py-0.5 text-[9px] bg-brand-lightBlue text-brand-blue rounded-full font-bold ml-1">4 ปี 3 เทอม</span>
                 </h1>
-                <p class="text-[10px] opacity-70">แอปพยากรณ์เกรดเฉลยพาสเทล สีน้ำเงินสากล</p>
+                <p class="text-[10px] opacity-70">ระบบวิเคราะห์และสรุปแผนการศึกษา</p>
             </div>
         </div>
 
@@ -188,16 +188,16 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <div id="weatherMoodIcon" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-sky-300 text-white flex items-center justify-center font-bold text-lg cute-float">
-                        🌤️
+                        🧸
                     </div>
                     <div>
                         <div id="studentDisplayArea">
-                            <h2 id="dispStudentName" class="text-xs font-black text-brand-blue dark:text-blue-300">น้อนสมชาย ตั้งใจเรียน 🧸</h2>
-                            <p id="dispStudentId" class="text-[10px] opacity-60 font-mono tracking-wider">ID: 660910901</p>
+                            <h2 id="dispStudentName" class="text-xs font-black text-brand-blue dark:text-blue-300">Anda 🧸</h2>
+                            <p id="dispStudentId" class="text-[10px] opacity-60 font-mono tracking-wider">ID: 6710302018</p>
                         </div>
                         <div id="studentEditArea" class="hidden space-y-1.5">
-                            <input id="editStudentName" type="text" class="w-full p-2 text-xs neo-input" placeholder="ชื่อเล่นสุดเท่">
-                            <input id="editStudentId" type="text" class="w-full p-2 text-xs neo-input font-mono" placeholder="รหัสหมีน้อย">
+                            <input id="editStudentName" type="text" class="w-full p-2 text-xs neo-input" placeholder="ชื่อนักศึกษา">
+                            <input id="editStudentId" type="text" class="w-full p-2 text-xs neo-input font-mono" placeholder="รหัสนักศึกษา">
                         </div>
                     </div>
                 </div>
@@ -213,7 +213,7 @@
             <div class="rainbow-border shadow-md">
                 <div class="neo-card p-5 text-center relative overflow-hidden bg-gradient-to-br from-white via-blue-50/10 to-indigo-50/10 dark:from-[#111424] dark:via-blue-950/20 !border-0">
                     <p class="text-[11px] uppercase font-extrabold text-brand-blue dark:text-blue-400 tracking-wider flex items-center justify-center gap-1">
-                        <span>🌦️ พยากรณ์เกรดเฉลี่ยสะสมปัจจุบัน (GPA)</span>
+                        <span>เกรดเฉลี่ยสะสมปัจจุบัน (GPA) 📊</span>
                     </p>
                     
                     <!-- Display Large Typography: 32px matching 02 Typography scale -->
@@ -222,7 +222,7 @@
                         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 ml-1.5">/ 4.00</span>
                     </div>
 
-                    <!-- Temperature Range slider-styled dial matching Section 10 -->
+                    <!-- Slider-styled range indicator matching Section 10 -->
                     <div class="w-full max-w-[200px] mx-auto mb-4">
                         <div class="h-2.5 w-full rounded-full bg-gradient-to-r from-red-400 via-yellow-300 via-green-300 to-brand-blue relative">
                             <!-- Indicator node representing local pointer scale -->
@@ -230,10 +230,10 @@
                         </div>
                     </div>
 
-                    <!-- GPA Weather Condition Text Indicator -->
+                    <!-- GPA Achievement Level Indicator -->
                     <div class="flex flex-col gap-1.5 items-center mt-3">
                         <span id="statusBadge" class="px-3 py-1 rounded-full text-[10px] font-bold bg-brand-lightBlue text-brand-blue border border-blue-200/50">
-                            สภาพอากาศการเรียน: กำลังประมวลผลข้อมูล... 🌤️
+                            สถานะการศึกษา: กำลังประมวลผลข้อมูล... 📊
                         </span>
                         <span id="honorsBadge" class="px-3 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-100">
                             สิทธิเกียรตินิยม: -
@@ -243,11 +243,11 @@
                     <!-- Matrix parameters summarizing major constraints -->
                     <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-blue-100/40 dark:border-blue-900/40">
                         <div class="text-center">
-                            <p class="text-[10px] opacity-70">🎒 น้อนกิตสะสมที่เก็บได้</p>
+                            <p class="text-[10px] opacity-70">🎒 หน่วยกิตสะสมที่ผ่าน</p>
                             <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100 font-mono" id="statTotalCredits">0 / 133</p>
                         </div>
                         <div class="text-center border-l border-blue-100/40 dark:border-blue-900/40">
-                            <p class="text-[10px] opacity-70">🧁 น้อนกิตที่ต้องเก็บเพิ่ม</p>
+                            <p class="text-[10px] opacity-70">🧁 หน่วยกิตที่ต้องเก็บเพิ่ม</p>
                             <p class="text-xs font-extrabold text-brand-blue dark:text-blue-400 font-mono" id="statRemainingCredits">133</p>
                         </div>
                     </div>
@@ -255,7 +255,7 @@
                     <!-- 4-Year Academic Success Milestone progress bar -->
                     <div class="mt-4 text-left">
                         <div class="flex justify-between text-[10px] font-bold mb-1">
-                            <span class="text-slate-600 dark:text-slate-300">🪄 แถบพลังงานความสำเร็จหลักสูตร 4 ปี</span>
+                            <span class="text-slate-600 dark:text-slate-300">🪄 ความก้าวหน้าหลักสูตร 4 ปี</span>
                             <span class="text-brand-blue font-bold font-mono" id="statProgressPercent">0%</span>
                         </div>
                         <div class="h-3 neo-progress-track p-0.5 overflow-hidden">
@@ -268,20 +268,20 @@
             <!-- HONORS CHECKLIST CARD -->
             <div class="neo-card p-4 space-y-3">
                 <h3 class="text-xs font-black text-brand-blue dark:text-blue-300 uppercase tracking-wider flex items-center justify-between">
-                    <span>🌟 เกณฑ์พยากรณ์รางวัลเกียรตินิยม</span>
+                    <span>🌟 เกณฑ์การพิจารณาเกียรตินิยม</span>
                     <span class="text-brand-blue">♥</span>
                 </h3>
                 <div class="space-y-2 text-[11px]">
                     <div class="flex items-center justify-between p-2 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-slate-300">1. เกรดสะสมเฉลี่ยตรงตามเกณฑ์ (≥ 3.25)</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">1. เกรดเฉลี่ยสะสมผ่านเกณฑ์ (≥ 3.25)</span>
                         <span id="honorGpaCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-slate-300">2. ไม่เคยติดเกรดติดลบ F</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">2. ไม่มีประวัติได้เกรด F</span>
                         <span id="honorNoFCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2 neo-btn-inset">
-                        <span class="font-bold text-slate-600 dark:text-slate-300">3. สำเร็จการศึกษาภายใน 4 ปี (สูงสุด)</span>
+                        <span class="font-bold text-slate-600 dark:text-slate-300">3. สำเร็จการศึกษาภายใน 4 ปี</span>
                         <span id="honorTimeCheck" class="font-bold">-</span>
                     </div>
                     <div class="flex items-center justify-between p-2 neo-btn-inset">
@@ -294,14 +294,14 @@
             <!-- CURRICULUM MINI PROGRESS PANEL -->
             <div class="neo-card p-4 space-y-3">
                 <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-black text-brand-blue dark:text-blue-300 uppercase tracking-wider">แผนที่หน่วยกิตรายหมวดพาสเทล</h3>
+                    <h3 class="text-xs font-black text-brand-blue dark:text-blue-300 uppercase tracking-wider">สรุปหน่วยกิตสะสมรายหมวด 🧭</h3>
                     <button onclick="switchTab('curriculum')" class="text-[10px] font-black text-brand-blue dark:text-blue-300 flex items-center">รายละเอียด &rarr;</button>
                 </div>
                 
                 <div class="space-y-2.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                     <div>
                         <div class="flex justify-between mb-0.5">
-                            <span>🍭 ศึกษาทั่วไปพาสเทล (Gen Ed)</span>
+                            <span>🍭 หมวดวิชาศึกษาทั่วไป (Gen Ed)</span>
                             <span id="genEdMiniText" class="opacity-80 font-mono">0 / 33 นก.</span>
                         </div>
                         <div class="h-2 neo-progress-track overflow-hidden p-0.5">
@@ -311,7 +311,7 @@
 
                     <div>
                         <div class="flex justify-between mb-0.5">
-                            <span>🧸 กลุ่มวิชาแกนหลักบังคับ (Core)</span>
+                            <span>🧸 กลุ่มวิชาแกน (Core)</span>
                             <span id="coreMiniText" class="opacity-80 font-mono">0 / 27 นก.</span>
                         </div>
                         <div class="h-2 neo-progress-track overflow-hidden p-0.5">
@@ -321,7 +321,7 @@
 
                     <div>
                         <div class="flex justify-between mb-0.5">
-                            <span>🪐 กลุ่มวิชาเฉพาะทางฮีโร่ (Major)</span>
+                            <span>🪐 กลุ่มวิชาเฉพาะ (Major)</span>
                             <span id="majorMiniText" class="opacity-80 font-mono">0 / 67 นก.</span>
                         </div>
                         <div class="h-2 neo-progress-track overflow-hidden p-0.5">
@@ -331,7 +331,7 @@
 
                     <div>
                         <div class="flex justify-between mb-0.5">
-                            <span>🍦 หมวดวิชาเลือกเสรีพัฟเฟิล (Free)</span>
+                            <span>🍦 หมวดวิชาเลือกเสรี (Free)</span>
                             <span id="freeMiniText" class="opacity-80 font-mono">0 / 6 นก.</span>
                         </div>
                         <div class="h-2 neo-progress-track overflow-hidden p-0.5">
@@ -347,17 +347,17 @@
             <!-- Year and Term Controllers limited strictly to max 4 years -->
             <div class="neo-card p-4 space-y-3.5">
                 <div>
-                    <label class="text-[11px] font-black block mb-1.5 text-brand-blue dark:text-blue-300 uppercase tracking-wide">🐰 เลือกระดับชั้นปีการศึกษา (จำกัดสูงสุดแค่ 4 ปี)</label>
+                    <label class="text-[11px] font-black block mb-1.5 text-brand-blue dark:text-blue-300 uppercase tracking-wide">🐰 เลือกชั้นปีการศึกษา (สูงสุด 4 ปี)</label>
                     <div class="grid grid-cols-4 gap-2">
-                        <button onclick="setFilterYear(1)" id="yBtn-1" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 1 🧸</button>
-                        <button onclick="setFilterYear(2)" id="yBtn-2" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 2 🧸</button>
-                        <button onclick="setFilterYear(3)" id="yBtn-3" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 3 🧸</button>
-                        <button onclick="setFilterYear(4)" id="yBtn-4" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 4 🧸</button>
+                        <button onclick="setFilterYear(1)" id="yBtn-1" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 1 🏫</button>
+                        <button onclick="setFilterYear(2)" id="yBtn-2" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 2 🏫</button>
+                        <button onclick="setFilterYear(3)" id="yBtn-3" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 3 🏫</button>
+                        <button onclick="setFilterYear(4)" id="yBtn-4" class="py-2 text-[11px] font-bold rounded-xl neo-btn">ปี 4 🏫</button>
                     </div>
                 </div>
 
                 <div>
-                    <label class="text-[11px] font-black block mb-1.5 text-brand-blue dark:text-blue-300 uppercase tracking-wide">🌸 เลือกภาคเรียน (3 เทอมหลัก)</label>
+                    <label class="text-[11px] font-black block mb-1.5 text-brand-blue dark:text-blue-300 uppercase tracking-wide">🌸 เลือกภาคการศึกษา (3 เทอม)</label>
                     <div class="grid grid-cols-3 gap-2">
                         <button onclick="setFilterSemester('1')" id="sBtn-1" class="py-2 text-[11px] font-bold rounded-xl neo-btn">เทอม 1 🍂</button>
                         <button onclick="setFilterSemester('2')" id="sBtn-2" class="py-2 text-[11px] font-bold rounded-xl neo-btn">เทอม 2 🌸</button>
@@ -370,7 +370,7 @@
             <div class="neo-card p-4 bg-gradient-to-tr from-blue-400/10 to-sky-400/10 border-2 border-blue-200/50 flex items-center justify-between">
                 <div>
                     <h3 class="font-extrabold text-xs text-brand-blue dark:text-blue-300" id="semStatsTitle">ชั้นปีที่ 1 เทอม 1</h3>
-                    <p class="text-[10px] opacity-70 mt-0.5">รวมวิชาแสนพยายามประจำเทอมนี้</p>
+                    <p class="text-[10px] opacity-70 mt-0.5">สรุปแผนการศึกษาประจำภาคการศึกษา</p>
                 </div>
                 <div class="text-right">
                     <p class="text-[9px] uppercase opacity-50 font-bold font-mono">GPA เทอมนี้</p>
@@ -380,12 +380,12 @@
 
             <!-- Add course button -->
             <div class="flex items-center justify-between py-1">
-                <h4 class="text-[11px] font-black uppercase tracking-wider opacity-60">รายวิชาในเป้เป่าลม</h4>
+                <h4 class="text-[11px] font-black uppercase tracking-wider opacity-60">รายวิชาที่ลงทะเบียน 🎒</h4>
                 <button onclick="openCourseModal()" class="px-3 py-2 bg-gradient-to-r from-brand-blue via-sky-400 to-indigo-500 text-white rounded-xl text-[11px] font-bold flex items-center space-x-1 shadow-sm active:scale-95">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                     </svg>
-                    <span>เพิ่มวิชาภาคเรียนนี้ 🎒</span>
+                    <span>เพิ่มรายวิชา 🎒</span>
                 </button>
             </div>
 
@@ -398,14 +398,14 @@
         <!-- VIEW: 3. CURRICULUM AUTOMATIC CHECKLIST -->
         <div id="view-curriculum" class="space-y-4 tab-view hidden">
             <div class="neo-card p-4">
-                <h3 class="text-xs font-extrabold text-brand-blue dark:text-blue-300">ประมวลผลโครงสร้างวิชาสะสมละเอียด 🗂️</h3>
-                <p class="text-[11px] opacity-70">ระบบตรวจสอบความสอดคล้องความสำเร็จการศึกษาตามเกณฑ์ 133 หน่วยกิต</p>
+                <h3 class="text-xs font-extrabold text-brand-blue dark:text-blue-300">ประมวลผลโครงสร้างรายวิชา 🗂️</h3>
+                <p class="text-[11px] opacity-70">ระบบตรวจสอบความสอดคล้องความสำเร็จการศึกษาตามเกณฑ์สะสม 133 หน่วยกิต</p>
             </div>
 
             <!-- หมวดศึกษาทั่วไป -->
             <div class="neo-card p-4 space-y-3.5">
                 <h4 class="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-blue-300 flex justify-between items-center">
-                    <span>🍭 หมวดศึกษาทั่วไป (ต้องการ 33 นก.)</span>
+                    <span>🍭 หมวดวิชาศึกษาทั่วไป (ต้องการ 33 นก.)</span>
                     <span id="genEdStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 
@@ -422,7 +422,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
-                            <span>1.2 กลุ่มต่างประเทศสุดอินเตอร์ (ต้องการ 6 นก.)</span>
+                            <span>1.2 กลุ่มต่างประเทศ (ต้องการ 6 นก.)</span>
                             <span id="sub-gen_ed_foreign" class="font-bold font-mono">0 / 6 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -432,7 +432,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
-                            <span>1.3 กลุ่มวิทย์น่ารู้และนวัตกรรม (ต้องการ 3 นก.)</span>
+                            <span>1.3 กลุ่มวิทยาศาสตร์และนวัตกรรม (ต้องการ 3 นก.)</span>
                             <span id="sub-gen_ed_sci" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -442,7 +442,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
-                            <span>1.4 กลุ่มเลขวิเศษพาสเทล (ต้องการ 3 นก.)</span>
+                            <span>1.4 กลุ่มคณิตศาสตร์และสถิติ (ต้องการ 3 นก.)</span>
                             <span id="sub-gen_ed_math" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -452,7 +452,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
-                            <span>1.5 กลุ่มสังคมและรอยยิ้มคนเก่ง (ต้องการ 3 นก.)</span>
+                            <span>1.5 กลุ่มสังคมศาสตร์ (ต้องการ 3 นก.)</span>
                             <span id="sub-gen_ed_social" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -462,7 +462,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between font-bold mb-1 text-slate-600 dark:text-slate-300">
-                            <span>1.6 กลุ่มมนุษยศาสตร์แสนอ่อนโยน (ต้องการ 3 นก.)</span>
+                            <span>1.6 กลุ่มมนุษยศาสตร์ (ต้องการ 3 นก.)</span>
                             <span id="sub-gen_ed_humanities" class="font-bold font-mono">0 / 3 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -472,10 +472,10 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset bg-blue-500/5">
                         <div class="flex justify-between font-semibold mb-1 text-brand-blue dark:text-blue-300">
-                            <span>1.7 ส่วนเติมสะสมเพิ่มเติมให้ครบเกณฑ์ (12 นก.)</span>
+                            <span>1.7 กลุ่มวิชาเลือกศึกษาทั่วไปเพิ่มเติม (12 นก.)</span>
                             <span id="sub-gen_ed_other" class="font-bold font-mono">0 / 12 นก.</span>
                         </div>
-                        <p class="text-[9px] opacity-65 mb-1.5 font-normal leading-normal">หากน้อนเกรดผ่านวิชาศึกษาทั่วไปส่วนเกินจะไหลมารวมคำนวณสะสมตรงนี้อัตโนมัติ</p>
+                        <p class="text-[9px] opacity-65 mb-1.5 font-normal leading-normal">หากหน่วยกิตผ่านวิชาศึกษาทั่วไปส่วนเกินจากข้อ 1.1 - 1.6 จะคำนวณสะสมย้ายมาตรงนี้โดยอัตโนมัติ</p>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div id="bar-gen_ed_other" class="h-full bg-brand-blue transition-all duration-300" style="width: 0%"></div>
                         </div>
@@ -486,7 +486,7 @@
             <!-- กลุ่มวิชาแกน -->
             <div class="neo-card p-4 space-y-3.5">
                 <h4 class="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-blue-300 flex justify-between items-center">
-                    <span>🧸 กลุ่มวิชาแกนหลักแสนสำคัญ (ต้องการ 27 นก.)</span>
+                    <span>🧸 กลุ่มวิชาแกน (ต้องการ 27 นก.)</span>
                     <span id="coreStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3.5 text-xs font-bold">
@@ -505,13 +505,13 @@
             <!-- กลุ่มวิชาเฉพาะ -->
             <div class="neo-card p-4 space-y-3.5">
                 <h4 class="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-blue-300 flex justify-between items-center">
-                    <span>🪐 กลุ่มวิชาเฉพาะทางฮีโร่ (ต้องการ 67 นก.)</span>
+                    <span>🪐 กลุ่มวิชาเฉพาะ (ต้องการ 67 นก.)</span>
                     <span id="majorStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3 text-xs font-bold">
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
-                            <span>กลุ่มวิชาชีพบังคับฮีโร่ตัวน้อย (ต้องการ 52 นก.)</span>
+                            <span>กลุ่มวิชาชีพบังคับ (ต้องการ 52 นก.)</span>
                             <span id="sub-major_compulsory" class="font-bold font-mono">0 / 52 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -521,7 +521,7 @@
 
                     <div class="p-2.5 rounded-xl neo-btn-inset">
                         <div class="flex justify-between mb-1 text-slate-600 dark:text-slate-300">
-                            <span>กลุ่มวิชาชีพเลือกเปิดโลกกว้าง (ต้องการ 15 นก.)</span>
+                            <span>กลุ่มวิชาชีพเลือก (ต้องการ 15 นก.)</span>
                             <span id="sub-major_elective" class="font-bold font-mono">0 / 15 นก.</span>
                         </div>
                         <div class="h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -534,7 +534,7 @@
             <!-- หมวดเลือกเสรี -->
             <div class="neo-card p-4 space-y-3.5">
                 <h4 class="text-xs font-black uppercase tracking-wider text-brand-blue dark:text-blue-300 flex justify-between items-center">
-                    <span>🍦 เลือกเสรีพัฟเฟิลสะสมอิสระ (ต้องการ 6 นก.)</span>
+                    <span>🍦 หมวดวิชาเลือกเสรี (ต้องการ 6 นก.)</span>
                     <span id="freeStatusIndicator" class="font-bold text-slate-500">-</span>
                 </h4>
                 <div class="space-y-3.5 text-xs font-bold">
@@ -583,17 +583,17 @@
         <div id="view-settings" class="space-y-4 tab-view hidden">
             <!-- Simulated Systems and resets -->
             <div class="neo-card p-4 space-y-3.5">
-                <h3 class="text-xs font-black text-brand-blue dark:text-blue-300 uppercase tracking-wider">กล่องความทรงจำน้อนหมีโพลา 🧸</h3>
+                <h3 class="text-xs font-black text-brand-blue dark:text-blue-300 uppercase tracking-wider">จัดการข้อมูลระบบ 🧸</h3>
                 <p class="text-[11px] opacity-70 leading-relaxed">
-                    จัดการล้างประวัติการเรียนทั้งหมดเพื่อจัดแผนใหม่ หรือดึงตัวอย่างรายวิชากลับคืนสู่ตาราง 4 ปีการศึกษาได้ทันทีครับ
+                    จัดการล้างประวัติรายวิชาทั้งหมดเพื่อบันทึกหรือวางแผนโครงสร้างใหม่ หรือเรียกคืนตัวอย่างรายวิชากลับคืนสู่ตารางแผนการศึกษาได้ทันทีครับ
                 </p>
 
                 <div class="space-y-2">
                     <button onclick="restoreInitialMockData()" class="w-full py-2 bg-blue-100 dark:bg-blue-950/40 hover:bg-blue-200 text-brand-blue rounded-xl text-xs font-bold border-2 border-blue-200 dark:border-blue-900/60 shadow-sm transition-all">
-                        ดึงวิชาสะสม 4 ปี 3 เทอมจำลองกลับมา
+                        ดึงข้อมูลหลักสูตรตัวอย่างกลับมา
                     </button>
                     <button onclick="confirmWipeAllData()" class="w-full py-2 bg-red-100 hover:bg-red-200 text-red-600 rounded-xl text-xs font-bold border-2 border-red-200 shadow-sm transition-all">
-                        ล้างกระเป๋าเป้วิชาเรียนทั้งหมดใหม่
+                        ล้างข้อมูลรายวิชาทั้งหมด
                     </button>
                 </div>
             </div>
@@ -605,7 +605,7 @@
     <div id="courseModal" class="fixed inset-0 bg-black/40 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-sm neo-card p-5 overflow-y-auto max-h-[90vh]">
             <div class="flex justify-between items-center mb-4">
-                <h3 id="modalTitle" class="font-black text-xs text-brand-blue">บรรจุวิชาเรียนใหม่ 🎒</h3>
+                <h3 id="modalTitle" class="font-black text-xs text-brand-blue">เพิ่มรายวิชาใหม่ 🎒</h3>
                 <button onclick="closeCourseModal()" class="p-1.5 rounded-full neo-btn text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -622,13 +622,13 @@
                 </div>
 
                 <div>
-                    <label class="block mb-1 opacity-80">ชื่อรายวิชาแสนตั้งใจ</label>
-                    <input type="text" id="formCourseName" placeholder="เช่น เคมีฟองสบู่พาสเทล" class="w-full p-2.5 neo-input" required>
+                    <label class="block mb-1 opacity-80">ชื่อรายวิชา</label>
+                    <input type="text" id="formCourseName" placeholder="เช่น สถิติและการวิเคราะห์" class="w-full p-2.5 neo-input" required>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block mb-1 opacity-80">น้อนกิต (หน่วยกิต) 🎒</label>
+                        <label class="block mb-1 opacity-80">หน่วยกิต 🎒</label>
                         <select id="formCourseCredits" class="w-full p-2.5 neo-input font-bold">
                             <option value="1">1 นก.</option>
                             <option value="2">2 นก.</option>
@@ -659,11 +659,11 @@
                 </div>
 
                 <div>
-                    <label class="block mb-1 opacity-80">หมวดวิชาหลักสะสม</label>
+                    <label class="block mb-1 opacity-80">หมวดวิชา</label>
                     <select id="formCourseCategory" onchange="toggleFormSubCategory()" class="w-full p-2.5 neo-input font-bold">
                         <option value="gen_ed">หมวดศึกษาทั่วไป (Gen Ed) 🍭</option>
-                        <option value="core">กลุ่มวิชาแกนหลัก (Core Course) 🧸</option>
-                        <option value="major">กลุ่มวิชาเฉพาะทาง (Major) 🪐</option>
+                        <option value="core">กลุ่มวิชาแกน (Core) 🧸</option>
+                        <option value="major">กลุ่มวิชาเฉพาะ (Major) 🪐</option>
                         <option value="free_elective">หมวดเลือกเสรี (Free Elective) 🍦</option>
                     </select>
                 </div>
@@ -673,20 +673,20 @@
                     <label class="block mb-1 opacity-80">กลุ่มย่อยวิชาศึกษาทั่วไป</label>
                     <select id="formCourseSubGenEd" class="w-full p-2.5 neo-input font-bold">
                         <option value="gen_ed_thai">1.1 กลุ่มวิชาภาษาไทย 🇹🇭</option>
-                        <option value="gen_ed_foreign">1.2 กลุ่มต่างประเทศสุดอินเตอร์ 🇬🇧</option>
-                        <option value="gen_ed_sci">1.3 กลุ่มวิทย์น่ารู้และนวัตกรรม 🧪</option>
-                        <option value="gen_ed_math">1.4 กลุ่มเลขวิเศษพาสเทล 🧮</option>
-                        <option value="gen_ed_social">1.5 กลุ่มสังคมและรอยยิ้ม 🌍</option>
-                        <option value="gen_ed_humanities">1.6 กลุ่มศิลปะแสนนิ่มนวล 🎨</option>
-                        <option value="gen_ed_other">1.7 กลุ่มเลือกทั่วไปเพิ่มเติม 🍿</option>
+                        <option value="gen_ed_foreign">1.2 กลุ่มภาษาต่างประเทศ 🇬🇧</option>
+                        <option value="gen_ed_sci">1.3 กลุ่มวิทยาศาสตร์และนวัตกรรม 🧪</option>
+                        <option value="gen_ed_math">1.4 กลุ่มคณิตศาสตร์และสถิติ 🧮</option>
+                        <option value="gen_ed_social">1.5 กลุ่มสังคมศาสตร์ 🌍</option>
+                        <option value="gen_ed_humanities">1.6 กลุ่มมนุษยศาสตร์ 🎨</option>
+                        <option value="gen_ed_other">1.7 กลุ่มวิชาเลือกศึกษาทั่วไปเพิ่มเติม 🍿</option>
                     </select>
                 </div>
 
                 <div id="subCategoryMajorWrapper" class="hidden">
-                    <label class="block mb-1 opacity-80">กลุ่มย่อยวิชาชีพเฉพาะ</label>
+                    <label class="block mb-1 opacity-80">กลุ่มย่อยวิชาเฉพาะ</label>
                     <select id="formCourseSubMajor" class="w-full p-2.5 neo-input font-bold">
-                        <option value="major_compulsory">วิชาชีพบังคับฮีโร่ตัวน้อย ⚔️</option>
-                        <option value="major_elective">วิชาชีพเลือกสายผจญภัย 🌲</option>
+                        <option value="major_compulsory">วิชาชีพบังคับ ⚔️</option>
+                        <option value="major_elective">วิชาชีพเลือก 🌲</option>
                     </select>
                 </div>
 
@@ -713,14 +713,14 @@
                 </div>
 
                 <div class="pt-2 flex space-x-2">
-                    <button type="button" onclick="closeCourseModal()" class="flex-1 py-2 neo-btn text-slate-500 font-bold">ยกเลิกงับ</button>
-                    <button type="submit" class="flex-1 py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold shadow-md">จดข้อมูลวิชา 🎒</button>
+                    <button type="button" onclick="closeCourseModal()" class="flex-1 py-2 neo-btn text-slate-500 font-bold">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold shadow-md">บันทึกข้อมูล 🎒</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- CUSTOM DIALOG ALERT MODAL (Replaces standard alert) -->
+    <!-- CUSTOM DIALOG ALERT MODAL -->
     <div id="noticeModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-xs neo-card p-5 text-center space-y-3">
             <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-blue-100 dark:bg-blue-950 text-brand-blue animate-bounce">
@@ -728,13 +728,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
-            <h4 class="font-extrabold text-brand-blue text-xs">กล่องจดหมายของน้อนหมี 🐾</h4>
+            <h4 class="font-extrabold text-brand-blue text-xs">การแจ้งเตือนจากระบบ 🐾</h4>
             <p id="noticeModalMessage" class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed font-semibold">เรียบร้อยแล้ว</p>
-            <button onclick="closeNoticeModal()" class="w-full py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">รับทราบฮับ! 👍</button>
+            <button onclick="closeNoticeModal()" class="w-full py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">ตกลง 👍</button>
         </div>
     </div>
 
-    <!-- CUSTOM DIALOG CONFIRM MODAL (Replaces standard confirm) -->
+    <!-- CUSTOM DIALOG CONFIRM MODAL -->
     <div id="confirmModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="w-full max-w-xs neo-card p-5 text-center space-y-3">
             <div class="w-11 h-11 rounded-full mx-auto flex items-center justify-center bg-yellow-100 dark:bg-yellow-950 text-yellow-600 animate-pulse">
@@ -742,11 +742,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
-            <h4 class="font-extrabold text-yellow-600 text-xs">น้อนหมีถามความสมัครใจ 💭</h4>
+            <h4 class="font-extrabold text-yellow-600 text-xs">ยืนยันการทำรายการ 💭</h4>
             <p id="confirmModalMessage" class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed font-semibold">ยืนยันทำรายการหรือไม่?</p>
             <div class="flex space-x-2">
                 <button onclick="closeConfirmModal(false)" class="flex-1 py-2 neo-btn text-slate-500 font-bold text-xs">ยกเลิก</button>
-                <button onclick="closeConfirmModal(true)" class="flex-1 py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">ตกลงฮับ! 👍</button>
+                <button onclick="closeConfirmModal(true)" class="flex-1 py-2 bg-gradient-to-r from-brand-blue to-sky-400 text-white rounded-xl font-bold text-xs shadow-md">ตกลง 👍</button>
             </div>
         </div>
     </div>
@@ -774,7 +774,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                 </svg>
-                <span>ตำราสะสม 🧸</span>
+                <span>โครงสร้างหลักสูตร 🧸</span>
             </button>
 
             <button onclick="switchTab('tracker')" id="tabBtn-tracker" class="flex flex-col items-center justify-center space-y-1">
@@ -788,7 +788,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                 </svg>
-                <span>คลังตั้งค่า 🧸</span>
+                <span>ตั้งค่าระบบ ⚙️</span>
             </button>
 
         </div>
@@ -861,32 +861,62 @@
             }
         }
 
-        // Default Mock Courses mapped strictly to 4 Years (Year 1-4) and 3 Semesters (Term 1-3)
+        // Default Mock Courses mapped strictly to the uploaded syllabus (image_574cef.jpg, image_574d0b.jpg, image_574d12.jpg)
         const defaultCourses = [
-            // ปี 1 เทอม 1
-            { id: '1', code: 'THAI101', name: 'ภาษาไทยเพื่อการสื่อสารสุดนุ่มฟู', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_thai', year: 1, semester: '1' },
-            { id: '2', code: 'ENG101', name: 'ภาษาอังกฤษพื้นฐานแสนสนุก 1', credits: 3, grade: 'B+', category: 'gen_ed', subcategory: 'gen_ed_foreign', year: 1, semester: '1' },
-            { id: '3', code: 'SCI101', name: 'ฟิสิกส์ประยุกต์และสิ่งมหัศจรรย์', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_sci', year: 1, semester: '1' },
-            // ปี 1 เทอม 2
-            { id: '4', code: 'CORE101', name: 'หลักการคำนวณและสถิติน่ารัก', credits: 3, grade: 'B', category: 'core', subcategory: '', year: 1, semester: '2' },
-            { id: '5', code: 'COMP101', name: 'การเขียนโปรแกรม Python คิ้วท์ๆ', credits: 4, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 1, semester: '2' },
-            // ปี 1 เทอม 3
-            { id: '6', code: 'MATH101', name: 'เลขแสนสนุกและพีชคณิตหวานแหวว', credits: 3, grade: 'B+', category: 'gen_ed', subcategory: 'gen_ed_math', year: 1, semester: '3' },
-            { id: '7', code: 'SOC101', name: 'การแนะแนวท่องเที่ยวรอบโลกใบใหญ่', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_social', year: 1, semester: '3' },
+            // ปี 1 เทอม 1 (2567/1) - จากภาพ image_574cef.jpg
+            { id: 'c1_1', code: '321-1101', name: 'สุนทรียศาสตร์ ศิลปะและการออกแบบ', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_humanities', year: 1, semester: '1' },
+            { id: 'c1_2', code: '321-1102', name: 'องค์ประกอบศิลป์และทฤษฎีสีเพื่อการออกแบบ', credits: 3, grade: 'B+', category: 'core', subcategory: '', year: 1, semester: '1' },
+            { id: 'c1_3', code: '321-1103', name: 'การวาดภาพเพื่อการออกแบบ', credits: 3, grade: 'A', category: 'core', subcategory: '', year: 1, semester: '1' },
+            { id: 'c1_4', code: '321-1104', name: 'คอมพิวเตอร์เพื่องานออกแบบและตกแต่งภาพ', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 1, semester: '1' },
+            { id: 'c1_5', code: '920-1135', name: 'สุขภาวะกายและจิต', credits: 3, grade: 'B', category: 'gen_ed', subcategory: 'gen_ed_sci', year: 1, semester: '1' },
+            { id: 'c1_6', code: '931-1107', name: 'คณิตศาสตร์และสถิติในชีวิตประจำวัน', credits: 3, grade: 'B+', category: 'gen_ed', subcategory: 'gen_ed_math', year: 1, semester: '1' },
+            { id: 'c1_7', code: '942-1101', name: 'ภาษาอังกฤษปรับพื้นฐาน 1', credits: 0, grade: 'S', category: 'gen_ed', subcategory: 'gen_ed_foreign', year: 1, semester: '1' },
 
-            // ปี 2 เทอม 1
-            { id: '8', code: 'HUM101', name: 'ดนตรีและจินตนาการการ์ตูน', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_humanities', year: 2, semester: '1' },
-            { id: '9', code: 'CORE102', name: 'วิทยาศาสตร์ข้อมูลพาสเทล', credits: 3, grade: 'A', category: 'core', subcategory: '', year: 2, semester: '1' },
-            // ปี 2 เทอม 2
-            { id: '10', code: 'COMP201', name: 'โครงสร้างกล่องสมบัติ (Data structures)', credits: 4, grade: 'B+', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '2' },
-            { id: '11', code: 'FREE101', name: 'การประหยัดกระปุกออมสินแสนฉลาด', credits: 3, grade: 'A', category: 'free_elective', subcategory: '', year: 2, semester: '2' },
-            // ปี 2 เทอม 3
-            { id: '12', code: 'COMP202', name: 'บ้านแสนรักของข้อมูล (Databases)', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '3' }
+            // ปี 1 เทอม 2 (2567/2) - จากภาพ image_574cef.jpg
+            { id: 'c1_8', code: '321-1105', name: 'คอมพิวเตอร์เพื่อการออกแบบมัลติมีเดีย', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 1, semester: '2' },
+            { id: 'c1_9', code: '321-1206', name: 'คอมพิวเตอร์เพื่อการออกแบบ 3 มิติ', credits: 3, grade: 'B+', category: 'major', subcategory: 'major_compulsory', year: 1, semester: '2' },
+            { id: 'c1_10', code: '321-2102', name: 'แนวคิดและการคิดวิเคราะห์เชิงออกแบบ', credits: 3, grade: 'A', category: 'core', subcategory: '', year: 1, semester: '2' },
+            { id: 'c1_11', code: '321-2103', name: 'การออกแบบปฏิสัมพันธ์ขั้นพื้นฐาน', credits: 3, grade: 'B', category: 'major', subcategory: 'major_compulsory', year: 1, semester: '2' },
+            { id: 'c1_12', code: '920-1138', name: 'การสื่อสารเพื่อการนำเสนอ', credits: 2, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_other', year: 1, semester: '2' },
+            { id: 'c1_13', code: '941-1103', name: 'การอ่านและการเขียนภาษาไทยเพื่ออาชีพ', credits: 2, grade: 'B+', category: 'gen_ed', subcategory: 'gen_ed_thai', year: 1, semester: '2' },
+            { id: 'c1_14', code: '942-1102', name: 'ภาษาอังกฤษปรับพื้นฐาน 2', credits: 0, grade: 'S', category: 'gen_ed', subcategory: 'gen_ed_foreign', year: 1, semester: '2' },
+
+            // ปี 2 เทอม 1 (2568/1) - จากภาพ image_574d0b.jpg
+            { id: 'c2_1', code: '321-1207', name: 'การสร้างแบบร่างและการสร้างแบบจำลอง', credits: 3, grade: 'A', category: 'core', subcategory: '', year: 2, semester: '1' },
+            { id: 'c2_2', code: '321-1208', name: 'การออกแบบกราฟิก', credits: 3, grade: 'B+', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '1' },
+            { id: 'c2_3', code: '321-2101', name: 'การเขียนโปรแกรมเบื้องต้นเพื่อการออกแบบและเทคโนโลยี', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '1' },
+            { id: 'c2_4', code: '321-2206', name: 'การออกแบบนวัตกรรมดิจิทัลเบื้องต้น', credits: 4, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '1' },
+            { id: 'c2_5', code: '932-1107', name: 'วิทยาศาสตร์เพื่อคุณภาพชีวิต', credits: 3, grade: 'B', category: 'gen_ed', subcategory: 'gen_ed_sci', year: 2, semester: '1' },
+            { id: 'c2_6', code: '942-1107', name: 'ภาษาอังกฤษเพื่อการสื่อสาร', credits: 2, grade: 'B+', category: 'gen_ed', subcategory: 'gen_ed_foreign', year: 2, semester: '1' },
+
+            // ปี 2 เทอม 2 (2568/2) - จากภาพ image_574d0b.jpg
+            { id: 'c2_7', code: '321-1209', name: 'ระบบคอมพิวเตอร์พื้นฐาน', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '2' },
+            { id: 'c2_8', code: '321-2205', name: 'การออกแบบเว็บไซต์เพื่ออุปกรณ์เคลื่อนที่', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '2' },
+            { id: 'c2_9', code: '321-2207', name: 'การออกแบบนวัตกรรมดิจิทัลเพื่องาน IoT', credits: 4, grade: 'B+', category: 'major', subcategory: 'major_compulsory', year: 2, semester: '2' },
+            { id: 'c2_10', code: '321-2310', name: 'การออกแบบอินโฟกราฟิก', credits: 3, grade: 'A', category: 'major', subcategory: 'major_elective', year: 2, semester: '2' },
+            { id: 'c2_11', code: '910-1116', name: 'การคิดสร้างสรรค์เพื่อสังคม', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_social', year: 2, semester: '2' },
+            { id: 'c2_12', code: '942-1108', name: 'ภาษาอังกฤษเพื่อวิชาชีพ', credits: 2, grade: 'B', category: 'gen_ed', subcategory: 'gen_ed_foreign', year: 2, semester: '2' },
+            { id: 'c2_13', code: '943-1107', name: 'ภาษาจีนกลาง 1', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 2, semester: '2' },
+            { id: 'c2_14', code: '944-1107', name: 'ภาษาญี่ปุ่น 1', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 2, semester: '2' },
+            { id: 'c2_15', code: '945-1107', name: 'ภาษาเยอรมัน 1', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 2, semester: '2' },
+            { id: 'c2_16', code: '946-1107', name: 'ภาษาฝรั่งเศส 1', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 2, semester: '2' },
+
+            // ปี 3 เทอม 1 (2569/1) - จากภาพ image_574d12.jpg
+            { id: 'c3_1', code: '321-2204', name: 'ปัจจัยและความสัมพันธ์ระหว่างมนุษย์กับการออกแบบ', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 3, semester: '1' },
+            { id: 'c3_2', code: '321-2308', name: 'การออกแบบนวัตกรรมดิจิทัลเชิงสร้างสรรค์ 1', credits: 4, grade: 'B+', category: 'major', subcategory: 'major_compulsory', year: 3, semester: '1' },
+            { id: 'c3_3', code: '321-2311', name: 'สัมมนาการออกแบบและเทคโนโลยี', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 3, semester: '1' },
+            { id: 'c3_4', code: '321-3304', name: 'กฎหมายทรัพย์สินทางปัญญาเพื่องานออกแบบ', credits: 3, grade: 'A', category: 'major', subcategory: 'major_compulsory', year: 3, semester: '1' },
+            { id: 'c3_5', code: '910-1117', name: 'หลักปรัชญาของเศรษฐกิจพอเพียง', credits: 3, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_social', year: 3, semester: '1' },
+            { id: 'c3_6', code: '920-1136', name: 'ภาวะผู้นำและบุคลิกภาพ', credits: 1, grade: 'A', category: 'gen_ed', subcategory: 'gen_ed_other', year: 3, semester: '1' },
+            { id: 'c3_7', code: '943-1109', name: 'ภาษาจีนกลาง 3', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 3, semester: '1' },
+            { id: 'c3_8', code: '944-1109', name: 'ภาษาญี่ปุ่น 3', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 3, semester: '1' },
+            { id: 'c3_9', code: '945-1109', name: 'ภาษาเยอรมัน 3', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 3, semester: '1' },
+            { id: 'c3_10', code: '946-1103', name: 'ภาษาฝรั่งเศส 3', credits: 1, grade: 'A', category: 'free_elective', subcategory: '', year: 3, semester: '1' }
         ];
 
         // System state variables
         let courses = [];
-        let studentInfo = { name: "น้อนสมชาย ตั้งใจเรียน 🧸", studentId: "660910901", isDark: false };
+        let studentInfo = { name: "Anda 🧸", studentId: "6710302018", isDark: false };
         let activeTab = "dashboard";
         let filterYear = 1;
         let filterSemester = "1";
@@ -964,8 +994,8 @@
                 playCuteSound('pop');
             } else {
                 isEditingStudent = false;
-                studentInfo.name = document.getElementById('editStudentName').value.trim() || "น้อนสมชาย ตั้งใจเรียน 🧸";
-                studentInfo.studentId = document.getElementById('editStudentId').value.trim() || "660910901";
+                studentInfo.name = document.getElementById('editStudentName').value.trim() || "Anda 🧸";
+                studentInfo.studentId = document.getElementById('editStudentId').value.trim() || "6710302018";
                 
                 updateStudentUI();
                 dispArea.classList.remove('hidden');
@@ -973,7 +1003,7 @@
                 btnText.textContent = "แก้ไขประวัติ";
                 
                 saveData();
-                showNoticeModal("บันทึกประวัตินักศึกษาสำเร็จ! 🦊🐾");
+                showNoticeModal("บันทึกประวัตินักศึกษาสำเร็จเรียบร้อยครับ! 🐾");
             }
         }
 
@@ -1109,46 +1139,46 @@
             const gpaPercent = (gpa / 4.0) * 100;
             document.getElementById('gpaNeedlePointer').style.left = `${gpaPercent}%`;
 
-            // Dynamic Weather Icon Mood based on current GPA
+            // Dynamic Achievement Status Emoji Mood based on current GPA
             const weatherMoodIcon = document.getElementById('weatherMoodIcon');
             if (gpa >= 3.75) {
-                weatherMoodIcon.textContent = "☀️"; // Sunny
+                weatherMoodIcon.textContent = "🥇"; // Top tier
             } else if (gpa >= 3.25) {
-                weatherMoodIcon.textContent = "🌤️"; // Partly Cloudy
+                weatherMoodIcon.textContent = "🧸"; // Solid
             } else if (gpa >= 2.00) {
-                weatherMoodIcon.textContent = "🌧️"; // Rainy
+                weatherMoodIcon.textContent = "📚"; // Studying
             } else {
-                weatherMoodIcon.textContent = "⛈️"; // Thunderstorm
+                weatherMoodIcon.textContent = "📝"; // Hard Work
             }
 
             // Student Academic Status Evaluator (Probation / Normal / Dismissed)
-            let statusText = "ปกติแสนตั้งใจสุด ๆ 🌱";
+            let statusText = "ปกติการเรียนสม่ำเสมอ 🌱";
             let statusClass = "bg-blue-100 dark:bg-blue-950/40 text-brand-blue dark:text-blue-300 border border-blue-200/50";
             
             if (totalGpaCredits > 0) {
                 if (gpa < 1.50) {
-                    statusText = "พ้นสภาพนักศึกษา (พยายามต่อสู้ต่อไปนะฮึบๆ 😿)";
+                    statusText = "พ้นสภาพนักศึกษา (กรุณาติดต่อฝ่ายวิชาการเพื่อยื่นคำร้อง)";
                     statusClass = "bg-red-500/10 text-red-600 dark:text-red-300 border border-red-500/20 animate-pulse";
                 } else if (gpa < 2.00) {
-                    statusText = "เฝ้าระวังตัวเล็กน้อย (ต้องเติมพลังเกรดด่วนนะครับ 🥕)";
+                    statusText = "เฝ้าระวังทางวิชาการ (กรุณาปรับปรุงแผนการเรียนเพิ่ม)";
                     statusClass = "bg-yellow-500/10 text-yellow-600 dark:text-yellow-300 border border-yellow-500/20";
                 }
             }
             const statusBadge = document.getElementById('statusBadge');
             statusBadge.className = `px-3 py-1 rounded-full text-[10px] font-bold ${statusClass}`;
-            statusBadge.textContent = `สภาพอากาศการเรียน: ${statusText}`;
+            statusBadge.textContent = `สถานะการศึกษา: ${statusText}`;
 
             // Honors Calculations
             let isHonorsEligible = gpa >= 3.25 && maxYearRegistered <= 4 && !hasF && !hasDuplicate;
-            let honorsText = "ไม่มีสิทธิ์เกียรตินิยมแสนหวาน 🌈";
+            let honorsText = "ไม่พบข้อมูลสิทธิ์เกียรตินิยมสะสม 🌈";
             let honorsBadgeClass = "bg-slate-500/10 text-slate-500 border border-slate-500/20";
 
             if (isHonorsEligible) {
                 if (gpa >= 3.75) {
-                    honorsText = "เกียรตินิยมอันดับ 1 สุดอัจฉริยะยูนิคอร์น 🦄✨";
+                    honorsText = "เกียรตินิยมอันดับ 1 ตลอดหลักสูตร ✨";
                     honorsBadgeClass = "bg-blue-100 dark:bg-blue-950 text-brand-blue dark:text-blue-300 border border-blue-200/50";
                 } else {
-                    honorsText = "เกียรตินิยมอันดับ 2 หัวใจพาสเทล 🌸";
+                    honorsText = "เกียรตินิยมอันดับ 2 ตลอดหลักสูตร 🌸";
                     honorsBadgeClass = "bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30";
                 }
             }
@@ -1158,10 +1188,10 @@
             honorsBadge.textContent = `สิทธิเกียรตินิยม: ${honorsText}`;
 
             // Honors Checks UI
-            document.getElementById('honorGpaCheck').innerHTML = gpa >= 3.25 ? `<span class="text-green-500">ผ่าน ✓ (${formattedGpa})</span>` : `<span class="text-red-500">ไม่ถึงเกณฑ์ (${formattedGpa})</span>`;
-            document.getElementById('honorNoFCheck').innerHTML = !hasF ? `<span class="text-green-500">ผ่าน ✓ ไม่มีเกรด F</span>` : `<span class="text-red-500">เคยติด F</span>`;
-            document.getElementById('honorTimeCheck').innerHTML = maxYearRegistered <= 4 ? `<span class="text-green-500">ผ่าน ✓ ไม่เกิน 4 ปี</span>` : `<span class="text-red-500">เกิน 4 ปี</span>`;
-            document.getElementById('honorNoRepeatCheck').innerHTML = !hasDuplicate ? `<span class="text-green-500">ผ่าน ✓ ไม่เรียนวิชาซ้ำ</span>` : `<span class="text-red-500">มีวิชาซ้ำ</span>`;
+            document.getElementById('honorGpaCheck').innerHTML = gpa >= 3.25 ? `<span class="text-green-500 font-bold">ผ่านเกณฑ์ ✓ (${formattedGpa})</span>` : `<span class="text-red-500">ต่ำกว่าเกณฑ์ (${formattedGpa})</span>`;
+            document.getElementById('honorNoFCheck').innerHTML = !hasF ? `<span class="text-green-500 font-bold">ผ่านเกณฑ์ ✓ ไม่มีเกรด F</span>` : `<span class="text-red-500">มีเกรด F ในระบบ</span>`;
+            document.getElementById('honorTimeCheck').innerHTML = maxYearRegistered <= 4 ? `<span class="text-green-500 font-bold">ผ่านเกณฑ์ ✓ ไม่เกิน 4 ปี</span>` : `<span class="text-red-500">เกินระยะ 4 ปี</span>`;
+            document.getElementById('honorNoRepeatCheck').innerHTML = !hasDuplicate ? `<span class="text-green-500 font-bold">ผ่านเกณฑ์ ✓ ไม่เรียนวิชาซ้ำ</span>` : `<span class="text-red-500">มีการเรียนซ้ำวิชาเดิม</span>`;
 
             // Auto checklist calculations
             const minGenEdTh = Math.min(subCredits.gen_ed_thai, 3);
@@ -1194,21 +1224,21 @@
             const progressPercent = Math.min(100, (absoluteValidCreditsTotal / 133) * 100).toFixed(1);
 
             // Populate dashboard summaries
-            document.getElementById('statTotalCredits').textContent = `${absoluteValidCreditsTotal} / 133 นก.`;
-            document.getElementById('statRemainingCredits').textContent = `${Math.max(0, 133 - absoluteValidCreditsTotal)} นก.`;
+            document.getElementById('statTotalCredits').textContent = `${absoluteValidCreditsTotal} / 133 หน่วยกิต`;
+            document.getElementById('statRemainingCredits').textContent = `${Math.max(0, 133 - absoluteValidCreditsTotal)} หน่วยกิต`;
             document.getElementById('statProgressPercent').textContent = `${progressPercent}%`;
             document.getElementById('statProgressBar').style.width = `${progressPercent}%`;
 
-            document.getElementById('genEdMiniText').textContent = `${calculatedGenEdTotal} / 33 นก.`;
+            document.getElementById('genEdMiniText').textContent = `${calculatedGenEdTotal} / 33 หน่วยกิต`;
             document.getElementById('genEdMiniBar').style.width = `${(calculatedGenEdTotal / 33) * 100}%`;
 
-            document.getElementById('coreMiniText').textContent = `${calculatedCore} / 27 นก.`;
+            document.getElementById('coreMiniText').textContent = `${calculatedCore} / 27 หน่วยกิต`;
             document.getElementById('coreMiniBar').style.width = `${(calculatedCore / 27) * 100}%`;
 
-            document.getElementById('majorMiniText').textContent = `${calculatedMajorTotal} / 67 นก.`;
+            document.getElementById('majorMiniText').textContent = `${calculatedMajorTotal} / 67 หน่วยกิต`;
             document.getElementById('majorMiniBar').style.width = `${(calculatedMajorTotal / 67) * 100}%`;
 
-            document.getElementById('freeMiniText').textContent = `${calculatedFree} / 6 นก.`;
+            document.getElementById('freeMiniText').textContent = `${calculatedFree} / 6 หน่วยกิต`;
             document.getElementById('freeMiniBar').style.width = `${(calculatedFree / 6) * 100}%`;
 
             return {
@@ -1257,8 +1287,8 @@
                         <svg class="w-8 h-8 mx-auto mb-1.5 text-blue-300 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
-                        กระเป๋าเป้ของเทอมนี้ว่างเปล่าจ้า!<br>
-                        กดปุ่ม <strong class="text-brand-blue font-extrabold">"เพิ่มวิชาภาคเรียนนี้"</strong> เพื่อจดบันทึกวิชากันฮะ
+                        ภาคการศึกษานี้ยังไม่มีข้อมูลรายวิชาครับ<br>
+                        กดปุ่ม <strong class="text-brand-blue font-extrabold">"เพิ่มรายวิชา"</strong> เพื่อทำการบันทึกข้อมูล
                     </div>
                 `;
                 return;
@@ -1272,15 +1302,15 @@
                 if (c.grade === 'A') gradeColor = "text-green-500";
                 if (c.grade === 'F') gradeColor = "text-red-500 animate-pulse";
 
-                const categoryLabel = c.category === 'gen_ed' ? 'หมวดศึกษาทั่วไป 🍭' : 
-                                      c.category === 'core' ? 'กลุ่มวิชาแกนหลัก 🧸' : 
-                                      c.category === 'major' ? 'กลุ่มวิชาเฉพาะทาง 🪐' : 'หมวดเลือกเสรี 🍦';
+                const categoryLabel = c.category === 'gen_ed' ? 'หมวดวิชาศึกษาทั่วไป 🍭' : 
+                                      c.category === 'core' ? 'กลุ่มวิชาแกน 🧸' : 
+                                      c.category === 'major' ? 'กลุ่มวิชาเฉพาะ 🪐' : 'หมวดวิชาเลือกเสรี 🍦';
 
                 card.innerHTML = `
                     <div class="flex-1 min-w-0 pr-3 text-xs">
                         <div class="flex items-center space-x-1.5 mb-1">
                             <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-brand-lightBlue text-brand-blue dark:bg-blue-950/40 font-mono">${c.code}</span>
-                            <span class="text-[10px] opacity-60 font-bold">(${c.credits} น้อนกิต 🎒)</span>
+                            <span class="text-[10px] opacity-60 font-bold">(${c.credits} หน่วยกิต 🎒)</span>
                         </div>
                         <h4 class="font-extrabold text-slate-800 dark:text-slate-100 truncate">${c.name}</h4>
                         <span class="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 opacity-90 inline-block mt-1 border border-blue-100 dark:border-blue-900/40 text-brand-blue dark:text-blue-300">${categoryLabel}</span>
@@ -1330,9 +1360,9 @@
         function setGroupBadgeCheck(elementId, current, required) {
             const elem = document.getElementById(elementId);
             if (current >= required) {
-                elem.innerHTML = `<span class="text-green-500 font-bold flex items-center bg-green-500/10 px-2 py-0.5 rounded-full text-[9px]">ครบแล้ว ✓ (${current}/${required} นก.)</span>`;
+                elem.innerHTML = `<span class="text-green-500 font-bold flex items-center bg-green-500/10 px-2 py-0.5 rounded-full text-[9px]">ครบหลักเกณฑ์แล้ว ✓ (${current}/${required} นก.)</span>`;
             } else {
-                elem.innerHTML = `<span class="text-brand-blue font-bold bg-brand-lightBlue px-2 py-0.5 rounded-full text-[9px]">ขาดอีก ${required - current} นก.</span>`;
+                elem.innerHTML = `<span class="text-brand-blue font-bold bg-brand-lightBlue px-2 py-0.5 rounded-full text-[9px]">ขาดอีก ${required - current} หน่วยกิต</span>`;
             }
         }
 
@@ -1451,7 +1481,7 @@
                 wrapper.innerHTML = `
                     <div>
                         <p class="font-extrabold text-slate-700 dark:text-slate-200">${item.label}</p>
-                        <p class="text-[10px] opacity-65 font-mono">หน่วยกิตเทอมนี้: ${item.totalCredits} นก.</p>
+                        <p class="text-[10px] opacity-65 font-mono">รวมหน่วยกิต: ${item.totalCredits} นก.</p>
                     </div>
                     <div class="text-right">
                         <p class="text-[9px] uppercase opacity-50 font-bold font-mono">GPA ภาคเรียน</p>
@@ -1473,7 +1503,7 @@
             playCuteSound('pop');
 
             if (id) {
-                title.textContent = "แก้ไขวิชาแสนเก่ง 🪄";
+                title.textContent = "แก้ไขรายวิชา 🪄";
                 const match = courses.find(c => c.id === id);
                 if (match) {
                     document.getElementById('formCourseCode').value = match.code;
@@ -1494,7 +1524,7 @@
                     document.getElementById('formCourseSemester').value = match.semester;
                 }
             } else {
-                title.textContent = "บรรจุวิชาเรียนใหม่ 🎒";
+                title.textContent = "เพิ่มรายวิชาใหม่ 🎒";
                 document.getElementById('formCourseYear').value = filterYear;
                 document.getElementById('formCourseSemester').value = filterSemester;
                 toggleFormSubCategory();
@@ -1544,7 +1574,7 @@
 
             // Strict checking to prevent any years exceeding Year 4 limit
             if (year < 1 || year > 4) {
-                showNoticeModal("ระดับชั้นปีต้องไม่เกินปีการศึกษาที่ 4 นะครับ! 🧸");
+                showNoticeModal("ระดับชั้นปีต้องไม่เกินปีการศึกษาที่ 4 ครับ 🧸");
                 return;
             }
 
@@ -1563,44 +1593,44 @@
             evaluateAll();
             
             if (activeTab === 'planner') renderPlannerCourses();
-            showNoticeModal("เย้ๆ เพิ่มวิชาลงเป้สะพายหลังแล้วฮับ! 🎒✨");
+            showNoticeModal("บันทึกข้อมูลรายวิชาเรียบร้อยแล้วครับ! 🎒");
         }
 
         let courseToDeleteId = null;
         function deleteCourse(id) {
             courseToDeleteId = id;
-            showConfirmModal("คุณหมีต้องการลบวิชานี้จริงหรืองับ? 😿🐾", function() {
+            showConfirmModal("ยืนยันต้องการลบวิชานี้ออกจากระบบหรือไม่? 🐾", function() {
                 courses = courses.filter(c => c.id !== courseToDeleteId);
                 saveData();
                 evaluateAll();
                 if (activeTab === 'planner') renderPlannerCourses();
                 playCuteSound('trash');
-                showNoticeModal("ลบวิชาเรียบร้อยแล้วฮะ! 🧹");
+                showNoticeModal("ลบวิชาเรียบร้อยแล้วครับ! 🧹");
             });
         }
 
         function confirmWipeAllData() {
-            showConfirmModal("คุณต้องการล้างกระเป๋าวิชาเรียนทั้งหมดในระบบใช่หรือไม่งับ? 🐾", function() {
+            showConfirmModal("คุณต้องการล้างข้อมูลรายวิชาทั้งหมดในระบบใช่หรือไม่? 🐾", function() {
                 courses = [];
-                studentInfo = { name: "น้อนหมีเด็กดี 🧸", studentId: "660910901", isDark: studentInfo.isDark };
+                studentInfo = { name: "Anda 🧸", studentId: "6710302018", isDark: studentInfo.isDark };
                 saveData();
                 updateStudentUI();
                 evaluateAll();
                 if (activeTab === 'planner') renderPlannerCourses();
                 playCuteSound('trash');
-                showNoticeModal("ล้างข้อมูลเรียบร้อยแล้วฮะ! 🌱");
+                showNoticeModal("ล้างข้อมูลเรียบร้อยแล้วครับ! 🌱");
             });
         }
 
         function restoreInitialMockData() {
-            showConfirmModal("ต้องการเรียกคืนกลุ่มวิชาตัวอย่าง 4 ปี 3 เทอมจำลองใช่ไหมงับ? 🍭", function() {
+            showConfirmModal("ต้องการเรียกคืนกลุ่มรายวิชาตัวอย่างหลักสูตร 4 ปี 3 เทอมจำลองใช่หรือไม่? 🍭", function() {
                 courses = [...defaultCourses];
-                studentInfo = { name: "น้อนสมชาย ตั้งใจเรียน 🧸", studentId: "660910901", isDark: studentInfo.isDark };
+                studentInfo = { name: "Anda 🧸", studentId: "6710302018", isDark: studentInfo.isDark };
                 saveData();
                 updateStudentUI();
                 evaluateAll();
                 if (activeTab === 'planner') renderPlannerCourses();
-                showNoticeModal("เรียกคืนวิชาตัวอย่างสำเร็จแล้วฮับ! ✨");
+                showNoticeModal("เรียกคืนวิชาตัวอย่างสำเร็จเรียบร้อยครับ! ✨");
             });
         }
 
